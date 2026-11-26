@@ -425,7 +425,7 @@ export function Navigation() {
             >
               <Link
                 href="/shop"
-                className={`relative py-6 inline-flex items-center gap-1.5 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
+                className={`relative py-6 inline-flex items-center gap-1.5 font-sans text-sm font-semibold tracking-wider uppercase transition-colors cursor-pointer ${
                   openMega === "shop" || pathname.startsWith("/shop")
                     ? "text-brand-primary"
                     : "text-brand-heading hover:text-brand-primary"
@@ -442,7 +442,7 @@ export function Navigation() {
                 aria-label={openMega === "shop" ? "Close shop categories" : "Open shop categories"}
                 aria-haspopup="true"
                 aria-expanded={openMega === "shop"}
-                className="relative ml-1 inline-flex h-9 w-8 items-center justify-center rounded-md text-brand-heading transition-colors hover:bg-brand-surface-soft hover:text-brand-primary"
+                className="relative ml-1 inline-flex h-9 w-8 items-center justify-center rounded-md text-brand-heading transition-colors hover:bg-brand-surface-soft hover:text-brand-primary cursor-pointer"
               >
                 <ChevronDown
                   size={15}
@@ -593,15 +593,21 @@ export function Navigation() {
                             <Link
                               href={`/shop?category=${encodeURIComponent(item.queryParam)}`}
                               onClick={() => setOpenMega(null)}
-                              className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs sm:text-ui-13 font-bold transition-all ${
+                              className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs sm:text-ui-13 font-bold transition-all duration-200 cursor-pointer select-none ${
                                 isActive
-                                  ? "bg-[#FFF2F4] text-brand-primary border-l-4 border-brand-primary"
-                                  : "text-brand-ink hover:bg-brand-surface-soft hover:text-brand-primary"
+                                  ? "bg-[#FFF0F3] text-brand-primary border border-[#FAD4DB] shadow-2xs translate-x-1"
+                                  : "text-brand-ink/85 hover:bg-[#FAF4EB] hover:text-brand-primary border border-transparent hover:border-brand-border/60 hover:translate-x-1 hover:shadow-2xs"
                               }`}
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <span className={isActive ? "text-brand-primary" : "text-brand-ink/70 group-hover:text-brand-primary"}>
-                                  <CategoryIcon id={item.id} className="h-4 w-4" />
+                                <span
+                                  className={`h-6 w-6 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                                    isActive
+                                      ? "bg-brand-primary text-white shadow-2xs"
+                                      : "bg-brand-surface-soft text-brand-primary group-hover:bg-brand-primary group-hover:text-white"
+                                  }`}
+                                >
+                                  <CategoryIcon id={item.id} className="h-3.5 w-3.5" />
                                 </span>
                                 <div className="truncate">
                                   <span className="block truncate">{item.name}</span>
@@ -612,12 +618,15 @@ export function Navigation() {
                                   )}
                                 </div>
                               </div>
-                              <ChevronRight
-                                size={14}
-                                className={`shrink-0 transition-transform ${
-                                  isActive ? "text-brand-primary translate-x-0.5" : "text-brand-ink/30 group-hover:text-brand-primary"
+                              <span
+                                className={`h-5 w-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                                  isActive
+                                    ? "bg-brand-primary/10 text-brand-primary"
+                                    : "text-brand-ink/30 group-hover:text-brand-primary group-hover:translate-x-0.5"
                                 }`}
-                              />
+                              >
+                                <ChevronRight size={13} className="shrink-0" />
+                              </span>
                             </Link>
                           </div>
                         );
@@ -630,16 +639,16 @@ export function Navigation() {
                     <Link
                       href="/shop"
                       onClick={() => setOpenMega(null)}
-                      className="font-space text-xs font-bold text-brand-primary hover:text-brand-hover flex items-center justify-between uppercase tracking-wider group transition"
+                      className="w-full flex items-center justify-between rounded-xl bg-gradient-to-r from-[#FFF5F6] to-[#FFF0F2] hover:from-brand-primary hover:to-[#6e1227] text-brand-primary hover:text-white px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider border border-[#FAD4DB] hover:border-brand-primary shadow-2xs hover:shadow-xs transition-all duration-200 group cursor-pointer"
                     >
                       <span>View All Products</span>
-                      <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-1" />
                     </Link>
-                    <div className="flex items-center gap-2.5 pt-2 text-xs font-semibold text-brand-ink/75">
+                    <div className="flex items-center gap-2 pt-2.5 text-xs font-semibold text-brand-slate">
                       <Link
                         href="/about#pillars"
                         onClick={() => setOpenMega(null)}
-                        className="hover:text-brand-primary transition-colors"
+                        className="px-2 py-0.5 rounded-md hover:bg-brand-surface-soft hover:text-brand-primary transition-colors cursor-pointer"
                       >
                         Natural Benefits
                       </Link>
@@ -647,7 +656,7 @@ export function Navigation() {
                       <Link
                         href="/about#story"
                         onClick={() => setOpenMega(null)}
-                        className="hover:text-brand-primary transition-colors"
+                        className="px-2 py-0.5 rounded-md hover:bg-brand-surface-soft hover:text-brand-primary transition-colors cursor-pointer"
                       >
                         Our Story &amp; Rituals
                       </Link>
@@ -668,10 +677,10 @@ export function Navigation() {
                       <Link
                         href={`/shop?category=${encodeURIComponent(hoveredCategory)}`}
                         onClick={() => setOpenMega(null)}
-                        className="text-xs font-bold text-brand-primary hover:underline flex items-center gap-1"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-surface-soft hover:bg-brand-primary text-brand-primary hover:text-white text-xs font-bold border border-brand-border/70 hover:border-brand-primary shadow-2xs hover:shadow-xs transition-all duration-200 group cursor-pointer"
                       >
                         <span>View All</span>
-                        <ArrowRight size={13} />
+                        <ArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-0.5" />
                       </Link>
                     </div>
 
@@ -685,14 +694,14 @@ export function Navigation() {
                               key={product.slug}
                               href={`/product/${product.slug}`}
                               onClick={() => setOpenMega(null)}
-                              className="group flex flex-col justify-between rounded-2xl bg-white border border-brand-border/70 overflow-hidden shadow-2xs hover:shadow-md hover:border-brand-primary transition-all"
+                              className="group flex flex-col justify-between rounded-2xl bg-white border border-brand-border/70 overflow-hidden shadow-2xs hover:shadow-lg hover:border-brand-primary hover:-translate-y-1 transition-all duration-300 cursor-pointer"
                             >
                               <div className="relative aspect-square w-full overflow-hidden bg-brand-surface-soft border-b border-brand-border/60 p-2.5 flex items-center justify-center">
                                 {productImg ? (
                                   <img
                                     src={productImg}
                                     alt={product.name}
-                                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-108"
                                     onError={(e) => {
                                       const target = e.currentTarget as HTMLImageElement;
                                       if (!target.src.includes("hm_glory_agarbatti")) {
@@ -722,13 +731,17 @@ export function Navigation() {
                                   </p>
                                 </div>
 
-                                {/* Price & CTA Button */}
-                                <div className="mt-2.5 pt-2 border-t border-brand-surface-soft">
-                                  <span className="font-space text-xs font-bold text-brand-primary block">
-                                    From ₹{product.price}
-                                  </span>
-                                  <span className="mt-1.5 block w-full rounded-full bg-brand-surface-warm group-hover:bg-brand-accent text-brand-primary group-hover:text-brand-ink text-center py-1 text-ui-11 font-bold transition-colors">
-                                    Shop Now →
+                                {/* Price & Prominent CTA Button */}
+                                <div className="mt-3 pt-2.5 border-t border-brand-border/50 flex flex-col gap-2">
+                                  <div className="flex items-baseline justify-between">
+                                    <span className="text-[10px] uppercase font-bold text-brand-slate tracking-wider">Starting At</span>
+                                    <span className="font-space text-sm font-extrabold text-brand-primary">
+                                      ₹{product.price}
+                                    </span>
+                                  </div>
+                                  <span className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-brand-primary group-hover:bg-[#6e1227] text-white text-xs font-bold shadow-xs group-hover:shadow transition-all duration-200 active:scale-[0.98]">
+                                    <span>Shop Now</span>
+                                    <ArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-1" />
                                   </span>
                                 </div>
                               </div>
@@ -745,7 +758,7 @@ export function Navigation() {
 
                   {/* 4 Mini Trust Badges at Bottom */}
                   <div className="mt-6 pt-4 border-t border-brand-border/60 grid grid-cols-4 gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 p-1 rounded-lg hover:bg-white/80 transition-colors">
                       <div className="h-8 w-8 rounded-full bg-brand-green/15 text-brand-green flex items-center justify-center shrink-0">
                         <Leaf size={14} />
                       </div>
@@ -755,7 +768,7 @@ export function Navigation() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 p-1 rounded-lg hover:bg-white/80 transition-colors">
                       <div className="h-8 w-8 rounded-full bg-[#4C7FA8]/15 text-[#4C7FA8] flex items-center justify-center shrink-0">
                         <ShieldCheck size={14} />
                       </div>
@@ -765,7 +778,7 @@ export function Navigation() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 p-1 rounded-lg hover:bg-white/80 transition-colors">
                       <div className="h-8 w-8 rounded-full bg-brand-primary/15 text-brand-primary flex items-center justify-center shrink-0">
                         <JasmineBloomSvg className="h-4 w-4" />
                       </div>
@@ -775,7 +788,7 @@ export function Navigation() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 p-1 rounded-lg hover:bg-white/80 transition-colors">
                       <div className="h-8 w-8 rounded-full bg-brand-orange/15 text-brand-orange flex items-center justify-center shrink-0">
                         <PureHeartCuppedSvg className="h-4 w-4 text-brand-orange" />
                       </div>
@@ -810,7 +823,7 @@ export function Navigation() {
                     <Link
                       href="/about"
                       onClick={() => setOpenMega(null)}
-                      className="group flex items-center gap-3 rounded-xl bg-white border border-[#DCE8D3] p-3 shadow-2xs hover:shadow-sm hover:border-brand-green transition-all"
+                      className="group flex items-center gap-3 rounded-xl bg-white border border-[#DCE8D3] p-3 shadow-2xs hover:shadow-md hover:border-brand-green hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                     >
                       <div className="h-9 w-9 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
                         <Sparkles size={15} />
@@ -820,9 +833,11 @@ export function Navigation() {
                           <span className="font-playfair font-bold text-xs sm:text-sm text-brand-ink group-hover:text-brand-green transition-colors">
                             Zero Black Smoke
                           </span>
-                          <ArrowRight size={12} className="text-brand-green transition-transform group-hover:translate-x-0.5" />
+                          <span className="h-6 w-6 rounded-full bg-brand-surface-soft group-hover:bg-brand-green group-hover:text-white flex items-center justify-center transition-all duration-200 shrink-0">
+                            <ArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                          </span>
                         </div>
-                        <span className="block text-ui-11 text-brand-ink/70 line-clamp-1">
+                        <span className="block text-ui-11 text-brand-ink/70 line-clamp-1 mt-0.5">
                           Gentle white smoke that won’t irritate eyes or throat
                         </span>
                       </div>
@@ -831,7 +846,7 @@ export function Navigation() {
                     <Link
                       href="/craftsmanship"
                       onClick={() => setOpenMega(null)}
-                      className="group flex items-center gap-3 rounded-xl bg-white border border-[#DCE8D3] p-3 shadow-2xs hover:shadow-sm hover:border-brand-primary transition-all"
+                      className="group flex items-center gap-3 rounded-xl bg-white border border-[#DCE8D3] p-3 shadow-2xs hover:shadow-md hover:border-brand-primary hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
                     >
                       <div className="h-9 w-9 rounded-lg bg-brand-primary/10 text-brand-primary flex items-center justify-center shrink-0">
                         <BookOpen size={15} />
@@ -841,9 +856,11 @@ export function Navigation() {
                           <span className="font-playfair font-bold text-xs sm:text-sm text-brand-ink group-hover:text-brand-primary transition-colors">
                             Inside Our Workshop
                           </span>
-                          <ArrowRight size={12} className="text-brand-primary transition-transform group-hover:translate-x-0.5" />
+                          <span className="h-6 w-6 rounded-full bg-brand-surface-soft group-hover:bg-brand-primary group-hover:text-white flex items-center justify-center transition-all duration-200 shrink-0">
+                            <ArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                          </span>
                         </div>
-                        <span className="block text-ui-11 text-brand-ink/70 line-clamp-1">
+                        <span className="block text-ui-11 text-brand-ink/70 line-clamp-1 mt-0.5">
                           See how our artisans hand-roll sticks in Coimbatore
                         </span>
                       </div>
@@ -854,10 +871,10 @@ export function Navigation() {
                     <Link
                       href="/shop"
                       onClick={() => setOpenMega(null)}
-                      className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-primary hover:bg-brand-hover text-white px-5 text-xs font-bold uppercase tracking-wider shadow-sm transition active:scale-95"
+                      className="w-full inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary hover:bg-[#6e1227] text-white px-5 text-xs font-bold uppercase tracking-wider shadow-sm hover:shadow-md transition-all duration-200 active:scale-[0.98] cursor-pointer group"
                     >
                       <span>Explore Collections</span>
-                      <ArrowRight size={13} />
+                      <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-1" />
                     </Link>
                   </div>
 
