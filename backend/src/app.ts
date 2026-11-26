@@ -60,9 +60,11 @@ const uploadDir = path.join(process.cwd(), process.env.UPLOAD_DIR || 'public/upl
 app.use('/uploads', express.static(uploadDir));
 
 // Rate Limiting
+const isDev = process.env.NODE_ENV === 'development';
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 300,
+  max: isDev ? 10000 : 300,
+  skip: (req) => isDev || req.ip === '127.0.0.1' || req.ip === '::1' || req.ip === '::ffff:127.0.0.1',
   message: { success: false, message: 'Too many requests from this IP, please try again later.' },
 });
 app.use('/api', limiter);

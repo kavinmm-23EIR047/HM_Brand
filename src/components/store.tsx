@@ -140,20 +140,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (json?.success && Array.isArray(json.data)) {
         setDbBanners(json.data);
         bannerRequestResolved.current = true;
-        setIsBannersLoading(false);
-      } else {
-        throw new Error("Banner response was unavailable.");
       }
     } catch (error) {
-      console.error("Failed to load banners", error);
+      // Gracefully silence network/offline errors in UI so Next.js doesn't pop up runtime overlay
+      console.warn("Promotional banners unavailable from backend, continuing with default state.");
     } finally {
       bannerRequestInFlight.current = false;
-      if (!bannerRequestResolved.current) {
-        if (bannerRequestAttempts.current < 3) {
-          bannerRetryTimer.current = setTimeout(() => void refreshBanners(), 5000);
-        } else {
-          setIsBannersLoading(false);
-        }
+      setIsBannersLoading(false);
+      if (!bannerRequestResolved.current && bannerRequestAttempts.current < 3) {
+        bannerRetryTimer.current = setTimeout(() => void refreshBanners(), 10000);
       }
     }
   };

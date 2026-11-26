@@ -12,8 +12,9 @@ export class BannersController {
       const includeInactive = req.user?.role === 'ADMIN' && req.query.includeInactive === 'true';
       const banners = await this.service.getBanners(position, includeInactive);
       return sendSuccess(res, banners, 'Banners retrieved successfully');
-    } catch (error) {
-      return next(error);
+    } catch (error: any) {
+      console.warn(`[BannersController] Could not fetch banners from database: ${error?.message || error}. Falling back to empty list.`);
+      return sendSuccess(res, [], 'Banners retrieved (offline fallback)');
     }
   };
 
