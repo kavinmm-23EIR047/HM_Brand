@@ -9,7 +9,7 @@ import {
   AlertCircle, RefreshCw, X, Save, Search, ChevronLeft, ChevronRight,
   Filter, ArrowUpDown, RotateCcw, Upload, Truck, User, Copy, MapPin,
   Phone, Mail, Calendar, FileText, ExternalLink, Clock, ArrowUpRight, Check, Star, Menu, Camera, Cloud, Zap,
-  Printer, Send, Bell, Sparkles, MessageSquare,
+  Printer, Send, Bell, Sparkles, MessageSquare, CheckCheck, AlertOctagon, MessageCircle,
 } from "lucide-react";
 import { useStore } from "@/components/store";
 import { AdminPageContentSkeleton } from "@/components/loading-skeletons";
@@ -20,7 +20,7 @@ import { useWebPush } from "@/components/web-push-manager";
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 const PAGE_SIZE = 10;
 const ADMIN_SECTION_IDS = ["overview", "products", "categories", "banners", "orders", "coupons", "collections", "blog", "benefits", "offers", "leads"] as const;
-const ORDER_STAGE_IDS = ["pending", "confirmed", "ready_to_ship", "dispatched", "returned", "all"] as const;
+const ORDER_STAGE_IDS = ["all", "pending", "confirmed", "ready_to_ship", "dispatched", "delivered", "returned", "failed_refunded"] as const;
 const defaultBenefitsContent = {
   eyebrow: "NATURAL PURITY", title: "Natural Benefits of Pure Botanical Incense",
   subtitle: "Discover why traditional hand-rolled incense is better for your home and family.", heroBadge: "100% PURE & BOTANICAL",
@@ -786,7 +786,7 @@ function AdminWorkspace() {
   const requestedSection = searchParams.get("section");
   const initialSection = ADMIN_SECTION_IDS.includes(requestedSection as (typeof ADMIN_SECTION_IDS)[number]) ? requestedSection as string : "overview";
   const requestedStage = searchParams.get("stage");
-  const initialStage = ORDER_STAGE_IDS.includes(requestedStage as (typeof ORDER_STAGE_IDS)[number]) ? requestedStage as string : "pending";
+  const initialStage = ORDER_STAGE_IDS.includes(requestedStage as (typeof ORDER_STAGE_IDS)[number]) ? requestedStage as string : "all";
   const [activeTab, setActiveTab] = useState(initialSection);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -1094,22 +1094,28 @@ function AdminWorkspace() {
     return filteredBanners.slice(start, start + PAGE_SIZE);
   }, [filteredBanners, bannerPage]);
 
-  // Order counts grouped by sub-tab stages
+  // Order counts grouped by sub-tab stages (Start-to-End Fulfillment Pipeline)
   const orderCounts = useMemo(() => {
     let pending = 0;
     let confirmed = 0;
     let readyToShip = 0;
     let dispatched = 0;
+    let delivered = 0;
     let returned = 0;
+    let failedRefunded = 0;
 
     orders.forEach((o) => {
       const st = (o.status || "").toUpperCase();
       const pst = (o.paymentStatus || "").toUpperCase();
       const isCod = (o.paymentMethod || "").toUpperCase() === "COD";
 
-      if (st === "CANCELLED" || st === "RETURNED") {
+      if (st === "CANCELLED" || pst === "FAILED" || pst === "REFUNDED") {
+        failedRefunded++;
+      } else if (st === "RETURNED") {
         returned++;
-      } else if (st === "DISPATCHED" || st === "SHIPPED" || st === "DELIVERED") {
+      } else if (st === "DELIVERED") {
+        delivered++;
+      } else if (st === "DISPATCHED" || st === "SHIPPED") {
         dispatched++;
       } else if (st === "READY_TO_SHIP" || st === "PROCESSING") {
         if (pst === "PENDING" && !isCod) {
@@ -1130,12 +1136,14 @@ function AdminWorkspace() {
     });
 
     return {
+      all: orders.length,
       pending,
       confirmed,
       readyToShip,
       dispatched,
+      delivered,
       returned,
-      all: orders.length,
+      failedRefunded,
     };
   }, [orders]);
 
@@ -1159,13 +1167,13 @@ function AdminWorkspace() {
   const filteredOrders = useMemo(() => {
     let result = [...orders];
 
-    // 1. Stage Sub-Tab Filter
+    // 1. Stage Sub-Tab Filter (Natural start-to-end fulfillment flow, failed/refunded last)
     if (orderSubTab === "pending") {
       result = result.filter((o) => {
         const st = (o.status || "").toUpperCase();
         const pst = (o.paymentStatus || "").toUpperCase();
         const isCod = (o.paymentMethod || "").toUpperCase() === "COD";
-        if (st === "CANCELLED" || st === "RETURNED") return false;
+        if (st === "CANCELLED" || st === "RETURNED" || pst === "FAILED" || pst === "REFUNDED") return false;
         return st === "PENDING" || (pst === "PENDING" && !isCod);
       });
     } else if (orderSubTab === "confirmed") {
@@ -1173,7 +1181,7 @@ function AdminWorkspace() {
         const st = (o.status || "").toUpperCase();
         const pst = (o.paymentStatus || "").toUpperCase();
         const isCod = (o.paymentMethod || "").toUpperCase() === "COD";
-        if (st === "CANCELLED" || st === "RETURNED") return false;
+        if (st === "CANCELLED" || st === "RETURNED" || pst === "FAILED" || pst === "REFUNDED") return false;
         return st === "CONFIRMED" && (pst !== "PENDING" || isCod);
       });
     } else if (orderSubTab === "ready_to_ship") {
@@ -1181,18 +1189,31 @@ function AdminWorkspace() {
         const st = (o.status || "").toUpperCase();
         const pst = (o.paymentStatus || "").toUpperCase();
         const isCod = (o.paymentMethod || "").toUpperCase() === "COD";
-        if (st === "CANCELLED" || st === "RETURNED") return false;
+        if (st === "CANCELLED" || st === "RETURNED" || pst === "FAILED" || pst === "REFUNDED") return false;
         return (st === "READY_TO_SHIP" || st === "PROCESSING") && (pst !== "PENDING" || isCod);
       });
     } else if (orderSubTab === "dispatched") {
       result = result.filter((o) => {
         const st = (o.status || "").toUpperCase();
-        return st === "DISPATCHED" || st === "SHIPPED" || st === "DELIVERED";
+        const pst = (o.paymentStatus || "").toUpperCase();
+        if (st === "CANCELLED" || st === "RETURNED" || pst === "FAILED" || pst === "REFUNDED") return false;
+        return (st === "DISPATCHED" || st === "SHIPPED") && st !== "DELIVERED";
+      });
+    } else if (orderSubTab === "delivered") {
+      result = result.filter((o) => {
+        const st = (o.status || "").toUpperCase();
+        return st === "DELIVERED";
       });
     } else if (orderSubTab === "returned") {
       result = result.filter((o) => {
         const st = (o.status || "").toUpperCase();
-        return st === "RETURNED" || st === "CANCELLED";
+        return st === "RETURNED";
+      });
+    } else if (orderSubTab === "failed_refunded") {
+      result = result.filter((o) => {
+        const st = (o.status || "").toUpperCase();
+        const pst = (o.paymentStatus || "").toUpperCase();
+        return st === "CANCELLED" || pst === "FAILED" || pst === "REFUNDED";
       });
     }
 
@@ -1461,7 +1482,7 @@ function AdminWorkspace() {
 
     if (nextSection === "orders") {
       const stage = searchParams.get("stage");
-      setOrderSubTab(ORDER_STAGE_IDS.includes(stage as (typeof ORDER_STAGE_IDS)[number]) ? stage as string : "pending");
+      setOrderSubTab(ORDER_STAGE_IDS.includes(stage as (typeof ORDER_STAGE_IDS)[number]) ? stage as string : "all");
     }
   }, [searchParams]);
 
@@ -2932,40 +2953,46 @@ function AdminWorkspace() {
                 </div>
               </div>
 
-              {/* STAGE SUB-TABS (ZOHO CRM PIPELINE) */}
-              <div className="flex items-center gap-2 overflow-x-auto rounded-xl border border-[#DCE2EA] bg-white p-2.5 text-[13px] font-bold shadow-xs">
-                {[
-                  { key: "pending", label: "Pending (Payment / Verify)", count: orderCounts.pending, color: "bg-amber-100 text-amber-800" },
-                  { key: "confirmed", label: "Confirmed", count: orderCounts.confirmed, color: "bg-emerald-100 text-emerald-800" },
-                  { key: "ready_to_ship", label: "Ready to Ship", count: orderCounts.readyToShip, color: "bg-blue-100 text-blue-800" },
-                  { key: "dispatched", label: "Dispatched", count: orderCounts.dispatched, color: "bg-purple-100 text-purple-800" },
-                  { key: "returned", label: "Returned", count: orderCounts.returned, color: "bg-rose-100 text-rose-800" },
-                  { key: "all", label: "All Orders", count: orderCounts.all, color: "bg-slate-100 text-slate-800" },
-                ].map((tab) => {
-                  const isActive = orderSubTab === tab.key;
-                  return (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => navigateToOrderStage(tab.key)}
-                      className={`flex h-10 shrink-0 items-center gap-2 rounded-lg border px-4 whitespace-nowrap transition ${
-                        isActive
-                          ? "border-[#122629] bg-[#122629] text-white shadow-xs"
-                          : "border-[#DCE2EA] bg-[#F8FAFC] text-[#334155] hover:border-[#94A3B8] hover:bg-white"
-                      }`}
-                    >
-                      <span>{tab.label}</span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums ${
-                          isActive ? "bg-white/20 text-white" : tab.color
+              {/* STAGE SUB-TABS (SWIPE-BASED START-TO-END FULFILLMENT PIPELINE) */}
+              <div className="relative w-full">
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth rounded-2xl border border-[#DCE2EA] bg-white p-2 text-[13px] font-bold shadow-xs select-none touch-pan-x">
+                  {[
+                    { key: "all", label: "All Orders", count: orderCounts.all, color: "bg-slate-100 text-slate-800", icon: Layers },
+                    { key: "pending", label: "Pending (Verify)", count: orderCounts.pending, color: "bg-amber-100 text-amber-800", icon: Clock },
+                    { key: "confirmed", label: "Confirmed", count: orderCounts.confirmed, color: "bg-emerald-100 text-emerald-800", icon: CheckCircle },
+                    { key: "ready_to_ship", label: "Ready to Ship", count: orderCounts.readyToShip, color: "bg-blue-100 text-blue-800", icon: Package },
+                    { key: "dispatched", label: "Dispatched", count: orderCounts.dispatched, color: "bg-purple-100 text-purple-800", icon: Truck },
+                    { key: "delivered", label: "Delivered", count: orderCounts.delivered, color: "bg-teal-100 text-teal-800", icon: CheckCheck },
+                    { key: "returned", label: "Returned", count: orderCounts.returned, color: "bg-rose-100 text-rose-800", icon: RotateCcw },
+                    { key: "failed_refunded", label: "Failed & Refunded", count: orderCounts.failedRefunded, color: "bg-red-100 text-red-800", icon: AlertOctagon },
+                  ].map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = orderSubTab === tab.key;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => navigateToOrderStage(tab.key)}
+                        className={`flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 sm:px-4 text-xs sm:text-[13px] font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                          isActive
+                            ? "border-[#122629] bg-[#122629] text-white shadow-sm scale-[1.02]"
+                            : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1] hover:bg-white hover:text-[#111827]"
                         }`}
                       >
-                        {tab.count}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <Icon size={15} className={isActive ? "text-[#E6C673]" : "text-[#64748B]"} />
+                        <span>{tab.label}</span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums transition-colors ${
+                            isActive ? "bg-white/20 text-white" : tab.color
+                          }`}
+                        >
+                          {tab.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Orders Search & Filter Toolbar */}
@@ -3096,12 +3123,13 @@ function AdminWorkspace() {
                       const pst = (ord.paymentStatus || "").toUpperCase();
                       const isCod = (ord.paymentMethod || "").toUpperCase() === "COD";
 
-                      const isOrderPending = (st === "PENDING" || (pst === "PENDING" && !isCod)) && st !== "CANCELLED" && st !== "RETURNED";
-                      const isOrderConfirmed = st === "CONFIRMED" && !isOrderPending && st !== "CANCELLED" && st !== "RETURNED";
-                      const isReadyToShipStage = (st === "READY_TO_SHIP" || st === "PROCESSING") && !isOrderPending && st !== "CANCELLED" && st !== "RETURNED";
-                      const isDispatchedStage = (st === "DISPATCHED" || st === "SHIPPED") && st !== "CANCELLED" && st !== "RETURNED";
+                      const isOrderPending = (st === "PENDING" || (pst === "PENDING" && !isCod)) && st !== "CANCELLED" && st !== "RETURNED" && pst !== "FAILED" && pst !== "REFUNDED";
+                      const isOrderConfirmed = st === "CONFIRMED" && !isOrderPending && st !== "CANCELLED" && st !== "RETURNED" && pst !== "FAILED" && pst !== "REFUNDED";
+                      const isReadyToShipStage = (st === "READY_TO_SHIP" || st === "PROCESSING") && !isOrderPending && st !== "CANCELLED" && st !== "RETURNED" && pst !== "FAILED" && pst !== "REFUNDED";
+                      const isDispatchedStage = (st === "DISPATCHED" || st === "SHIPPED") && st !== "DELIVERED" && st !== "CANCELLED" && st !== "RETURNED";
                       const isDeliveredStage = st === "DELIVERED";
-                      const isReturnedStage = st === "RETURNED" || st === "CANCELLED";
+                      const isReturnedStage = st === "RETURNED";
+                      const isFailedRefundedStage = st === "CANCELLED" || pst === "FAILED" || pst === "REFUNDED";
 
                       return (
                         <tr key={ord.id} className="transition hover:bg-[#F8FAFC]">
@@ -3116,17 +3144,19 @@ function AdminWorkspace() {
                                 isDispatchedStage
                                   ? "border-purple-200 bg-purple-50 text-purple-800"
                                   : isDeliveredStage
-                                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                                  ? "border-teal-200 bg-teal-50 text-teal-800"
                                   : isReadyToShipStage
                                   ? "border-blue-200 bg-blue-50 text-blue-800"
                                   : isReturnedStage
                                   ? "border-rose-200 bg-rose-50 text-rose-800"
+                                  : isFailedRefundedStage
+                                  ? "border-red-200 bg-red-50 text-red-800"
                                   : isOrderPending
                                   ? "border-amber-200 bg-amber-50 text-amber-800"
                                   : "border-emerald-200 bg-emerald-50 text-emerald-800"
                               }`}
                             >
-                              {isOrderPending ? "PENDING (PAYMENT)" : ord.status.replace(/_/g, " ")}
+                              {isOrderPending ? "PENDING (VERIFY)" : isFailedRefundedStage ? (st === "CANCELLED" ? "CANCELLED" : pst === "REFUNDED" ? "REFUNDED" : "PAYMENT FAILED") : ord.status.replace(/_/g, " ")}
                             </span>
                           </td>
 
@@ -3347,7 +3377,7 @@ function AdminWorkspace() {
                             )}
 
                             {isDeliveredStage && (
-                              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">
+                              <span className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800">
                                 <Check size={13} />
                                 <span>Delivered</span>
                               </span>
@@ -3355,17 +3385,15 @@ function AdminWorkspace() {
 
                             {isReturnedStage && (
                               <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-800">
-                                {st === "CANCELLED" ? (
-                                  <>
-                                    <X size={13} />
-                                    <span>Cancelled</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <RotateCcw size={13} />
-                                    <span>Returned</span>
-                                  </>
-                                )}
+                                <RotateCcw size={13} />
+                                <span>Returned</span>
+                              </span>
+                            )}
+
+                            {isFailedRefundedStage && (
+                              <span className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-800">
+                                <AlertOctagon size={13} />
+                                <span>{st === "CANCELLED" ? "Cancelled" : pst === "REFUNDED" ? "Refunded" : "Payment Failed"}</span>
                               </span>
                             )}
                           </td>
@@ -3376,129 +3404,388 @@ function AdminWorkspace() {
                 </table>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:hidden">
+              {/* MOBILE & TABLET RESPONSIVE CARD-BASED ORDERS VIEW (< 1280px) */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:hidden">
                 {filteredOrders.length === 0 && (
-                  <div className="rounded-xl border border-[#DCE2EA] bg-white p-8 text-center text-sm text-[#64748B] md:col-span-2">
+                  <div className="rounded-2xl border border-[#DCE2EA] bg-white p-8 text-center text-sm text-[#64748B] lg:col-span-2 shadow-xs">
                     {searchOrder ? `No orders matching "${searchOrder}".` : `No orders in "${orderSubTab.replace(/_/g, " ")}" stage.`}
                   </div>
                 )}
                 {paginatedOrders.map((ord) => {
                   const addr = parseShippingAddress(ord.shippingAddress);
-                  const st = String(ord.status || "PENDING").toUpperCase();
-                  const pst = String(ord.paymentStatus || "PENDING").toUpperCase();
-                  const isCod = String(ord.paymentMethod || "").toUpperCase() === "COD";
-                  const isPending = (st === "PENDING" || (pst === "PENDING" && !isCod)) && st !== "CANCELLED" && st !== "RETURNED";
-                  const isConfirmed = st === "CONFIRMED" && !isPending;
-                  const isReady = (st === "READY_TO_SHIP" || st === "PROCESSING") && !isPending;
-                  const isDispatched = st === "DISPATCHED" || st === "SHIPPED";
-                  const isDelivered = st === "DELIVERED";
-                  const isReturned = st === "RETURNED" || st === "CANCELLED";
-                  const statusClass = isPending ? "border-amber-200 bg-amber-50 text-amber-800" : isReady ? "border-blue-200 bg-blue-50 text-blue-800" : isDispatched ? "border-purple-200 bg-purple-50 text-purple-800" : isReturned ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800";
-                  const placedDate = ord.createdAt ? new Date(ord.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date unavailable";
+                  const st = (ord.status || "").toUpperCase();
+                  const pst = (ord.paymentStatus || "").toUpperCase();
+                  const isCod = (ord.paymentMethod || "").toUpperCase() === "COD";
+
+                  const isOrderPending = (st === "PENDING" || (pst === "PENDING" && !isCod)) && st !== "CANCELLED" && st !== "RETURNED" && pst !== "FAILED" && pst !== "REFUNDED";
+                  const isOrderConfirmed = st === "CONFIRMED" && !isOrderPending && st !== "CANCELLED" && st !== "RETURNED" && pst !== "FAILED" && pst !== "REFUNDED";
+                  const isReadyToShipStage = (st === "READY_TO_SHIP" || st === "PROCESSING") && !isOrderPending && st !== "CANCELLED" && st !== "RETURNED" && pst !== "FAILED" && pst !== "REFUNDED";
+                  const isDispatchedStage = (st === "DISPATCHED" || st === "SHIPPED") && st !== "DELIVERED" && st !== "CANCELLED" && st !== "RETURNED";
+                  const isDeliveredStage = st === "DELIVERED";
+                  const isReturnedStage = st === "RETURNED";
+                  const isFailedRefundedStage = st === "CANCELLED" || pst === "FAILED" || pst === "REFUNDED";
+
+                  const cleanPhone = (ord.customerPhone || addr.phone || "").replace(/[^0-9]/g, "");
+                  const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+                  const waMsg = encodeURIComponent(
+                    `Vanakkam ${addr.recipientName || 'Customer'}! Regarding your HM Agarbattis Order #${ord.orderNumber}. How can we assist you today?`
+                  );
+
+                  const placedDate = ord.createdAt
+                    ? new Date(ord.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+                    : "N/A";
+
+                  const statusClass = isOrderPending
+                    ? "border-amber-200 bg-amber-50 text-amber-800"
+                    : isOrderConfirmed
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : isReadyToShipStage
+                    ? "border-blue-200 bg-blue-50 text-blue-800"
+                    : isDispatchedStage
+                    ? "border-purple-200 bg-purple-50 text-purple-800"
+                    : isDeliveredStage
+                    ? "border-teal-200 bg-teal-50 text-teal-800"
+                    : isReturnedStage
+                    ? "border-rose-200 bg-rose-50 text-rose-800"
+                    : "border-red-200 bg-red-50 text-red-800";
+
+                  const statusLabel = isOrderPending
+                    ? "PENDING (VERIFY)"
+                    : isFailedRefundedStage
+                    ? (st === "CANCELLED" ? "CANCELLED" : pst === "REFUNDED" ? "REFUNDED" : "PAYMENT FAILED")
+                    : ord.status.replace(/_/g, " ");
 
                   return (
-                    <article key={ord.id} className="min-w-0 space-y-4 rounded-xl border border-[#DCE2EA] bg-white p-4 shadow-xs">
-                      <div className="flex items-start justify-between gap-3 border-b border-[#E8EDF3] pb-3">
-                        <div className="min-w-0">
-                          <p className="truncate font-mono text-[14px] font-bold text-[#111827]">{ord.orderNumber || "Order"}</p>
-                          <p className="mt-1 flex items-center gap-1.5 text-xs text-[#64748B]"><Clock size={12} />{placedDate}</p>
+                    <article key={ord.id} className="min-w-0 flex flex-col justify-between rounded-2xl border border-[#DCE2EA] bg-white p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+                      {/* CARD HEADER: Order Number, Date, Status */}
+                      <div>
+                        <div className="flex items-start justify-between gap-3 border-b border-[#E8EDF3] pb-3">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-sm sm:text-base font-extrabold text-[#111827]">
+                                {ord.orderNumber}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(ord.orderNumber);
+                                  showStatus("success", `Copied order #${ord.orderNumber}`);
+                                }}
+                                className="text-[#64748B] hover:text-brand-primary p-0.5 rounded transition cursor-pointer"
+                                title="Copy Order Number"
+                              >
+                                <Copy size={13} />
+                              </button>
+                            </div>
+                            <span className="flex items-center gap-1.5 text-xs text-[#64748B] mt-1 font-medium">
+                              <Clock size={12} className="shrink-0" />
+                              {placedDate}
+                            </span>
+                          </div>
+
+                          <span className={`shrink-0 inline-flex items-center rounded-full border px-3 py-1 text-xs font-extrabold uppercase tracking-wide ${statusClass}`}>
+                            {statusLabel}
+                          </span>
                         </div>
-                        <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-wide ${statusClass}`}>
-                          {isPending ? "Payment pending" : st.replace(/_/g, " ")}
-                        </span>
+
+                        {/* CUSTOMER & DELIVERY INFO */}
+                        <div className="mt-3.5 space-y-2.5 rounded-xl border border-[#E8EDF3] bg-[#F8FAFC] p-3 text-xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="block font-bold text-sm text-[#111827] truncate">
+                                {addr.recipientName || "Customer"}
+                              </span>
+                              {ord.customerEmail && (
+                                <span className="flex items-center gap-1 text-[#64748B] truncate mt-0.5">
+                                  <Mail size={11} className="shrink-0" />
+                                  <span className="truncate">{ord.customerEmail}</span>
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Direct Communication Buttons */}
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {cleanPhone && (
+                                <>
+                                  <a
+                                    href={`tel:${cleanPhone}`}
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D4DCE6] bg-white text-[#122629] hover:bg-[#EEF2F6] hover:text-brand-primary transition"
+                                    title="Call Customer"
+                                  >
+                                    <Phone size={13} />
+                                  </a>
+                                  <a
+                                    href={`https://wa.me/${waPhone}?text=${waMsg}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex h-8 px-2.5 items-center justify-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition font-bold"
+                                    title="WhatsApp Customer"
+                                  >
+                                    <MessageSquare size={13} className="text-emerald-700" />
+                                    <span>WA</span>
+                                  </a>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Address & Google Maps link */}
+                          <div className="border-t border-[#E8EDF3] pt-2">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="line-clamp-2 leading-relaxed text-[#475569]">
+                                <MapPin size={12} className="inline mr-1 text-[#861731] shrink-0" />
+                                {addr.addressText}
+                              </p>
+                              <a
+                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr.addressText + ', India')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#861731] hover:underline shrink-0"
+                              >
+                                <span>Maps ↗</span>
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* ORDER VALUE & ITEMS PREVIEW */}
+                        <div className="mt-3 rounded-xl border border-[#E8EDF3] bg-[#F8FAFC] p-3 text-xs space-y-2">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-baseline gap-2">
+                              <span className="text-[17px] sm:text-lg font-extrabold text-[#861731] tabular-nums">
+                                ₹{Number(ord.totalAmount || 0).toLocaleString("en-IN")}
+                              </span>
+                              <span className="text-[11px] font-bold text-[#64748B]">
+                                ({Array.isArray(ord.items) ? ord.items.length : 1} {Array.isArray(ord.items) && ord.items.length === 1 ? "item" : "items"})
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              <span className="rounded-md border border-[#D4DCE6] bg-white px-2 py-0.5 text-[11px] font-bold uppercase text-[#111827]">
+                                {ord.paymentMethod || "COD"}
+                              </span>
+                              <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase ${
+                                pst === "COMPLETED" ? "bg-[#ECFDF3] text-[#15803D]" : "bg-amber-50 text-amber-800"
+                              }`}>
+                                {pst}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Items List */}
+                          {Array.isArray(ord.items) && ord.items.length > 0 && (
+                            <div className="border-t border-[#E8EDF3] pt-2 space-y-1">
+                              {ord.items.slice(0, 3).map((item: any, i: number) => (
+                                <div key={item.id || i} className="flex items-center justify-between text-xs text-[#334155]">
+                                  <span className="truncate pr-2">• {item.productNameSnapshot || item.productName || item.product?.name || "HM Agarbatti"}</span>
+                                  <span className="shrink-0 font-bold tabular-nums text-[#64748B]">× {item.quantity}</span>
+                                </div>
+                              ))}
+                              {ord.items.length > 3 && (
+                                <span className="block text-[11px] text-[#861731] font-semibold italic">
+                                  + {ord.items.length - 3} more item(s) in invoice
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* COURIER / TRACKING DETAILS (IF DISPATCHED) */}
+                        {(addr.trackingNumber || addr.courierName || addr.courierNote) && (
+                          <div className="mt-3 rounded-xl border border-purple-200 bg-purple-50 p-3 text-xs text-purple-950 space-y-1">
+                            <div className="flex items-center justify-between">
+                              <span className="flex items-center gap-1.5 font-bold text-purple-900">
+                                <Truck size={13} className="text-purple-700" />
+                                <span>{addr.courierName || "Courier Partner"}</span>
+                              </span>
+                              {addr.trackingNumber && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(addr.trackingNumber);
+                                    showStatus("success", `Copied tracking #${addr.trackingNumber}`);
+                                  }}
+                                  className="inline-flex items-center gap-1 font-mono font-bold bg-white px-2 py-0.5 rounded border border-purple-200 text-purple-900 hover:bg-purple-100 transition cursor-pointer"
+                                >
+                                  <span>{addr.trackingNumber}</span>
+                                  <Copy size={11} />
+                                </button>
+                              )}
+                            </div>
+                            {addr.courierNote && (
+                              <p className="text-[11px] italic text-purple-800 line-clamp-2">
+                                &quot;{addr.courierNote}&quot;
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </div>
 
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div className="min-w-0 rounded-lg border border-[#E8EDF3] bg-[#F8FAFC] p-3">
-                          <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#64748B]">Customer</p>
-                          <p className="break-all text-[13px] font-bold text-[#111827]">{ord.customerEmail || "Email not provided"}</p>
-                          <p className="mt-1 text-xs text-[#475569]">{ord.customerPhone || addr.phone || "Phone not provided"}</p>
-                          <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-[#475569]"><MapPin size={13} className="mt-0.5 shrink-0 text-[#861731]" /><span>{addr.addressText}</span></p>
-                          <a
-                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr.addressText + ', India')}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#861731] hover:underline mt-1"
+                      {/* CARD FOOTER & ACTIONS */}
+                      <div className="mt-4 pt-3 border-t border-[#E8EDF3] space-y-2.5">
+                        {/* Universal Quick Actions: Profile & Invoice */}
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openCustomerProfile(ord)}
+                            className="flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#D4DCE6] bg-white px-2.5 text-xs font-bold text-[#122629] transition hover:bg-[#F8FAFC] cursor-pointer"
                           >
-                            <span>Open in Google Maps ↗</span>
-                          </a>
-                          <div className="mt-3 flex items-center gap-2">
-                            <button type="button" onClick={() => openCustomerProfile(ord)} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#D4DCE6] bg-white px-2 text-xs font-bold text-[#122629] transition hover:border-[#861731]/40 hover:text-[#861731]">
-                              <User size={13} />History
-                            </button>
-                            <button type="button" onClick={() => setAdminInvoiceOrder(ord)} className="flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#C89B3C] bg-[#FFFDF8] px-3 text-xs font-bold text-[#861731] transition hover:bg-[#FDF8EE]">
-                              <Printer size={13} />Invoice
-                            </button>
-                          </div>
+                            <User size={13} />
+                            <span>History</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setAdminInvoiceOrder(ord)}
+                            className="flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#C89B3C] bg-[#FFFDF8] px-2.5 text-xs font-bold text-[#861731] transition hover:bg-[#FDF8EE] shadow-2xs cursor-pointer"
+                          >
+                            <Printer size={13} />
+                            <span>Invoice</span>
+                          </button>
                         </div>
-                        <div className="rounded-lg border border-[#E8EDF3] bg-[#F8FAFC] p-3">
-                          <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#64748B]">Order & payment</p>
-                          <p className="text-xl font-extrabold tabular-nums text-[#861731]">₹{Number(ord.totalAmount || 0).toLocaleString("en-IN")}</p>
-                          <p className="mt-1 text-xs font-semibold text-[#334155]">
-                            {Array.isArray(ord.items) ? `${ord.items.length} item(s)` : "1 item"}
-                            {Array.isArray(ord.items) && ord.items[0] ? ` · ${ord.items[0].productNameSnapshot || ord.items[0].productName || ord.items[0].product?.name || "Product"}` : ""}
-                          </p>
-                          <div className="mt-3 flex flex-wrap gap-2">
-                            <span className="rounded-lg border border-[#D4DCE6] bg-white px-2.5 py-1 text-xs font-bold uppercase text-[#111827]">{ord.paymentMethod || "COD"}</span>
-                            <span className={`rounded-lg px-2.5 py-1 text-xs font-bold uppercase ${pst === "COMPLETED" ? "bg-[#ECFDF3] text-[#15803D]" : "bg-amber-50 text-amber-800"}`}>{pst}</span>
-                          </div>
-                        </div>
-                      </div>
 
-                      {(addr.trackingNumber || addr.courierName || addr.courierNote) && (
-                        <div className="rounded-lg border border-purple-200 bg-purple-50 p-3 text-xs text-purple-950">
-                          <p className="flex items-center gap-1.5 font-bold"><Truck size={14} />{addr.courierName || "Courier"}</p>
-                          {addr.trackingNumber && <p className="mt-1 break-all font-mono font-bold">Tracking: {addr.trackingNumber}</p>}
-                          {addr.courierNote && <p className="mt-1 text-xs">{addr.courierNote}</p>}
-                        </div>
-                      )}
+                        {/* Stage Progression Action Buttons */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {isOrderPending && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (confirm(`Confirm order ${ord.orderNumber} and verify payment?`)) {
+                                    updateOrderStatus(ord.id, "CONFIRMED", undefined, isCod ? undefined : "COMPLETED");
+                                  }
+                                }}
+                                className="h-10 rounded-lg bg-[#15803D] px-3 text-xs font-bold text-white transition hover:bg-[#166534] shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                <Check size={14} />
+                                <span>Confirm Order</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (confirm(`Cancel pending order ${ord.orderNumber}?`)) {
+                                    updateOrderStatus(ord.id, "CANCELLED");
+                                  }
+                                }}
+                                className="h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-800 transition hover:bg-rose-100 cursor-pointer"
+                              >
+                                <span>Cancel Order</span>
+                              </button>
+                            </>
+                          )}
 
-                      <div className="grid grid-cols-1 gap-2 border-t border-[#E8EDF3] pt-3 sm:grid-cols-2">
-                        {isPending && (
-                          <>
-                            <button type="button" onClick={() => { if (confirm(`Confirm order ${ord.orderNumber} and verify payment?`)) updateOrderStatus(ord.id, "CONFIRMED", undefined, isCod ? undefined : "COMPLETED"); }} className="h-10 rounded-lg bg-[#15803D] px-3 text-xs font-bold text-white transition hover:bg-[#166534]">
-                              <Check size={14} className="mr-1.5 inline" />Confirm order
-                            </button>
-                            <button type="button" onClick={() => { if (confirm(`Cancel pending order ${ord.orderNumber}?`)) updateOrderStatus(ord.id, "CANCELLED"); }} className="h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-800 transition hover:bg-rose-100">
-                              Cancel order
-                            </button>
-                          </>
-                        )}
-                        {isConfirmed && (
-                          <>
-                            <button type="button" onClick={() => updateOrderStatus(ord.id, "READY_TO_SHIP")} className="h-10 rounded-lg bg-[#122629] px-3 text-xs font-bold text-white transition hover:bg-[#1D3B3F]">
-                              Ready to ship <ArrowRight size={14} className="ml-1 inline" />
-                            </button>
-                            <button type="button" onClick={() => { if (confirm(`Cancel confirmed order ${ord.orderNumber}?`)) updateOrderStatus(ord.id, "CANCELLED"); }} className="h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-800 transition hover:bg-rose-100">
-                              Cancel order
-                            </button>
-                          </>
-                        )}
-                        {isReady && (
-                          <>
-                            <button type="button" onClick={() => openDispatchModal(ord, "DISPATCHED")} className="h-10 rounded-lg bg-purple-700 px-3 text-xs font-bold text-white transition hover:bg-purple-800">
-                              <Truck size={14} className="mr-1.5 inline" />Dispatch order
-                            </button>
-                            <button type="button" onClick={() => { if (confirm(`Cancel order ${ord.orderNumber}?`)) updateOrderStatus(ord.id, "CANCELLED"); }} className="h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-800 transition hover:bg-rose-100">
-                              Cancel order
-                            </button>
-                          </>
-                        )}
-                        {isDispatched && (
-                          <>
-                            <button type="button" onClick={() => updateOrderStatus(ord.id, "DELIVERED")} className="h-10 rounded-lg bg-[#15803D] px-3 text-xs font-bold text-white transition hover:bg-[#166534]">
-                              <Check size={14} className="mr-1.5 inline" />Mark delivered
-                            </button>
-                            <button type="button" onClick={() => openDispatchModal(ord, "DISPATCHED")} className="h-10 rounded-lg border border-purple-200 bg-purple-50 px-3 text-xs font-bold text-purple-900 transition hover:bg-purple-100">
-                              <Edit2 size={14} className="mr-1.5 inline" />Edit courier
-                            </button>
-                            <button type="button" onClick={() => { if (confirm(`Mark order ${ord.orderNumber} as returned?`)) updateOrderStatus(ord.id, "RETURNED"); }} className="h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-800 transition hover:bg-rose-100 sm:col-span-2">
-                              Mark returned
-                            </button>
-                          </>
-                        )}
-                        {isDelivered && <p className="rounded-lg bg-emerald-50 px-3 py-2.5 text-center text-xs font-bold text-emerald-800 sm:col-span-2">Delivered</p>}
-                        {isReturned && <p className="rounded-lg bg-rose-50 px-3 py-2.5 text-center text-xs font-bold text-rose-800 sm:col-span-2">{st === "CANCELLED" ? "Cancelled" : "Returned"}</p>}
+                          {isOrderConfirmed && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => updateOrderStatus(ord.id, "READY_TO_SHIP")}
+                                className="h-10 rounded-lg bg-[#122629] px-3 text-xs font-bold text-white transition hover:bg-[#1D3B3F] shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                <span>Ready to Ship</span>
+                                <ArrowRight size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (confirm(`Cancel confirmed order ${ord.orderNumber}?`)) {
+                                    updateOrderStatus(ord.id, "CANCELLED");
+                                  }
+                                }}
+                                className="h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-800 transition hover:bg-rose-100 cursor-pointer"
+                              >
+                                <span>Cancel Order</span>
+                              </button>
+                            </>
+                          )}
+
+                          {isReadyToShipStage && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => openDispatchModal(ord, "DISPATCHED")}
+                                className="h-10 rounded-lg bg-purple-700 px-3 text-xs font-bold text-white transition hover:bg-purple-800 shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                <Truck size={14} />
+                                <span>Dispatch Order</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (confirm(`Cancel order ${ord.orderNumber}?`)) {
+                                    updateOrderStatus(ord.id, "CANCELLED");
+                                  }
+                                }}
+                                className="h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-800 transition hover:bg-rose-100 cursor-pointer"
+                              >
+                                <span>Cancel Order</span>
+                              </button>
+                            </>
+                          )}
+
+                          {isDispatchedStage && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => updateOrderStatus(ord.id, "DELIVERED")}
+                                className="h-10 rounded-lg bg-[#15803D] px-3 text-xs font-bold text-white transition hover:bg-[#166534] shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                <Check size={14} />
+                                <span>Mark Delivered</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openDispatchModal(ord, "DISPATCHED")}
+                                className="h-10 rounded-lg border border-purple-200 bg-purple-50 px-3 text-xs font-bold text-purple-900 transition hover:bg-purple-100 flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                <Edit2 size={13} />
+                                <span>Edit Courier</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (confirm(`Mark order ${ord.orderNumber} as returned?`)) {
+                                    updateOrderStatus(ord.id, "RETURNED");
+                                  }
+                                }}
+                                className="h-9 sm:col-span-2 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-800 transition hover:bg-rose-100 flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                <RotateCcw size={13} />
+                                <span>Mark Returned</span>
+                              </button>
+                            </>
+                          )}
+
+                          {isDeliveredStage && (
+                            <div className="sm:col-span-2 flex items-center justify-between gap-2 rounded-lg bg-teal-50 border border-teal-200 p-2.5 text-xs text-teal-800 font-bold">
+                              <span className="flex items-center gap-1.5">
+                                <Check size={14} className="text-teal-700" />
+                                <span>Delivered to Customer</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (confirm(`Mark order ${ord.orderNumber} as returned?`)) {
+                                    updateOrderStatus(ord.id, "RETURNED");
+                                  }
+                                }}
+                                className="text-[11px] text-rose-700 hover:underline font-bold cursor-pointer"
+                              >
+                                Return Order?
+                              </button>
+                            </div>
+                          )}
+
+                          {isReturnedStage && (
+                            <div className="sm:col-span-2 rounded-lg bg-rose-50 border border-rose-200 p-2.5 text-center text-xs text-rose-800 font-bold">
+                              <span>Order Returned</span>
+                            </div>
+                          )}
+
+                          {isFailedRefundedStage && (
+                            <div className="sm:col-span-2 rounded-lg bg-red-50 border border-red-200 p-2.5 text-center text-xs text-red-800 font-bold">
+                              <span>{st === "CANCELLED" ? "Order Cancelled" : pst === "REFUNDED" ? "Payment Refunded" : "Payment Failed"}</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </article>
                   );
