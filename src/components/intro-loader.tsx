@@ -7,59 +7,52 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { RitualArt } from "@/components/illustrations/RitualArt";
 
-const STORAGE_KEY = "hm_intro_seen";
+/**
+ * Module-scoped flag: stays false on initial page load / refresh (matching SSR),
+ * then flips true in the browser once played or skipped so in-app <Link> navigation
+ * doesn't replay the curtain splash.
+ */
+let introPlayedThisBoot = false;
 
 /**
- * Aval-inspired deterministic opening curtain splash (once per session):
+ * Aval-inspired deterministic opening curtain splash:
  * Features HM Brand's exact mascot playfully lighting agarbattis & sambrani,
  * curling fragrant white smoke wisps, a cheerful "Vanakkam!" greeting, and a crisp upward curtain lift.
  */
 export function IntroLoader() {
   const pathname = usePathname();
-  const [show, setShow] = useState(false);
+  const isAdminRoute = Boolean(pathname?.startsWith("/admin"));
+
+  const [show, setShow] = useState(() => !isAdminRoute && !introPlayedThisBoot);
   const [phase, setPhase] = useState<"lighting" | "vanakkam">("lighting");
 
   const dismiss = useCallback(() => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, "1");
-    } catch {
-      /* ignore storage errors */
-    }
+    introPlayedThisBoot = true;
     setShow(false);
   }, []);
 
   useEffect(() => {
-    // Do not show storefront splash on admin dashboard routes
-    if (pathname?.startsWith("/admin")) {
-      setShow(false);
-      return;
-    }
-
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(STORAGE_KEY) === "1";
-    } catch {
-      /* ignore storage errors */
-    }
-
-    const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (seen || reduced) {
+    if (isAdminRoute || introPlayedThisBoot) {
       setShow(false);
       return;
     }
 
     setShow(true);
+    setPhase("lighting");
     document.documentElement.style.overflow = "hidden";
 
-    const t1 = window.setTimeout(() => setPhase("vanakkam"), 1050);
-    const t2 = window.setTimeout(dismiss, 2350);
+    const t1 = window.setTimeout(() => setPhase("vanakkam"), 1100);
+    const t2 = window.setTimeout(() => {
+      introPlayedThisBoot = true;
+      setShow(false);
+    }, 2600);
 
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       document.documentElement.style.overflow = "";
     };
-  }, [pathname, dismiss]);
+  }, [isAdminRoute]);
 
   useEffect(() => {
     if (!show) {
@@ -146,7 +139,6 @@ export function IntroLoader() {
                 }}
                 className="relative w-20 h-20 sm:w-28 sm:h-28 shrink-0"
               >
-                {/* Animated rising curling smoke wave */}
                 <motion.svg
                   viewBox="0 0 60 60"
                   className="pointer-events-none absolute -top-10 left-3 h-14 w-14 overflow-visible"
@@ -177,7 +169,6 @@ export function IntroLoader() {
 
               {/* CENTER: EXACT HM MASCOT (NO DESIGN CHANGE) BOUNCING CHEERFULLY */}
               <div className="relative h-36 w-36 sm:h-48 sm:w-48 shrink-0 flex items-center justify-center">
-                {/* Glow aura */}
                 <motion.span
                   aria-hidden="true"
                   animate={{ scale: [0.92, 1.08, 0.92], opacity: [0.35, 0.65, 0.35] }}
@@ -255,7 +246,6 @@ export function IntroLoader() {
                 }}
                 className="relative w-20 h-20 sm:w-28 sm:h-28 shrink-0"
               >
-                {/* Cute billowing fragrance puffs */}
                 <motion.div
                   aria-hidden="true"
                   animate={{ y: [-2, -16], opacity: [0.3, 0.9, 0], scale: [0.7, 1.25] }}
@@ -274,7 +264,7 @@ export function IntroLoader() {
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35, duration: 0.55, ease: [0.2, 0.7, 0.2, 1] }}
+              transition={{ delay: 0.3, duration: 0.55, ease: [0.2, 0.7, 0.2, 1] }}
               className="mt-5"
             >
               <h1 className="font-brand text-2xl sm:text-4xl font-extrabold uppercase tracking-[0.18em] text-[#FFFDF8]">
@@ -292,7 +282,7 @@ export function IntroLoader() {
               className="h-full bg-gradient-to-r from-[#C89B3C] via-[#FFD166] to-[#9E1830]"
               initial={{ width: 0 }}
               animate={{ width: "100%" }}
-              transition={{ duration: 2.2, ease: "easeInOut" }}
+              transition={{ duration: 2.4, ease: "easeInOut" }}
             />
           </div>
         </motion.div>
