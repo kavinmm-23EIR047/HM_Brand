@@ -4,6 +4,7 @@ import React, { useState, useMemo, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Heart,
   ShoppingCart,
@@ -15,6 +16,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useStore } from "@/components/store";
+import { SplitHeading } from "@/components/motion/reveal";
 import { hasProductRating, type Product } from "@/lib/products";
 import { ProductKeyFeatures } from "@/components/product-key-features";
 import {
@@ -267,6 +269,11 @@ export function BestsellerShowcase() {
 
   return (
     <section className="relative w-full overflow-hidden bg-brand-surface-alt py-6 sm:py-14 font-sans">
+        {/* Subtle Aval-inspired Kolam Dot Wash */}
+        <div
+          aria-hidden="true"
+          className="kolam-dots pointer-events-none absolute inset-y-0 left-0 w-1/2 opacity-35 [mask-image:linear-gradient(90deg,black,transparent)]"
+        />
         <div
           className="page-container relative z-10"
           onMouseEnter={() => setAutoplayPaused(true)}
@@ -286,12 +293,14 @@ export function BestsellerShowcase() {
           
           {/* Left: Eyebrow, Heading & Narrative */}
           <div className="min-w-0 flex-1 max-w-xl">
-            <span className="font-brand text-[10px] sm:text-xs font-bold tracking-wider text-brand-primary uppercase block mb-1">
+            <span className="eyebrow mb-1.5">
               WHAT FAMILIES ORDER MOST
             </span>
-            <h2 className="font-brand text-lg sm:text-2xl lg:text-3xl font-bold text-brand-heading tracking-wide leading-tight uppercase">
-              Customer favorites for <span className="text-brand-primary">daily morning pooja</span>
-            </h2>
+            <SplitHeading
+              as="h2"
+              text="Customer favorites for daily morning pooja"
+              className="font-brand text-lg sm:text-2xl lg:text-3xl font-bold text-brand-heading tracking-wide leading-tight uppercase"
+            />
             <p className="mt-1 sm:mt-2 font-sans text-xs sm:text-sm text-brand-slate leading-snug sm:leading-relaxed font-normal">
               Our most-loved hand-rolled agarbattis, pure Bhimseni camphor &amp; sacred dhoop cups.
             </p>
@@ -335,14 +344,14 @@ export function BestsellerShowcase() {
               </div>
             </div>
 
-            {/* Right Corner View All Button (Auto-slide handles carousel) */}
+            {/* Right Corner View All Button (Aval Curtain Sweep) */}
             <Link
               href="/shop"
-              className="inline-flex min-h-8 sm:min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-brand-primary hover:bg-brand-hover border border-brand-accent/40 px-3.5 py-1.5 sm:px-5 sm:py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95 whitespace-nowrap"
+              className="btn-aval btn-aval-crimson inline-flex min-h-8 sm:min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-brand-primary border border-brand-accent/40 px-3.5 py-1.5 sm:px-5 sm:py-2 font-sans text-xs font-semibold uppercase tracking-wider text-white shadow-xs whitespace-nowrap"
             >
               <span className="sm:hidden">View All</span>
               <span className="hidden sm:inline">View All Products</span>
-              <ArrowRight size={13} />
+              <ArrowRight size={13} className="arrow" />
             </Link>
 
           </div>
@@ -350,13 +359,13 @@ export function BestsellerShowcase() {
         </div>
 
         {/* ========================================================================= */}
-        {/* 2. CATEGORY FILTER TABS ROW                                              */}
+        {/* 2. CATEGORY FILTER TABS ROW (AVAL SPRING LAYOUT-ID PILL)                  */}
         {/* ========================================================================= */}
         <div className="mb-3.5 w-full sm:mb-7">
           <div
             role="group"
             aria-label="Product categories. Swipe horizontally to see all categories."
-            className="scrollbar-none flex w-full snap-x snap-mandatory items-center gap-1.5 overflow-x-auto scroll-smooth px-0.5 py-0.5 sm:gap-2 sm:px-1 sm:py-1"
+            className="scrollbar-none flex w-full snap-x snap-mandatory items-center gap-1.5 overflow-x-auto scroll-smooth px-0.5 py-1 sm:gap-2 sm:px-1"
           >
             {visibleTabs.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -366,14 +375,23 @@ export function BestsellerShowcase() {
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   aria-pressed={isActive}
-                  className={`inline-flex h-8 shrink-0 snap-start items-center justify-center gap-1.5 rounded-[10px] px-2.5 sm:h-10 sm:gap-2 sm:px-4 font-sans text-[11px] sm:text-xs font-semibold uppercase tracking-wide leading-tight transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap ${
+                  className={`relative inline-flex h-8 shrink-0 snap-start items-center justify-center gap-1.5 rounded-[10px] px-2.5 sm:h-10 sm:gap-2 sm:px-4 font-sans text-[11px] sm:text-xs font-semibold uppercase tracking-wide leading-tight transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? "bg-brand-primary text-white border border-brand-accent/40 shadow-sm"
-                      : "bg-white text-brand-heading border border-brand-border hover:border-brand-primary hover:text-brand-primary"
+                      ? "text-white"
+                      : "bg-white text-brand-heading border border-brand-border hover:border-brand-primary hover:text-brand-primary shadow-2xs"
                   }`}
                 >
-                  <TabIcon id={tab.id} className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-                  <span>{tab.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="bestseller-tab-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-[10px] bg-brand-primary border border-brand-accent/40 shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5 sm:gap-2">
+                    <TabIcon id={tab.id} className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
+                    <span>{tab.label}</span>
+                  </span>
                 </button>
               );
             })}
@@ -381,80 +399,109 @@ export function BestsellerShowcase() {
         </div>
 
         {/* ========================================================================= */}
-        {/* 3. PRODUCT SHOWCASE (BORDER CUTTING DESIGN WITH FULL WIDTH IMAGES)        */}
+        {/* 3. PRODUCT SHOWCASE (AVAL MOTION + HOVER ZOOM + QUICK-ADD SLIDE)         */}
         {/* ========================================================================= */}
         <div className="relative w-full">
-          <div
-            ref={sliderRef}
-            role="region"
-            aria-label="Bestselling products"
-            onScroll={() => {
-              const slider = sliderRef.current;
-              if (slider) setActiveSlide(Math.min(slideCount - 1, Math.round(slider.scrollLeft / slider.clientWidth)));
-            }}
-            className="scrollbar-none flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth px-0.5 py-1.5 sm:gap-5 sm:py-3"
-          >
-            {displayedProducts.map((product) => {
-              const productImg = product.image || product.images?.[0]?.url;
-              const badge = getBadgeInfo(product);
-              const wishlisted = isInWishlist(product.slug);
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}
+              ref={sliderRef}
+              role="region"
+              aria-label="Bestselling products"
+              onScroll={() => {
+                const slider = sliderRef.current;
+                if (slider) setActiveSlide(Math.min(slideCount - 1, Math.round(slider.scrollLeft / slider.clientWidth)));
+              }}
+              className="scrollbar-none flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth px-0.5 py-1.5 sm:gap-5 sm:py-3"
+            >
+              {displayedProducts.map((product, index) => {
+                const productImg = product.image || product.images?.[0]?.url;
+                const badge = getBadgeInfo(product);
+                const wishlisted = isInWishlist(product.slug);
 
-              return (
-                <div
-                  key={product.slug}
-                  className="group flex min-w-0 w-[calc((100%_-_0.625rem)_/_2)] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-brand-border bg-white shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-brand-border hover:shadow-md min-[640px]:w-[calc((100%_-_2.5rem)_/_3)] lg:w-[calc((100%_-_3.75rem)_/_4)]"
-                >
-                  {/* Top Image: Balanced Square Aspect Ratio Frame - Clean Full-Bleed with Rounded Corners */}
-                  <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-t-2xl border-b border-brand-border/70 bg-brand-surface-warm/30">
-                    <Link href={`/product/${product.slug}`} className="relative block h-full w-full overflow-hidden">
-                      {productImg ? (
-                        <img
-                          src={productImg}
-                          alt={product.name}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          onError={(e) => {
-                            const target = e.currentTarget as HTMLImageElement;
-                            if (!target.src.includes("hm_glory_agarbatti")) {
-                              target.src = "/images/products/hm_glory_agarbatti.jpg";
-                            }
-                          }}
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#F5EFE3] to-[#FFFDF8] p-4 text-center select-none">
-                          <SacredDiyaSvg className="h-10 w-10 text-brand-primary/80 transition-transform duration-500 group-hover:scale-110" />
-                          <span className="font-sans text-xs font-bold text-brand-primary mt-2 tracking-wider">HM PURITY</span>
-                          <span className="font-sans text-[11px] text-brand-slate mt-0.5">{product.subCategory || product.category || "Devotional Essentials"}</span>
+                return (
+                  <motion.article
+                    key={product.slug}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, delay: (index % 4) * 0.06, ease: [0.2, 0.7, 0.2, 1] }}
+                    className="group product-card flex min-w-0 w-[calc((100%_-_0.625rem)_/_2)] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-brand-border bg-white shadow-2xs transition-all duration-300 hover:-translate-y-1 min-[640px]:w-[calc((100%_-_2.5rem)_/_3)] lg:w-[calc((100%_-_3.75rem)_/_4)]"
+                  >
+                    {/* Top Image: Balanced Square Aspect Ratio Frame with Aval 1.1s Zoom & Quick-Add Slide */}
+                    <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-t-2xl border-b border-brand-border/70 bg-brand-surface-warm/30">
+                      <Link href={`/product/${product.slug}`} className="relative block h-full w-full overflow-hidden">
+                        {productImg ? (
+                          <img
+                            src={productImg}
+                            alt={product.name}
+                            className="h-full w-full object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.06]"
+                            onError={(e) => {
+                              const target = e.currentTarget as HTMLImageElement;
+                              if (!target.src.includes("hm_glory_agarbatti")) {
+                                target.src = "/images/products/hm_glory_agarbatti.jpg";
+                              }
+                            }}
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#F5EFE3] to-[#FFFDF8] p-4 text-center select-none">
+                            <SacredDiyaSvg className="h-10 w-10 text-brand-primary/80 transition-transform duration-500 group-hover:scale-110" />
+                            <span className="font-sans text-xs font-bold text-brand-primary mt-2 tracking-wider">HM PURITY</span>
+                            <span className="font-sans text-[11px] text-brand-slate mt-0.5">{product.subCategory || product.category || "Devotional Essentials"}</span>
+                          </div>
+                        )}
+                      </Link>
+
+                      {/* Status Badge - Floating Top Left with Frosted Glass */}
+                      {badge && (
+                        <div className="absolute left-2.5 top-2.5 z-10 max-w-[calc(100%-3.5rem)] pointer-events-none">
+                          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] leading-tight font-semibold uppercase tracking-wider bg-white/95 backdrop-blur-md text-brand-primary border border-brand-border/80 shadow-xs">
+                            <span className="shrink-0">{badge.icon}</span>
+                            <span className="truncate">{badge.text}</span>
+                          </span>
                         </div>
                       )}
-                    </Link>
 
-                    {/* Status Badge - Floating Top Left with Frosted Glass */}
-                    {badge && (
-                      <div className="absolute left-2.5 top-2.5 z-10 max-w-[calc(100%-3.5rem)] pointer-events-none">
-                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] leading-tight font-semibold uppercase tracking-wider bg-white/95 backdrop-blur-md text-brand-primary border border-brand-border/80 shadow-xs">
-                          <span className="shrink-0">{badge.icon}</span>
-                          <span className="truncate">{badge.text}</span>
-                        </span>
-                      </div>
-                    )}
+                      {/* Wishlist Heart Button - Tactile Aval Spring Scale */}
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.82 }}
+                        animate={wishlisted ? { scale: [1, 1.25, 1] } : { scale: 1 }}
+                        transition={{ duration: 0.35 }}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          toggleWishlist(product.slug);
+                        }}
+                        aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                        className={`absolute right-2.5 top-2.5 z-10 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-brand-border/80 transition-colors duration-200 shadow-xs cursor-pointer ${
+                          wishlisted
+                            ? "bg-brand-primary text-white border-brand-primary"
+                            : "bg-white/95 backdrop-blur-md text-brand-heading hover:bg-brand-primary hover:text-white hover:border-brand-primary"
+                        }`}
+                      >
+                        <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4" fill={wishlisted ? "currentColor" : "none"} />
+                      </motion.button>
 
-                    {/* Wishlist Heart Button - Floating Top Right with Frosted Glass */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        toggleWishlist(product.slug);
-                      }}
-                      aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-                      className={`absolute right-2.5 top-2.5 z-10 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-brand-border/80 transition-all duration-200 active:scale-90 shadow-xs cursor-pointer ${
-                        wishlisted
-                          ? "bg-brand-primary text-white border-brand-primary scale-105"
-                          : "bg-white/95 backdrop-blur-md text-brand-heading hover:bg-brand-primary hover:text-white hover:border-brand-primary hover:scale-105"
-                      }`}
-                    >
-                      <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4" fill={wishlisted ? "currentColor" : "none"} />
-                    </button>
-                  </div>
+                      {/* Slide-Up Quick Add Bar on Desktop Hover (Aval Signature) */}
+                      {product.inStock && (
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 translate-y-full transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:pointer-events-auto group-hover:translate-y-0 max-lg:hidden">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              add(product);
+                            }}
+                            className="flex h-10 w-full items-center justify-center gap-2 bg-brand-ink/95 text-xs font-bold uppercase tracking-wider text-brand-surface-bright backdrop-blur-xs transition-colors hover:bg-brand-primary cursor-pointer"
+                          >
+                            <ShoppingCart size={13} />
+                            <span>Quick Add to Bag</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
 
                   {/* Bottom Content Area: Clear padding */}
                   <div className="p-2.5 sm:p-4 flex flex-1 flex-col justify-between">
@@ -522,12 +569,13 @@ export function BestsellerShowcase() {
                       >
                         <ShoppingCart className="h-4 w-4" />
                       </button>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                  </motion.article>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
 
           {slideCount > 1 && (
             <nav aria-label="Bestseller slider pages" className="mt-5 flex items-center justify-center gap-2">

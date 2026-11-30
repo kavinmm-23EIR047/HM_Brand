@@ -50,23 +50,28 @@ export function BentoPromos() {
 
                     <Link
                       href="/shop?category=Family%20Pack"
-                      className="inline-flex min-h-9 sm:min-h-10 items-center gap-1.5 rounded-full bg-brand-accent hover:bg-brand-orange hover:text-white text-brand-heading px-3.5 py-1.5 sm:px-5 sm:py-2 font-brand text-[11px] sm:text-xs font-bold uppercase tracking-wider shadow-sm transition active:scale-95 whitespace-nowrap"
+                      className="btn-shine group inline-flex min-h-10 sm:min-h-11 items-center gap-1.5 rounded-full bg-brand-accent hover:bg-brand-orange-deep hover:text-white text-brand-heading px-4 py-1.5 sm:px-5 sm:py-2 font-brand text-[11px] sm:text-xs font-bold uppercase tracking-wider shadow-sm hover:-translate-y-0.5 hover:shadow-solid-gold active:scale-95 whitespace-nowrap"
                     >
                       <span>Buy Family Pack</span>
-                      <ArrowRight size={13} />
+                      <ArrowRight size={13} className="btn-arrow" />
                     </Link>
                   </div>
                 </div>
 
                 {/* RIGHT SIDE IMAGE (Mascot) */}
-                <div className="relative w-full sm:w-[45%] h-44 sm:h-full min-h-[190px] flex items-center justify-center">
-                  <Image
-                    src="/images/hm_flagship_mascot_transparent.png"
-                    alt="HM Brand Mascot with 10-in-1 Assorted Incense & Camphor"
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 40vw, 30vw"
-                    className="object-contain object-center"
-                  />
+                <div className="group/mascot relative w-full sm:w-[45%] h-44 sm:h-full min-h-[190px] flex items-center justify-center">
+                  <span aria-hidden="true" className="mascot-halo pointer-events-none absolute inset-[10%] rounded-full" />
+                  <div className="absolute inset-0 mascot-float">
+                    <div className="mascot-hover absolute inset-0">
+                      <Image
+                        src="/images/hm_flagship_mascot_transparent.png"
+                        alt="HM Brand Mascot with 10-in-1 Assorted Incense & Camphor"
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 40vw, 30vw"
+                        className="object-contain object-center drop-shadow-[0_16px_24px_rgba(0,0,0,0.25)]"
+                      />
+                    </div>
+                  </div>
                 </div>
 
               </div>

@@ -3,6 +3,7 @@
 import React, { Suspense, useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Package, FolderTree, Image as ImageIcon, ShoppingBag, Ticket, Layers, FileText as ArticleIcon, Gift, Heart, Home,
   Plus, Trash2, Edit2, TrendingUp, Lock, ArrowRight, CheckCircle,
@@ -2953,9 +2954,9 @@ function AdminWorkspace() {
                 </div>
               </div>
 
-              {/* STAGE SUB-TABS (SWIPE-BASED START-TO-END FULFILLMENT PIPELINE) */}
+              {/* STAGE SUB-TABS (SWIPE-BASED START-TO-END PIPELINE WITH AVAL SPRING INDICATOR) */}
               <div className="relative w-full">
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth rounded-2xl border border-[#DCE2EA] bg-white p-2 text-[13px] font-bold shadow-xs select-none touch-pan-x">
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth rounded-2xl border border-[#EAE1D3] bg-[#FFFDF8] p-2 text-[13px] font-bold shadow-xs select-none touch-pan-x">
                   {[
                     { key: "all", label: "All Orders", count: orderCounts.all, color: "bg-slate-100 text-slate-800", icon: Layers },
                     { key: "pending", label: "Pending (Verify)", count: orderCounts.pending, color: "bg-amber-100 text-amber-800", icon: Clock },
@@ -2969,27 +2970,37 @@ function AdminWorkspace() {
                     const Icon = tab.icon;
                     const isActive = orderSubTab === tab.key;
                     return (
-                      <button
+                      <motion.button
                         key={tab.key}
                         type="button"
+                        whileTap={{ scale: 0.96 }}
                         aria-pressed={isActive}
                         onClick={() => navigateToOrderStage(tab.key)}
-                        className={`flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 sm:px-4 text-xs sm:text-[13px] font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                        className={`relative flex h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 sm:px-4 text-xs sm:text-[13px] font-bold whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                           isActive
-                            ? "border-[#122629] bg-[#122629] text-white shadow-sm scale-[1.02]"
-                            : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1] hover:bg-white hover:text-[#111827]"
+                            ? "text-white"
+                            : "border border-[#EAE1D3] bg-white text-[#4A3F35] hover:border-[#C89B3C]/60 hover:text-[#111827]"
                         }`}
                       >
-                        <Icon size={15} className={isActive ? "text-[#E6C673]" : "text-[#64748B]"} />
-                        <span>{tab.label}</span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums transition-colors ${
-                            isActive ? "bg-white/20 text-white" : tab.color
-                          }`}
-                        >
-                          {tab.count}
+                        {isActive && (
+                          <motion.span
+                            layoutId="admin-order-stage-pill"
+                            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                            className="absolute inset-0 rounded-xl bg-[#122629] shadow-sm"
+                          />
+                        )}
+                        <span className="relative z-10 inline-flex items-center gap-2">
+                          <Icon size={15} className={isActive ? "text-[#C89B3C]" : "text-[#6F625C]"} />
+                          <span>{tab.label}</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums transition-colors ${
+                              isActive ? "bg-white/20 text-white" : tab.color
+                            }`}
+                          >
+                            {tab.count}
+                          </span>
                         </span>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -3404,14 +3415,22 @@ function AdminWorkspace() {
                 </table>
               </div>
 
-              {/* MOBILE & TABLET RESPONSIVE CARD-BASED ORDERS VIEW (< 1280px) */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:hidden">
-                {filteredOrders.length === 0 && (
-                  <div className="rounded-2xl border border-[#DCE2EA] bg-white p-8 text-center text-sm text-[#64748B] lg:col-span-2 shadow-xs">
-                    {searchOrder ? `No orders matching "${searchOrder}".` : `No orders in "${orderSubTab.replace(/_/g, " ")}" stage.`}
-                  </div>
-                )}
-                {paginatedOrders.map((ord) => {
+              {/* MOBILE & TABLET RESPONSIVE CARD-BASED ORDERS VIEW (< 1280px, AVAL MOTION) */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={orderSubTab}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
+                  className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:hidden"
+                >
+                  {filteredOrders.length === 0 && (
+                    <div className="rounded-2xl border border-[#EAE1D3] bg-[#FFFDF8] p-8 text-center text-sm text-[#4A3F35] lg:col-span-2 shadow-xs">
+                      {searchOrder ? `No orders matching "${searchOrder}".` : `No orders in "${orderSubTab.replace(/_/g, " ")}" stage.`}
+                    </div>
+                  )}
+                  {paginatedOrders.map((ord, idx) => {
                   const addr = parseShippingAddress(ord.shippingAddress);
                   const st = (ord.status || "").toUpperCase();
                   const pst = (ord.paymentStatus || "").toUpperCase();
@@ -3456,7 +3475,15 @@ function AdminWorkspace() {
                     : ord.status.replace(/_/g, " ");
 
                   return (
-                    <article key={ord.id} className="min-w-0 flex flex-col justify-between rounded-2xl border border-[#DCE2EA] bg-white p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+                    <motion.article
+                      key={ord.id}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.24), ease: [0.2, 0.7, 0.2, 1] }}
+                      className="relative min-w-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-[#EAE1D3] bg-[#FFFDF8] p-4 sm:p-5 shadow-xs hover:border-[#C89B3C]/60 hover:shadow-md transition-all duration-200"
+                    >
+                      {/* Subtle Kolam Corner Accent */}
+                      <div aria-hidden="true" className="kolam-dots pointer-events-none absolute right-0 top-0 h-20 w-28 opacity-25 [mask-image:linear-gradient(225deg,black,transparent)]" />
                       {/* CARD HEADER: Order Number, Date, Status */}
                       <div>
                         <div className="flex items-start justify-between gap-3 border-b border-[#E8EDF3] pb-3">
@@ -3787,10 +3814,11 @@ function AdminWorkspace() {
                           )}
                         </div>
                       </div>
-                    </article>
+                    </motion.article>
                   );
                 })}
-              </div>
+                </motion.div>
+              </AnimatePresence>
 
               <div className="rounded-xl border border-[#DCE2EA] bg-white px-4 pb-4 shadow-xs">
                 <Pagination

@@ -11,6 +11,7 @@ import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { WebPushNotificationPrompt } from "@/components/web-push-manager";
 import { ChatbotWidget } from "@/components/chatbot-widget";
 import { LeftAgarbattis } from "@/components/left-agarbattis";
+import { ScrollProgress } from "@/components/motion/reveal";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -55,6 +56,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <StoreProvider>
+          <ScrollProgress />
           {children}
           <CartDrawer />
           <SearchModal />

@@ -2,13 +2,14 @@
 
 import React from "react";
 import { Leaf, ShieldCheck, Sparkles, Landmark } from "lucide-react";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 const PILLARS = [
   {
     num: "01",
     icon: Leaf,
     title: "100% Natural",
-    desc: "Pure herbs & forest resins.",
+    desc: "Only herbs, flowers and forest resins go into the mix.",
     accent: "var(--brand-green)",
     iconBg: "bg-[#EAF5EC]",
   },
@@ -16,7 +17,7 @@ const PILLARS = [
     num: "02",
     icon: ShieldCheck,
     title: "Temple Purity",
-    desc: "Serene white smoke, pure aroma.",
+    desc: "Soft white smoke and a fragrance that stays gentle.",
     accent: "var(--brand-primary)",
     iconBg: "bg-[#FFF2F4]",
   },
@@ -24,7 +25,7 @@ const PILLARS = [
     num: "03",
     icon: Sparkles,
     title: "Chemical-Free",
-    desc: "Gentle for daily family pooja.",
+    desc: "Gentle enough for the daily lamp and evening pooja.",
     accent: "var(--brand-amber-bright)",
     iconBg: "bg-brand-surface-cream",
   },
@@ -32,7 +33,7 @@ const PILLARS = [
     num: "04",
     icon: Landmark,
     title: "Made in Coimbatore",
-    desc: "Handcrafted in Tamil Nadu.",
+    desc: "Rolled by hand in our own Tamil Nadu workshop.",
     accent: "var(--brand-ink)",
     iconBg: "bg-[#E6F0EE]",
   },
@@ -40,65 +41,67 @@ const PILLARS = [
 
 export function TrustStrip() {
   return (
-    <section className="relative w-full overflow-hidden bg-brand-surface-alt py-7 sm:py-12 font-sans">
+    <section className="relative w-full overflow-hidden bg-brand-surface-alt py-8 sm:py-12 lg:py-14 font-sans">
       <div className="page-container">
-        {/* Compact Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5 sm:mb-7">
+        {/* Header */}
+        <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5 sm:mb-8">
           <div>
-            <span className="font-brand text-[10px] sm:text-xs font-bold tracking-wider text-brand-primary uppercase block mb-1">
-              OUR PROMISE TO YOU
-            </span>
+            <span className="eyebrow mb-1.5">Our promise to you</span>
             <h2 className="font-brand text-lg sm:text-2xl lg:text-3xl font-bold text-brand-heading uppercase tracking-wide leading-tight">
               Honest Ingredients. <span className="text-brand-primary">Safe For Every Home.</span>
             </h2>
           </div>
-          <p className="text-xs sm:text-sm text-brand-slate font-normal sm:text-right max-w-sm">
-            Pure tree resins, sacred herbs &amp; authentic dawn temple fragrances.
+          <p className="text-xs sm:text-sm text-brand-slate font-normal sm:text-right max-w-sm leading-relaxed">
+            What you light in front of your deity should be as pure as the prayer itself. That&rsquo;s the
+            standard we hold every batch to.
           </p>
-        </div>
+        </Reveal>
 
-        {/* Architectural Ledger Grid: 2x2 Mobile, 4-Col Desktop */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-2xl border border-brand-border bg-white shadow-2xs divide-x divide-y lg:divide-y-0 divide-brand-border">
+        {/* Pillars: 2x2 on mobile/tablet, 4 columns on desktop */}
+        <RevealGroup className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {PILLARS.map((item) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.num}
-                className="group flex flex-col justify-between gap-3 p-3.5 sm:p-5 bg-white hover:bg-brand-surface-soft/50 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <div
-                    className={`flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-brand-border/80 ${item.iconBg}`}
-                    style={{ color: item.accent }}
-                  >
-                    <Icon size={18} strokeWidth={1.9} />
+              <RevealItem key={item.num} className="h-full">
+                <div className="group hover-lift flex h-full flex-col justify-between gap-3 rounded-2xl border border-brand-border bg-white p-3.5 sm:p-5 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <div
+                      className={`flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-brand-border/80 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 ${item.iconBg}`}
+                      style={{ color: item.accent }}
+                    >
+                      <Icon size={18} strokeWidth={1.9} />
+                    </div>
+                    <span className="font-mono text-[11px] font-bold tracking-wider text-brand-gray/70">
+                      {item.num}
+                    </span>
                   </div>
-                  <span className="font-mono text-[11px] font-bold tracking-wider text-brand-gray">
-                    {item.num}
-                  </span>
-                </div>
 
-                <div>
-                  <h3 className="font-brand text-xs sm:text-base font-bold uppercase tracking-wide text-brand-heading leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="mt-0.5 text-[11px] sm:text-xs font-medium leading-snug text-brand-slate">
-                    {item.desc}
-                  </p>
-                </div>
+                  <div>
+                    <h3 className="font-brand text-xs sm:text-base font-bold uppercase tracking-wide text-brand-heading leading-snug transition-colors group-hover:text-brand-primary">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-[11px] sm:text-[13px] font-medium leading-snug text-brand-slate">
+                      {item.desc}
+                    </p>
+                  </div>
 
-                <span
-                  className="h-[2px] w-7 rounded-full transition-all duration-300 group-hover:w-12"
-                  style={{ backgroundColor: item.accent }}
-                />
-              </div>
+                  <span
+                    className="h-[2px] w-7 rounded-full transition-all duration-500 group-hover:w-14"
+                    style={{ backgroundColor: item.accent }}
+                  />
+                </div>
+              </RevealItem>
             );
           })}
-        </div>
+        </RevealGroup>
 
-        {/* Compact Soho Heritage Quote Bar */}
-        <div className="mt-4 sm:mt-6 relative overflow-hidden rounded-xl sm:rounded-2xl bg-brand-primary text-white px-4 py-3 sm:px-7 sm:py-4 border border-brand-accent/35 shadow-2xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 text-center sm:text-left">
+        {/* Heritage quote bar */}
+        <Reveal delay={0.1} className="mt-4 sm:mt-6 relative overflow-hidden rounded-xl sm:rounded-2xl bg-brand-primary text-white px-4 py-3.5 sm:px-7 sm:py-4 border border-brand-accent/35 shadow-2xs">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-10 top-1/2 h-40 w-40 -translate-y-1/2 rounded-full border border-brand-accent/25 illustration-spin-slow"
+          />
+          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 text-center sm:text-left">
             <div className="space-y-0.5 min-w-0">
               <p className="font-brand text-xs sm:text-base text-brand-accent-soft font-bold tracking-wider uppercase leading-snug">
                 &ldquo;Beyond Form, Fragrance Speaks.&rdquo;
@@ -111,7 +114,7 @@ export function TrustStrip() {
               Coimbatore Heritage
             </span>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
