@@ -100,7 +100,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
               className="relative w-full overflow-hidden rounded-2xl border border-[#EAE1D3] bg-[#FFFDF8] shadow-card"
             >
-              <div className="h-1 bg-gradient-to-r from-brand-primary via-brand-accent to-brand-green" />
+              <div className="h-1.5 bg-brand-primary" />
 
               <div className="px-6 py-7 sm:px-10 sm:py-9">
                 {/* Aval-style Spring Tab Switcher: Sign In / Create Account */}

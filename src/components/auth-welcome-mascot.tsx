@@ -169,8 +169,8 @@ export function AuthWelcomeMascot({
           {/* Offset Temple-Gold Outer Hairline Arch */}
           <div className="arch pointer-events-none absolute inset-0 translate-x-3 -translate-y-3 border border-brand-accent/80" />
 
-          {/* Main Arched Articulated Mascot Stage */}
-          <div className="arch relative aspect-[10/12] overflow-hidden border border-[#EAE1D3] bg-gradient-to-b from-[#FAF4EB] via-[#FFFDF8] to-[#F5EFE3] flex items-center justify-center p-6 shadow-sm">
+          {/* Main Arched Articulated Mascot Stage (Solid Sandalwood Cream Backdrop) */}
+          <div className="arch relative aspect-[10/12] overflow-hidden border border-[#EAE1D3] bg-[#FAF4EB] flex items-center justify-center p-6 shadow-sm">
             <div className="kolam-dots pointer-events-none absolute inset-0 opacity-40" />
 
             <AnimatePresence mode="wait">
