@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { RitualArt } from "@/components/illustrations/RitualArt";
+import { MascotArt } from "@/components/mascot-art";
 
 /**
  * Module-scoped flag: stays false on initial page load / refresh (matching SSR),
@@ -167,8 +167,8 @@ export function IntroLoader() {
                 <RitualArt kind="incense" className="h-full w-full drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)]" />
               </motion.div>
 
-              {/* CENTER: EXACT HM MASCOT (NO DESIGN CHANGE) BOUNCING CHEERFULLY */}
-              <div className="relative h-36 w-36 sm:h-48 sm:w-48 shrink-0 flex items-center justify-center">
+              {/* CENTER: ARTICULATED HM MASCOT (REAL PARTS MOVEMENT: WINGS FLUTTER, AGARBATTI SMOKE & ARM WAVE) */}
+              <div className="relative h-40 w-40 sm:h-52 sm:w-52 shrink-0 flex items-center justify-center">
                 <motion.span
                   aria-hidden="true"
                   animate={{ scale: [0.92, 1.08, 0.92], opacity: [0.35, 0.65, 0.35] }}
@@ -178,58 +178,27 @@ export function IntroLoader() {
                 <AnimatePresence mode="wait">
                   {phase === "lighting" ? (
                     <motion.div
-                      key="mascot-agarbatti"
-                      initial={{ y: 36, scale: 0.75, rotate: -10, opacity: 0 }}
-                      animate={{
-                        y: [0, -10, 0],
-                        scale: 1,
-                        rotate: [-5, 6, -4, 3, 0],
-                        opacity: 1,
-                      }}
-                      exit={{ scale: 0.85, rotate: 6, opacity: 0 }}
+                      key="mascot-loban-agarbatti"
+                      initial={{ y: 32, scale: 0.78, opacity: 0 }}
+                      animate={{ y: 0, scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.88, opacity: 0 }}
                       transition={{
-                        y: { duration: 0.9, repeat: Infinity, ease: "easeInOut" },
-                        rotate: { duration: 1.0, ease: "easeInOut" },
                         scale: { type: "spring", stiffness: 260, damping: 16 },
                         opacity: { duration: 0.25 },
                       }}
-                      className="relative h-full w-full"
+                      className="flex items-center justify-center"
                     >
-                      <Image
-                        src="/images/mascot_2.png"
-                        alt="HM mascot holding lit agarbatti"
-                        fill
-                        sizes="192px"
-                        className="object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"
-                        unoptimized
-                        priority
-                      />
+                      <MascotArt mood="delivery" size={184} motion="float" />
                     </motion.div>
                   ) : (
                     <motion.div
-                      key="mascot-vanakkam"
-                      initial={{ y: 14, scale: 0.85, rotate: 6, opacity: 0 }}
-                      animate={{
-                        y: [0, -8, 0],
-                        scale: [1, 1.04, 1],
-                        rotate: [0, -3, 3, 0],
-                        opacity: 1,
-                      }}
-                      transition={{
-                        duration: 1.1,
-                        ease: "easeInOut",
-                      }}
-                      className="relative h-full w-full"
+                      key="mascot-wave-vanakkam"
+                      initial={{ y: 14, scale: 0.88, opacity: 0 }}
+                      animate={{ y: 0, scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
+                      className="flex items-center justify-center"
                     >
-                      <Image
-                        src="/images/mascot_1.png"
-                        alt="HM mascot greeting Vanakkam"
-                        fill
-                        sizes="192px"
-                        className="object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"
-                        unoptimized
-                        priority
-                      />
+                      <MascotArt mood="vanakkam" size={184} motion="float" />
                     </motion.div>
                   )}
                 </AnimatePresence>
