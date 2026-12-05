@@ -41,12 +41,11 @@ export default function AboutPage() {
               <SplitHeading
                 as="h1"
                 text="Incense you can sit next to."
-                className="mt-3 font-brand text-3xl font-bold uppercase leading-[1.1] tracking-wide text-brand-heading sm:text-5xl"
+                className="mt-2 font-brand text-2xl font-bold uppercase leading-[1.15] tracking-wide text-brand-heading sm:text-4xl"
               />
-              <Reveal delay={0.2}>
-                <p className="mt-5 max-w-lg text-base leading-relaxed text-brand-slate sm:text-lg">
-                  We&rsquo;re a small team in Peelamedu, Coimbatore. We make agarbatti, camphor, sambrani and dhoop
-                  for the pooja room: the kind of smoke your amma and your kids can sit beside without coughing.
+              <Reveal delay={0.15}>
+                <p className="mt-3 max-w-md text-xs leading-relaxed text-brand-slate sm:text-sm">
+                  Handcrafted in Peelamedu, Coimbatore using pure tree resins and flower powders.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <Link href="/shop" className="btn-primary min-h-12 gap-2 px-6 text-xs uppercase">
@@ -85,22 +84,13 @@ export default function AboutPage() {
           <div className="page-container grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <Reveal className="lg:col-span-7">
               <span className="eyebrow">Why we started</span>
-              <blockquote className="mt-5 border-l-4 border-brand-primary pl-5 font-brand text-xl font-bold leading-snug text-brand-heading sm:pl-7 sm:text-3xl">
-                &ldquo;If you&rsquo;ve ever opened a window because the agarbatti was too much, you already know why we
-                exist.&rdquo;
+              <blockquote className="mt-4 border-l-4 border-brand-primary pl-4 font-brand text-lg font-bold leading-snug text-brand-heading sm:pl-6 sm:text-2xl">
+                &ldquo;Gentle agarbatti smoke your family can sit beside.&rdquo;
               </blockquote>
-              <div className="mt-8 space-y-4 text-base leading-relaxed text-brand-slate">
-                <p>
-                  Most of us grew up with agarbatti burning every morning. Somewhere along the way, a lot of it started
-                  to smell sharp, leave black marks on the wall and give people headaches.
-                </p>
-                <p>
-                  So we went back to what our grandparents used: loban, guggul, flower powders and real bamboo. No
-                  charcoal dust to make it burn faster. No strong perfume to cover it up.
-                </p>
-                <p>It takes a little longer to make it this way. We think your pooja is worth it.</p>
-              </div>
-              <p className="mt-8 font-script text-2xl text-brand-primary">&mdash; Everyone at HM Brand, Peelamedu</p>
+              <p className="mt-4 text-xs leading-relaxed text-brand-slate sm:text-sm">
+                Hand-rolled on real bamboo with loban, guggul, and dried flower powders — never sharp synthetic fumes.
+              </p>
+              <p className="mt-5 font-script text-xl text-brand-primary">&mdash; HM Brand, Peelamedu</p>
             </Reveal>
 
             {/* Photo: a real moment at our stall */}

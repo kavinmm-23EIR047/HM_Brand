@@ -77,11 +77,11 @@ const CHANNELS = [
 export default function ContactPage() {
   return (
     <InnerPage
-      eyebrow="Contact & Trade Desk"
-      title="We're here to help"
-      subtitle="Switch seamlessly between personal order help and wholesale dealership requests — all handled by our Peelamedu, Coimbatore team."
+      eyebrow="Contact"
+      title="Contact Us"
+      subtitle="Customer support & wholesale desk, Coimbatore."
     >
-      <div className="page-container space-y-10 pt-8 pb-24 sm:space-y-12 sm:py-14">
+      <div className="page-container space-y-8 pt-6 pb-24 sm:space-y-10 sm:py-10">
         {/* Contact Channels */}
         <RevealGroup
           stagger={0.07}

@@ -248,10 +248,7 @@ export function EnquiryCardForm({
 
       {/* Segmented Differentiator Header */}
       {allowModeSwitch && (
-        <div className="border-b border-[#EFE6D8] bg-[#FAF7F0] p-3 sm:px-6 sm:py-4">
-          <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand-slate">
-            Select Enquiry Desk
-          </p>
+        <div className="border-b border-[#EFE6D8] bg-[#FAF7F0] p-3 sm:px-6 sm:py-3.5">
           <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#E5DAC8] bg-white p-1">
             <button
               type="button"
@@ -284,27 +281,23 @@ export function EnquiryCardForm({
       {/* Card Body */}
       <div className="p-5 sm:p-7">
         {/* Card Header Badge & Title */}
-        <div className="mb-5 flex flex-wrap items-start justify-between gap-2 border-b border-[#F3ECE0] pb-4">
-          <div>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                isWholesale
-                  ? "border-[#E6CFA0] bg-[#FDF6E4] text-[#8E620C]"
-                  : "border-[#F4CCD4] bg-[#FFF1F3] text-brand-primary"
-              }`}
-            >
-              {isWholesale ? <Building2 size={11} /> : <Headphones size={11} />}
-              <span>{isWholesale ? "B2B Trade & Dealership Desk" : "Customer Care & Order Desk"}</span>
-            </span>
-            <h2 className="mt-2 font-brand text-xl font-bold uppercase tracking-wide text-brand-heading sm:text-2xl">
-              {isWholesale ? "Wholesale Rate Card Request" : "Send Us a Message"}
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-brand-slate sm:text-sm">
-              {isWholesale
-                ? "Pick your business category and range below. Our Peelamedu trade team responds within 24 hours."
-                : "Questions about a fragrance, your order, or visiting us? Write here and chat cleanly on WhatsApp."}
-            </p>
-          </div>
+        <div className="mb-4 border-b border-[#F3ECE0] pb-3">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+              isWholesale
+                ? "border-[#E6CFA0] bg-[#FDF6E4] text-[#8E620C]"
+                : "border-[#F4CCD4] bg-[#FFF1F3] text-brand-primary"
+            }`}
+          >
+            {isWholesale ? <Building2 size={11} /> : <Headphones size={11} />}
+            <span>{isWholesale ? "Wholesale Desk" : "Customer Care"}</span>
+          </span>
+          <h2 className="mt-2 font-brand text-lg font-bold uppercase tracking-wide text-brand-heading sm:text-xl">
+            {isWholesale ? "Wholesale Rate Card" : "Send Us a Message"}
+          </h2>
+          <p className="mt-0.5 text-xs text-brand-slate">
+            {isWholesale ? "Reply within 24 hours." : "Quick reply on WhatsApp."}
+          </p>
         </div>
 
         <AnimatePresence mode="wait">

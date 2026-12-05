@@ -27,9 +27,9 @@ export function InnerPage({
 
         {/* Clean page banner: breadcrumb, eyebrow, animated title */}
         {showHero && (
-          <section className="relative border-b border-brand-border bg-brand-surface py-8 sm:py-12">
-            <span aria-hidden="true" className="kolam-dots pointer-events-none absolute inset-y-0 right-0 w-1/3 opacity-40 [mask-image:linear-gradient(270deg,black,transparent)]" />
-            <div className="page-container relative space-y-3 [&>*]:max-w-3xl">
+          <section className="relative border-b border-brand-border bg-brand-surface py-6 sm:py-9">
+            <span aria-hidden="true" className="kolam-dots pointer-events-none absolute inset-y-0 right-0 w-1/3 opacity-35 [mask-image:linear-gradient(270deg,black,transparent)]" />
+            <div className="page-container relative space-y-2 [&>*]:max-w-2xl">
               <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-brand-slate">
                 <Link href="/" className="inline-flex items-center gap-1 transition hover:text-brand-primary">
                   <Home size={13} />
@@ -44,11 +44,11 @@ export function InnerPage({
               <SplitHeading
                 as="h1"
                 text={title}
-                className="font-brand text-2xl font-bold uppercase leading-tight tracking-wide text-brand-heading sm:text-4xl"
+                className="font-brand text-xl font-bold uppercase leading-tight tracking-wide text-brand-heading sm:text-3xl"
               />
 
               {subtitle && (
-                <p className="max-w-2xl text-sm leading-relaxed text-brand-slate sm:text-base">{subtitle}</p>
+                <p className="text-xs leading-snug text-brand-slate sm:text-sm">{subtitle}</p>
               )}
             </div>
           </section>

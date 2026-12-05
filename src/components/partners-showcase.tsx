@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Store, Sparkles, Award } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import {
   FEATURED_PARTNERS,
   PARTNERS,
@@ -110,44 +110,43 @@ export function PartnersSlider() {
   return (
     <section
       aria-label="Our retail, temple and community partners"
-      className="relative overflow-hidden border-y border-[#EAE1D3] bg-[#FAF7F0] py-12 sm:py-16"
+      className="relative overflow-hidden border-y border-[#EAE1D3] bg-[#FAF7F0] py-10 sm:py-14"
     >
-      <div className="kolam-dots pointer-events-none absolute inset-0 opacity-25" />
+      <div className="kolam-dots pointer-events-none absolute inset-0 opacity-20" />
 
       <div className="page-container relative z-10">
-        {/* Header Row */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <span className="eyebrow">Carried With Trust</span>
+        {/* Compact Header Row */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="eyebrow">Trusted Partners</span>
             <SplitHeading
               as="h2"
-              text="25 stores, temples & people who know our incense"
-              className="mt-2 font-brand text-2xl font-bold uppercase leading-tight tracking-wide text-brand-heading sm:text-3xl lg:text-4xl"
+              text="Stores, Temples & Partners"
+              className="mt-1.5 font-brand text-xl font-bold uppercase leading-tight tracking-wide text-brand-heading sm:text-2xl lg:text-3xl"
             />
-            <p className="mt-2.5 text-sm leading-relaxed text-brand-slate sm:text-base">
-              You don&rsquo;t only find HM Brand online — families pick up our agarbattis at neighbourhood
-              supermarkets around Coimbatore, light them inside quiet Sai and Ayyappa shrines, and visit us at city fairs.
+            <p className="mt-1 text-xs text-brand-slate sm:text-sm">
+              25 retail shelves, temple trusts &amp; associations carrying HM Brand.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             {filter === "all" && (
               <button
                 type="button"
                 onClick={() => setPaused((p) => !p)}
                 aria-label={paused ? "Resume partner slide" : "Pause partner slide"}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#DDD3C4] bg-white px-3.5 text-xs font-bold text-brand-heading transition hover:border-brand-primary hover:text-brand-primary cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#DDD3C4] bg-white px-3 text-xs font-bold text-brand-heading transition hover:border-brand-primary hover:text-brand-primary cursor-pointer"
               >
-                {paused ? <Play size={13} /> : <Pause size={13} />}
-                <span>{paused ? "Play Slide" : "Pause"}</span>
+                {paused ? <Play size={12} /> : <Pause size={12} />}
+                <span>{paused ? "Play" : "Pause"}</span>
               </button>
             )}
             <Link
               href="/partners"
-              className="btn-aval btn-aval-crimson inline-flex h-10 items-center gap-2 rounded-full bg-brand-primary px-5 text-xs font-bold uppercase tracking-wider text-white shadow-xs"
+              className="btn-aval btn-aval-crimson inline-flex h-9 items-center gap-2 rounded-full bg-brand-primary px-4 text-xs font-bold uppercase tracking-wider text-white shadow-xs"
             >
-              <span>All 25 Partners</span>
-              <ArrowRight size={14} className="arrow" />
+              <span>View All 25</span>
+              <ArrowRight size={13} className="arrow" />
             </Link>
           </div>
         </div>
@@ -229,25 +228,12 @@ export function PartnersSlider() {
           </div>
         )}
       </div>
-
-      {/* Bottom Wholesale / Full Page Bridge */}
-      <div className="page-container relative z-10 mt-6 flex flex-col gap-3 border-t border-[#EAE1D3] pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs font-medium text-brand-slate sm:text-sm">
-          Run a supermarket, neighbourhood store, or temple trust? We dispatch wholesale boxes directly from our Peelamedu unit.
-        </p>
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <Link href="/wholesale" className="link-line text-xs font-bold uppercase tracking-wider text-brand-primary">
-            Enquire for Wholesale &rarr;
-          </Link>
-        </div>
-      </div>
     </section>
   );
 }
 
 /**
- * Clean full grid showcase used inside the About page so visitors reading our story
- * can see all 25 retail stores, temples, and featured associations cleanly.
+ * Clean full grid showcase used inside the About page.
  */
 export function AboutPartnersSection() {
   const [tab, setTab] = useState<FilterKey>("all");
@@ -257,59 +243,27 @@ export function AboutPartnersSection() {
       : PARTNERS.filter((p) => p.category === tab);
 
   return (
-    <section id="partners" className="border-t border-brand-border bg-white py-14 sm:py-20">
+    <section id="partners" className="border-t border-brand-border bg-white py-12 sm:py-16">
       <div className="page-container">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <span className="eyebrow">Who stands with us</span>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="eyebrow">Trusted With Us</span>
             <SplitHeading
-              text="Retail shelves, sacred trusts & community stages"
-              className="mt-2 font-brand text-2xl font-bold uppercase tracking-wide text-brand-heading sm:text-4xl"
+              text="Our Partners"
+              className="mt-1.5 font-brand text-xl font-bold uppercase tracking-wide text-brand-heading sm:text-2xl lg:text-3xl"
             />
-            <p className="mt-3 text-sm leading-relaxed text-brand-slate sm:text-base">
-              Nothing speaks for honest incense better than a corner shop owner reordering a carton because local
-              aunties liked it, or a temple caretaker asking for the exact same sambrani every Kartikai season.
+            <p className="mt-1 text-xs text-brand-slate sm:text-sm">
+              {RETAIL_PARTNERS.length} retail stores · {TEMPLE_PARTNERS.length} temples · {FEATURED_PARTNERS.length} associations &amp; expos
             </p>
           </div>
 
-          <Link href="/partners" className="btn-box min-h-11 shrink-0 px-5 text-xs">
-            Explore Full Partner Directory <ArrowRight size={14} className="btn-arrow" />
+          <Link href="/partners" className="btn-box min-h-10 shrink-0 px-4 text-xs">
+            Full Directory <ArrowRight size={13} className="btn-arrow" />
           </Link>
         </div>
 
-        {/* Summary Strip */}
-        <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="flex items-center gap-3 rounded-xl border border-[#EAE1D3] bg-[#FAF7F0] p-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-primary/10 text-brand-primary">
-              <Store size={18} />
-            </span>
-            <div>
-              <p className="font-brand text-lg font-bold text-brand-heading">{RETAIL_PARTNERS.length} Retail Stores</p>
-              <p className="text-xs text-brand-slate">Supermarkets, hypermarkets &amp; grocers</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl border border-[#EAE1D3] bg-[#FAF7F0] p-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-accent/20 text-[#9A6B16]">
-              <Sparkles size={18} />
-            </span>
-            <div>
-              <p className="font-brand text-lg font-bold text-brand-heading">{TEMPLE_PARTNERS.length} Temple Trusts</p>
-              <p className="text-xs text-brand-slate">Sacred spaces around Coimbatore</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl border border-[#EAE1D3] bg-[#FAF7F0] p-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-forest/10 text-brand-forest">
-              <Award size={18} />
-            </span>
-            <div>
-              <p className="font-brand text-lg font-bold text-brand-heading">{FEATURED_PARTNERS.length} Featured Stages</p>
-              <p className="text-xs text-brand-slate">Associations, FM radio &amp; local expos</p>
-            </div>
-          </div>
-        </div>
-
         {/* Filter Pills */}
-        <div className="mt-7 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2">
           {FILTER_TABS.map((t) => {
             const active = tab === t.key;
             return (
