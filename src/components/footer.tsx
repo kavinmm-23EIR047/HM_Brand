@@ -198,7 +198,7 @@ export function Footer() {
                 HM{' '}<span className="text-[#FDE68A]">BRAND</span>
               </span>
               <span className="font-tagline text-xs text-[#FDE68A]/90 tracking-normal uppercase font-bold whitespace-nowrap block mt-0.5">
-                Pure Incense &bull; Coimbatore
+                Agarbatti &bull; Camphor &bull; Sambrani
               </span>
             </div>
           </Link>
@@ -206,14 +206,14 @@ export function Footer() {
           {/* Illustrator-Style Trust Badges */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             {[
-              { icon: <Leaf size={14} />, label: "100% Natural Botanicals" },
-              { icon: <ShieldCheck size={14} />, label: "Pure Temple Resins" },
-              { icon: <FlaskConical size={14} />, label: "Zero Toxic Chemicals" },
-              { icon: <Award size={14} />, label: "Handcrafted in Coimbatore" },
+              { icon: <Leaf size={14} />, label: "Natural ingredients" },
+              { icon: <ShieldCheck size={14} />, label: "Real loban & guggul" },
+              { icon: <FlaskConical size={14} />, label: "No harsh chemicals" },
+              { icon: <Award size={14} />, label: "Made in Coimbatore" },
             ].map(({ icon, label }) => (
               <div
                 key={label}
-                className="flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/15 border border-[#C89B3C]/40 px-3.5 py-1.5 text-xs font-semibold text-white/95 shadow-xs transition-colors backdrop-blur-xs"
+                className="flex items-center gap-2 rounded-btn bg-white/10 hover:bg-white/15 border border-[#C89B3C]/40 px-3.5 py-1.5 text-xs font-semibold text-white/95 shadow-xs transition-colors backdrop-blur-xs"
               >
                 <span className="text-[#FDE68A]">{icon}</span>
                 <span>{label}</span>
@@ -231,11 +231,11 @@ export function Footer() {
           <div className="md:pr-8">
             <AccordionSection title="Categories">
               <ul className="space-y-3 text-sm text-white/90 font-medium">
-                <li><Link href="/shop?category=Agarbatti" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Agarbatti &amp; Flora Sticks</Link></li>
-                <li><Link href="/shop?category=Camphor" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Pure Bhimseni Camphor</Link></li>
+                <li><Link href="/shop?category=Agarbatti" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Agarbatti</Link></li>
+                <li><Link href="/shop?category=Camphor" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Bhimseni Camphor</Link></li>
                 <li><Link href="/shop?category=Havan%20Cups" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Cup Sambrani &amp; Havan Cups</Link></li>
-                <li><Link href="/shop?category=Dhoop%20Stick" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Bambooless Dhoop Sticks</Link></li>
-                <li><Link href="/shop?category=Incense%20Cones" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Natural Incense Cones</Link></li>
+                <li><Link href="/shop?category=Dhoop%20Stick" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Dhoop Sticks</Link></li>
+                <li><Link href="/shop?category=Incense%20Cones" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Incense Cones</Link></li>
                 <li><Link href="/shop?category=Family%20Pack" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">10-in-1 Aroma Family Pack</Link></li>
               </ul>
               {/* Illustrator Vector Accent */}
@@ -250,9 +250,10 @@ export function Footer() {
             <AccordionSection title="Quick Links">
               <ul className="space-y-3 text-sm text-white/90 font-medium">
                 <li><Link href="/shop" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">All Products</Link></li>
-                <li><Link href="/about" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Our Story &amp; Craft</Link></li>
-                <li><Link href="/craftsmanship" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block font-semibold text-[#FDE68A]">Workshop Tour &amp; Craftsmanship</Link></li>
-                <li><Link href="/wishlist" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Saved Wishlist</Link></li>
+                <li><Link href="/about" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Our Story</Link></li>
+                <li><Link href="/craftsmanship" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block font-semibold text-[#FDE68A]">How We Make It</Link></li>
+                <li><Link href="/wholesale" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Wholesale &amp; Dealership</Link></li>
+                <li><Link href="/wishlist" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Wishlist</Link></li>
                 <li><Link href="/account" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">My Account</Link></li>
                 <li><Link href="/contact" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Contact Us</Link></li>
               </ul>
@@ -285,9 +286,9 @@ export function Footer() {
 
           {/* BOX 4 — Newsletter & WhatsApp Community */}
           <div className="md:pl-8">
-            <AccordionSection title="Join Our Circle">
+            <AccordionSection title="Stay in touch">
               <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed mb-3.5">
-                Get updates on festival offers, restocks, and new handmade fragrance launches.
+                Festival offers, restocks and new fragrances, sent to your WhatsApp.
               </p>
 
               {/* WhatsApp Community Direct Action */}
@@ -296,14 +297,14 @@ export function Footer() {
                   href={CONTACT_WHATSAPP_COMMUNITY_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full h-11 rounded-[10px] bg-[#25D366] hover:bg-[#20BA5A] text-white font-sans font-bold text-xs uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-md flex items-center justify-center gap-2 border border-white/20 group"
+                  className="w-full h-11 rounded-btn bg-[#25D366] hover:bg-[#20BA5A] text-white font-sans font-bold text-xs uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-md flex items-center justify-center gap-2 border border-white/20 group"
                 >
                   <MessageCircle size={16} className="text-white fill-white/20 transition-transform group-hover:scale-110" />
-                  <span>Join WhatsApp Community</span>
+                  <span>Join us on WhatsApp</span>
                 </a>
                 <p className="text-[10px] text-white/70 text-center mt-1.5 flex items-center justify-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#25D366] animate-pulse inline-block" />
-                  <span>Instant drops, festival offers &amp; direct blessings</span>
+                  <span>Only offers and new launches</span>
                 </p>
               </div>
 
@@ -311,7 +312,7 @@ export function Footer() {
               <div className="mt-4 flex items-center gap-3 pt-3 border-t border-[#C89B3C]/25">
                 <IllustratorBrassDiya className="h-10 w-10 shrink-0 drop-shadow-md" />
                 <p className="font-sans text-[11px] text-white/80 leading-snug">
-                  Pure Botanical Tree Gums • Sacred Flower Extracts • Coimbatore Heritage Craft
+                  Loban • Guggul • Flower powders • Bamboo sticks
                 </p>
               </div>
             </AccordionSection>
@@ -327,7 +328,7 @@ export function Footer() {
             <Link href="/admin" className="hover:text-[#FDE68A] transition underline font-semibold">Admin</Link>
           </p>
           <div className="flex items-center gap-1.5 font-tagline font-bold tracking-normal uppercase text-[#FDE68A]">
-            <span>Pure Incense, Honest Ingredients</span>
+            <span>Honest ingredients, made with care</span>
             <Heart size={12} className="text-[#FF5400] fill-[#FF5400] ml-1" />
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">

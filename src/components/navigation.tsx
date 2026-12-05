@@ -240,28 +240,28 @@ export function Navigation() {
       icon: <IndiaTricolorMarkSvg className="h-3 w-4" />,
       badge: "1ST TIME IN INDIA",
       highlight: "10-in-1 Aroma Family Pack",
-      text: "10 Natural Scents in One Box",
+      text: "Ten fragrances in one box",
       href: "/shop",
     },
     {
       icon: <EditorialStarSvg className="h-3 w-3 text-brand-primary" />,
       badge: "NO BLACK SMOKE",
-      highlight: "Pure Temple Botanical Resins",
-      text: "Gentle White Smoke • Safe for Daily Pooja",
+      highlight: "Easy on your eyes and walls",
+      text: "Soft white smoke for everyday pooja",
       href: "/about",
     },
     {
       icon: <Package size={12} className="text-brand-ink shrink-0" />,
       badge: "FREE DELIVERY",
-      highlight: "Directly Dispatched From Coimbatore",
-      text: "Free Express Shipping on Orders Above ₹499",
+      highlight: "Shipped straight from Coimbatore",
+      text: "Free delivery on orders above ₹499",
       href: "/shop",
     },
     {
       icon: <SacredDiyaSvg className="h-3.5 w-3.5" />,
       badge: "COIMBATORE CRAFT",
       highlight: "Kewda, Loban, Sandalwood & Camphor",
-      text: "Made with Real Tree Resins & Bamboo",
+      text: "Made with real resins and bamboo sticks",
       href: "/shop",
     },
   ], []);
@@ -337,7 +337,7 @@ export function Navigation() {
                   : "opacity-0 -translate-y-2 scale-98 pointer-events-none"
               }`}
             >
-              <span className="hidden min-[420px]:inline-flex items-center gap-1.5 rounded-full bg-[#C89B3C] border border-[#FDE68A]/60 px-3 py-0.5 text-[10px] sm:text-xs font-black tracking-wider text-stone-950 shrink-0 uppercase shadow-xs">
+              <span className="hidden min-[420px]:inline-flex items-center gap-1.5 rounded-btn bg-[#C89B3C] border border-[#FDE68A]/60 px-3 py-0.5 text-[10px] sm:text-xs font-black tracking-wider text-stone-950 shrink-0 uppercase shadow-xs">
                 {announcements[activeAnnounce].icon}
                 <span>{announcements[activeAnnounce].badge}</span>
               </span>
@@ -379,7 +379,7 @@ export function Navigation() {
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-[10px] border border-brand-border bg-white text-brand-ink transition hover:border-brand-primary hover:text-brand-primary lg:hidden"
+              className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-btn border border-brand-border bg-white text-brand-ink transition hover:border-brand-primary hover:text-brand-primary lg:hidden"
             >
               <Menu size={19} strokeWidth={2} />
             </button>
@@ -472,6 +472,16 @@ export function Navigation() {
             </Link>
 
             <Link
+              href="/wholesale"
+              className={`relative py-6 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
+                pathname === "/wholesale" ? "text-brand-primary" : "text-brand-heading hover:text-brand-primary"
+              }`}
+            >
+              <span>WHOLESALE</span>
+              {pathname === "/wholesale" && <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-primary rounded-full" />}
+            </Link>
+
+            <Link
               href="/contact"
               className={`relative py-6 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
                 pathname === "/contact" ? "text-brand-primary" : "text-brand-heading hover:text-brand-primary"
@@ -490,7 +500,7 @@ export function Navigation() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search products"
-              className="flex h-10 w-10 items-center justify-center rounded-[10px] text-brand-ink hover:text-brand-primary hover:bg-brand-surface-warm transition md:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-btn text-brand-ink hover:text-brand-primary hover:bg-brand-surface-warm transition md:hidden"
             >
               <Search size={19} strokeWidth={1.8} />
             </button>
@@ -500,7 +510,7 @@ export function Navigation() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search products"
-              className="hidden md:flex items-center gap-2.5 h-10 w-52 lg:w-72 xl:w-80 rounded-[10px] border border-brand-border bg-white px-3.5 text-xs text-brand-slate shadow-2xs hover:border-brand-primary transition-colors"
+              className="hidden md:flex items-center gap-2.5 h-10 w-52 lg:w-72 xl:w-80 rounded-btn border border-brand-border bg-white px-3.5 text-xs text-brand-slate shadow-2xs hover:border-brand-primary transition-colors"
             >
               <Search size={15} className="text-brand-primary shrink-0" />
               <span className="truncate">Search for agarbatti, camphor, pooja items...</span>
@@ -511,7 +521,7 @@ export function Navigation() {
               <Link
                 href="/admin"
                 aria-label="Admin dashboard"
-                className="hidden sm:inline-flex h-11 w-11 items-center justify-center gap-1.5 rounded-full bg-brand-primary px-2 text-xs font-bold text-white transition hover:bg-brand-hover sm:w-auto sm:px-3.5"
+                className="hidden sm:inline-flex h-11 w-11 items-center justify-center gap-1.5 rounded-btn bg-brand-primary px-2 text-xs font-bold text-white transition hover:bg-brand-hover sm:w-auto sm:px-3.5"
               >
                 <ShieldCheck size={15} />
                 <span>Admin</span>
@@ -658,7 +668,7 @@ export function Navigation() {
                         onClick={() => setOpenMega(null)}
                         className="px-2 py-0.5 rounded-md hover:bg-brand-surface-soft hover:text-brand-primary transition-colors cursor-pointer"
                       >
-                        Our Story &amp; Rituals
+                        Our Story
                       </Link>
                     </div>
                   </div>
@@ -677,7 +687,7 @@ export function Navigation() {
                       <Link
                         href={`/shop?category=${encodeURIComponent(hoveredCategory)}`}
                         onClick={() => setOpenMega(null)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-surface-soft hover:bg-brand-primary text-brand-primary hover:text-white text-xs font-bold border border-brand-border/70 hover:border-brand-primary shadow-2xs hover:shadow-xs transition-all duration-200 group cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-btn bg-brand-surface-soft hover:bg-brand-primary text-brand-primary hover:text-white text-xs font-bold border border-brand-border/70 hover:border-brand-primary shadow-2xs hover:shadow-xs transition-all duration-200 group cursor-pointer"
                       >
                         <span>View All</span>
                         <ArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -750,7 +760,7 @@ export function Navigation() {
                         })
                       ) : (
                         <div className="col-span-3 py-10 text-center text-xs text-brand-ink/60">
-                          Handcrafted pure fragrances loading...
+                          Loading products…
                         </div>
                       )}
                     </div>
@@ -764,7 +774,7 @@ export function Navigation() {
                       </div>
                       <div className="leading-tight">
                         <span className="block font-bold text-ui-11 text-brand-ink">100% Natural</span>
-                        <span className="block text-ui-9 text-brand-ink/60">Botanicals &amp; Resins</span>
+                        <span className="block text-ui-9 text-brand-ink/60">Herbs &amp; resins</span>
                       </div>
                     </div>
 
@@ -793,8 +803,8 @@ export function Navigation() {
                         <PureHeartCuppedSvg className="h-4 w-4 text-brand-orange" />
                       </div>
                       <div className="leading-tight">
-                        <span className="block font-bold text-ui-11 text-brand-ink">Tradition You</span>
-                        <span className="block text-ui-11 text-brand-ink/70">Can Trust</span>
+                        <span className="block font-bold text-ui-11 text-brand-ink">Made the</span>
+                        <span className="block text-ui-11 text-brand-ink/70">old way</span>
                       </div>
                     </div>
                   </div>
@@ -808,13 +818,13 @@ export function Navigation() {
 
                   <div className="relative z-10">
                     <span className="font-space text-xs font-bold tracking-wider text-brand-amber uppercase block mb-1.5">
-                      HONEST COIMBATORE CRAFT
+                      MADE IN COIMBATORE
                     </span>
                     <h3 className="font-playfair text-xl lg:text-2xl font-bold text-brand-ink leading-tight">
                       A fresh scent for every morning pooja
                     </h3>
                     <p className="font-sans text-xs text-brand-ink/80 leading-relaxed mt-1.5 max-w-[270px]">
-                      Handcrafted natural agarbattis, pure Bhimseni camphor &amp; sacred dhoop cups.
+                      Agarbatti, Bhimseni camphor and cup sambrani, made in small batches.
                     </p>
                   </div>
 
@@ -831,7 +841,7 @@ export function Navigation() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between">
                           <span className="font-playfair font-bold text-xs sm:text-sm text-brand-ink group-hover:text-brand-green transition-colors">
-                            Zero Black Smoke
+                            No black smoke
                           </span>
                           <span className="h-6 w-6 rounded-full bg-brand-surface-soft group-hover:bg-brand-green group-hover:text-white flex items-center justify-center transition-all duration-200 shrink-0">
                             <ArrowRight size={12} className="transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -861,7 +871,7 @@ export function Navigation() {
                           </span>
                         </div>
                         <span className="block text-ui-11 text-brand-ink/70 line-clamp-1 mt-0.5">
-                          See how our artisans hand-roll sticks in Coimbatore
+                          Four simple steps, from blend to box
                         </span>
                       </div>
                     </Link>
@@ -873,7 +883,7 @@ export function Navigation() {
                       onClick={() => setOpenMega(null)}
                       className="w-full inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary hover:bg-[#6e1227] text-white px-5 text-xs font-bold uppercase tracking-wider shadow-sm hover:shadow-md transition-all duration-200 active:scale-[0.98] cursor-pointer group"
                     >
-                      <span>Explore Collections</span>
+                      <span>Shop everything</span>
                       <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-1" />
                     </Link>
                   </div>
@@ -902,7 +912,7 @@ export function Navigation() {
                 <span className="font-brand text-base font-bold uppercase tracking-normal text-brand-heading">
                   HM{' '}<span className="text-brand-primary">BRAND</span>
                 </span>
-                <span className="block text-xs font-medium text-brand-muted">Menu &amp; Categories</span>
+                <span className="block text-xs font-medium text-brand-muted">Menu</span>
               </div>
               <button
                 type="button"
@@ -933,9 +943,10 @@ export function Navigation() {
                   { label: "Home", href: "/" },
                   { label: "Shop All Products", href: "/shop" },
                   { label: "Our Story", href: "/about" },
-                  { label: "Workshop Craftsmanship", href: "/craftsmanship" },
+                  { label: "How We Make It", href: "/craftsmanship" },
+                  { label: "Wholesale Enquiry", href: "/wholesale" },
                   { label: "Contact Us", href: "/contact" },
-                  { label: "Saved Wishlist", href: "/wishlist" },
+                  { label: "Wishlist", href: "/wishlist" },
                   { label: user ? "My Account" : "Sign In / Register", href: user ? "/account" : "/login" },
                 ].map((link) => {
                   const active = pathname === link.href;
@@ -982,7 +993,8 @@ export function Navigation() {
           </div>
         </div>
       )}
-
+
+
     </>
   );
 }
