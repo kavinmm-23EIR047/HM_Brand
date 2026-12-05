@@ -181,13 +181,13 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
 
         {/* Regal Headline */}
         <span className="font-sans text-[11px] font-extrabold uppercase tracking-wider text-[#9E1830] block mb-1">
-          Order Confirmed &amp; In Progress
+          Order confirmed
         </span>
         <h2 className="font-brand text-2xl sm:text-3xl font-bold text-[#302923] uppercase tracking-wide">
           Thank You For Your Order!
         </h2>
         <p className="mt-1.5 text-xs sm:text-sm text-[#4A3F35] max-w-lg mx-auto leading-relaxed">
-          Your order is confirmed! Our workshop in Peelamedu, Coimbatore has received your order and is packing it carefully for dispatch.
+          Thank you! We’ve got your order, and our team in Peelamedu, Coimbatore will pack it soon.
         </p>
 
         {/* Order Reference Pill & 1-Click Copy */}
@@ -218,12 +218,12 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
 
         {/* Payment Verification Badges */}
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-[11px]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-btn bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold text-[11px]">
             <ShieldCheck size={13} className="text-emerald-700 shrink-0" />
-            <span>100% Payment Verified via Razorpay</span>
+            <span>Payment received via Razorpay</span>
           </span>
           {order.razorpayPaymentId && (
-            <span className="text-[11px] font-mono text-[#4A3F35] bg-stone-100 px-2.5 py-0.5 rounded-full border border-stone-200">
+            <span className="text-[11px] font-mono text-[#4A3F35] bg-stone-100 px-2.5 py-0.5 rounded-btn border border-stone-200">
               Txn: {order.razorpayPaymentId}
             </span>
           )}
@@ -293,8 +293,8 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
               <div className="flex items-center gap-2.5 rounded-xl bg-[#F5EFE3]/80 p-3 text-xs text-[#302923]">
                 <Clock size={16} className="text-[#9E1830] shrink-0" />
                 <div>
-                  <p className="font-bold text-[11px]">Estimated Pan-India Arrival</p>
-                  <p className="text-[10px] text-[#4A3F35]">3 to 5 business days via express courier dispatch.</p>
+                  <p className="font-bold text-[11px]">Expected delivery</p>
+                  <p className="text-[10px] text-[#4A3F35]">Usually 3 to 5 working days.</p>
                 </div>
               </div>
             </div>
@@ -355,7 +355,7 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-[#4A3F35] py-2">Items confirmed and recorded.</p>
+                <p className="text-xs text-[#4A3F35] py-2">All items confirmed.</p>
               )}
             </div>
 
@@ -363,7 +363,7 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
             <div className="pt-3 border-t border-[#302923]/15 space-y-1.5 text-xs">
               {order.subtotal !== undefined && (
                 <div className="flex justify-between text-[#4A3F35]">
-                  <span>Basket Subtotal</span>
+                  <span>Subtotal</span>
                   <span className="font-bold text-[#302923]">₹{order.subtotal}</span>
                 </div>
               )}
@@ -374,7 +374,7 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
                 </div>
               ) : null}
               <div className="flex justify-between text-[#4A3F35]">
-                <span>Pan-India Courier</span>
+                <span>Delivery</span>
                 <span className="font-bold text-emerald-700 uppercase">FREE</span>
               </div>
               <div className="flex justify-between items-baseline pt-2 border-t border-[#302923]/15 text-sm font-bold">
@@ -390,7 +390,7 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
           <div className="surface-card p-5 sm:p-6 space-y-4 border border-[#302923]/15 flex-1 flex flex-col justify-between">
             <div className="space-y-3">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#4A3F35] block">
-                Manage Order &amp; Documents
+                What’s next
               </span>
 
               <Link

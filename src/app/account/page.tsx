@@ -146,7 +146,7 @@ export default function AccountPage() {
     setProfileSaving(false);
 
     if (res.success) {
-      setProfileStatus({ type: "success", text: "Devotee profile details updated successfully!" });
+      setProfileStatus({ type: "success", text: "Your details are updated." });
       setTimeout(() => {
         setIsEditingProfile(false);
         setProfileStatus(null);
@@ -172,7 +172,7 @@ export default function AccountPage() {
 
     setAddressSaving(false);
     if (res.success) {
-      setAddressStatus({ type: "success", text: "Address saved successfully!" });
+      setAddressStatus({ type: "success", text: "Address saved." });
       setTimeout(() => {
         setAddressModal(null);
         setAddressStatus(null);
@@ -192,9 +192,9 @@ export default function AccountPage() {
   if (!user) {
     return (
       <InnerPage
-        eyebrow="CUSTOMER ACCOUNT"
-        title="My Account & Orders"
-        subtitle="Sign in to view your orders, delivery status, and saved favorites."
+        eyebrow="ACCOUNT"
+        title="My account"
+        subtitle="Sign in to see your orders and saved items."
       >
         <div className="mx-auto max-w-md px-4 sm:px-6 py-16 text-center">
           <div className="bg-[#FFF8E7] p-8 rounded-3xl border-2 border-[#C89B3C]/40 shadow-xl space-y-6">
@@ -202,8 +202,8 @@ export default function AccountPage() {
               <Lock size={28} />
             </div>
             <div className="space-y-2">
-              <h3 className="font-display text-2xl font-extrabold text-[#6B4226]">Authentication Required</h3>
-              <p className="text-xs text-[#292524]/70">Please log in or register a new account to access your devotee dashboard.</p>
+              <h3 className="font-display text-2xl font-extrabold text-[#6B4226]">Please sign in</h3>
+              <p className="text-xs text-[#292524]/70">Sign in or create an account to see your orders and addresses.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <Link
@@ -228,9 +228,9 @@ export default function AccountPage() {
 
   return (
     <InnerPage
-      eyebrow="DEVOTEE ACCOUNT"
-      title={`Welcome, ${user.fullName}`}
-      subtitle="Manage your profile, tracked orders, saved mandir delivery addresses, and wishlist."
+      eyebrow="YOUR ACCOUNT"
+      title={`Hi, ${user.fullName}`}
+      subtitle="Your orders, addresses and saved items, all in one place."
     >
       <div className="page-container py-10 sm:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -243,7 +243,7 @@ export default function AccountPage() {
               </div>
               <div className="min-w-0">
                 <h3 className="font-display text-lg text-[#6B4226] font-bold truncate">{user.fullName}</h3>
-                <span className="inline-block bg-[#A90C35] text-white text-ui-11 font-extrabold uppercase px-2.5 py-0.5 rounded-full shadow-xs">
+                <span className="inline-block bg-[#A90C35] text-white text-ui-11 font-extrabold uppercase px-2.5 py-0.5 rounded-btn shadow-xs">
                   {user.role} MEMBER
                 </span>
               </div>
@@ -267,7 +267,7 @@ export default function AccountPage() {
               { id: "addresses", label: "Saved Delivery Addresses", icon: MapPin, count: savedAddresses.length },
               { id: "orders", label: "Recent Orders", icon: Package, count: orders.length },
               { id: "wishlist", label: "Saved Wishlist", icon: Heart, count: wishlist.length },
-              { id: "notifications", label: "Devotion Alerts", icon: Bell },
+              { id: "notifications", label: "Notifications", icon: Bell },
             ].map((tab) => {
               const Icon = tab.icon;
               return (
@@ -285,7 +285,7 @@ export default function AccountPage() {
                     <span>{tab.label}</span>
                   </div>
                   {tab.count !== undefined && tab.count > 0 && (
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${activeTab === tab.id ? "bg-white/20 text-white" : "bg-[#F4D35E]/50 text-[#6B4226]"}`}>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-btn font-extrabold ${activeTab === tab.id ? "bg-white/20 text-white" : "bg-[#F4D35E]/50 text-[#6B4226]"}`}>
                       {tab.count}
                     </span>
                   )}
@@ -311,10 +311,10 @@ export default function AccountPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#C89B3C]/30 pb-4">
                   <div>
                     <h3 className="font-display text-2xl text-[#6B4226] font-bold">
-                      Devotee Profile Details
+                      Your details
                     </h3>
                     <p className="text-xs text-[#292524]/70">
-                      View and manage your personal details and contact preferences.
+                      Your name, email and phone number.
                     </p>
                   </div>
                   <button
@@ -452,7 +452,7 @@ export default function AccountPage() {
                           <div className="flex items-start justify-between gap-2">
                             <span className="font-bold text-sm text-[#6B4226]">{addr.recipientName}</span>
                             {addr.isDefault && (
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#588157] text-white text-ui-11 font-extrabold flex items-center gap-1 shadow-xs whitespace-nowrap">
+                              <span className="px-2.5 py-0.5 rounded-btn bg-[#588157] text-white text-ui-11 font-extrabold flex items-center gap-1 shadow-xs whitespace-nowrap">
                                 <CheckCircle2 size={11} />
                                 <span>DEFAULT DELIVERY</span>
                               </span>
@@ -517,10 +517,10 @@ export default function AccountPage() {
                 <div className="flex items-center justify-between border-b border-[#C89B3C]/30 pb-3">
                   <div>
                     <h3 className="font-display text-2xl text-[#6B4226] font-bold">
-                      Order History &amp; Tracking
+                      Your orders
                     </h3>
                     <p className="text-xs text-[#292524]/70">
-                      Track your purchases and delivery progress.
+                      See what you ordered and where it is.
                     </p>
                   </div>
                   <button
@@ -544,7 +544,7 @@ export default function AccountPage() {
                       No orders placed yet
                     </h4>
                     <p className="text-xs text-[#292524]/70 max-w-sm mx-auto">
-                      You haven&apos;t placed any orders yet. Explore our handcrafted collection of agarbattis, pure camphor, and dhoop.
+                      When you place an order, it will show up here.
                     </p>
                     <Link
                       href="/shop"
@@ -588,7 +588,7 @@ export default function AccountPage() {
                             <div>
                               <div className="flex items-center gap-2">
                                 <span
-                                  className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                                  className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-btn uppercase tracking-wider ${
                                     statusColors[ord.status] || "bg-[#E85D04] text-white"
                                   }`}
                                 >
@@ -719,7 +719,7 @@ export default function AccountPage() {
               <div className="space-y-5">
                 <div className="border-b border-[#C89B3C]/30 pb-3">
                   <h3 className="font-display text-2xl text-[#6B4226] font-bold">Saved Wishlist</h3>
-                  <p className="text-xs text-[#292524]/70">Products you have saved for a future visit.</p>
+                  <p className="text-xs text-[#292524]/70">Things you’ve hearted for later.</p>
                 </div>
                 {wishlist.length === 0 ? (
                   <div className="rounded-2xl border border-[#C89B3C]/30 bg-white p-8 text-center">
@@ -760,10 +760,10 @@ export default function AccountPage() {
                 <div className="border-b border-[#C89B3C]/30 pb-3 flex items-center justify-between">
                   <div>
                     <h3 className="font-display text-2xl text-[#6B4226] font-bold">
-                      Auspicious Notifications &amp; Web Push
+                      Order and offer alerts
                     </h3>
                     <p className="text-xs text-[#292524]/70">
-                      Stay connected with live parcel dispatch alerts, festival offers, and restock notifications.
+                      Get a heads-up when your order ships, plus the odd festival offer.
                     </p>
                   </div>
                 </div>
@@ -777,9 +777,9 @@ export default function AccountPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <h4 className="font-serif text-base font-bold text-[#302923]">
-                          Cross-Device Real-Time Push Alerts
+                          Turn on notifications
                         </h4>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-btn ${
                           pushSubscribed
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                             : 'bg-amber-100 text-amber-800 border border-amber-300'
@@ -788,7 +788,7 @@ export default function AccountPage() {
                         </span>
                       </div>
                       <p className="text-xs text-[#4A3F35] mt-1 leading-relaxed">
-                        Receive instant notifications on your phone or PC when your order is packed and dispatched from Coimbatore, even when your browser is closed or phone screen is locked.
+                        We’ll tell you on this phone or computer when your order is packed and shipped, even if the site is closed.
                       </p>
                     </div>
                   </div>
@@ -824,10 +824,10 @@ export default function AccountPage() {
                     <SacredDiyaSvg className="h-7 w-7 mt-0.5" />
                     <div>
                       <h4 className="font-display text-base font-bold text-[#6B4226]">
-                        Navaratri Special Collection is Ready
+                        Your order has shipped
                       </h4>
                       <p className="text-xs text-[#292524]/70 mt-0.5">
-                        Authentic Paal Sambrani and Kesar Loban for daily festive poojas.
+                        Your HM Brand parcel is on its way from Coimbatore.
                       </p>
                     </div>
                   </div>

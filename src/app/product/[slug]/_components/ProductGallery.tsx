@@ -92,7 +92,7 @@ export function ProductGallery({
         {/* Top-Left Badge (Only if badge provided from backend) */}
         {badge && (
           <div className="absolute top-3.5 left-3.5 z-20">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9E1830] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm border border-white/20">
+            <span className="inline-flex items-center gap-1.5 rounded-btn bg-[#9E1830] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm border border-white/20">
               <Star size={11} fill="currentColor" />
               <span>{badge}</span>
             </span>
@@ -102,7 +102,7 @@ export function ProductGallery({
         {/* Top-Right Counter Pill (only displayed when there are multiple images e.g. 1/2, 1/3) */}
         {validImages.length > 1 && (
           <div className="absolute top-3.5 right-3.5 z-20">
-            <span className="inline-flex items-center rounded-full bg-black/45 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-white border border-white/20 shadow-xs">
+            <span className="inline-flex items-center rounded-btn bg-black/45 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-white border border-white/20 shadow-xs">
               {activeIndex + 1}/{validImages.length}
             </span>
           </div>
@@ -187,7 +187,7 @@ export function ProductGallery({
             <Leaf size={13} />
           </div>
           <span className="text-xs font-bold text-[#173B3A] leading-tight block">
-            Temple Purity
+            No black smoke
           </span>
         </div>
 
@@ -207,7 +207,7 @@ export function ProductGallery({
             <Lotus className="w-4 h-3.5 sm:w-5 sm:h-4" />
           </div>
           <span className="text-xs font-bold text-[#173B3A] leading-tight block">
-            Pure Botanicals
+            Natural ingredients
           </span>
         </div>
 
@@ -217,7 +217,7 @@ export function ProductGallery({
             <ShieldCheck size={13} />
           </div>
           <span className="text-xs font-bold text-[#173B3A] leading-tight block">
-            Safe &amp; Natural
+            Made in Coimbatore
           </span>
         </div>
       </div>

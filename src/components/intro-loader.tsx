@@ -3,116 +3,123 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { RitualArt } from "@/components/illustrations/RitualArt";
-import { MascotArt } from "@/components/mascot-art";
+import { ArrowRight } from "lucide-react";
 
 /**
- * Module-scoped flag: stays false on initial page load / refresh (matching SSR),
- * then flips true in the browser once played or skipped so in-app <Link> navigation
- * doesn't replay the curtain splash.
+ * Module-scoped flag: false on first load / refresh (matching SSR), then true once
+ * played or skipped so in-app <Link> navigation doesn't replay the intro.
  */
 let introPlayedThisBoot = false;
 
+/** One image, cut into layers: the mascot and each agarbatti box it presents. */
+const SHOWCASE_SRC = "/images/hm_intro_showcase.webp";
+const HAND_SRC = "/images/hm_intro_hand.webp";
+const IMG_W = 1024;
+const IMG_H = 682;
+const BOX_TOP = 268; // px in the source image where the box row begins
 /**
- * Clean Heritage House SVG (Warm Ivory & Temple Gold) receiving fragrant agarbatti aroma.
+ * Seams between the boxes, measured from the artwork. The boxes lean slightly,
+ * so each seam has an x at the top (y = BOX_TOP) and at the bottom (y = IMG_H).
+ * The mascot's presenting hand overlaps Kewda and Lavender, so the hand is a separate
+ * cut-out layer (HAND_SRC) drawn on top of the boxes and moved with the mascot.
  */
-function HeritageHouseSvg({ active }: { active: boolean }) {
-  return (
-    <svg viewBox="0 0 130 120" className="h-full w-full overflow-visible" fill="none" aria-hidden="true">
-      {/* Subtle Aroma Smoke Entering Windows & Roof */}
-      <motion.path
-        d="M14 68 C 28 62, 34 52, 46 56"
-        stroke="#FFFDF8"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeDasharray="4 4"
-        initial={{ opacity: 0, pathLength: 0 }}
-        animate={{ opacity: active ? [0.2, 0.9, 0.2] : 0.25, pathLength: 1 }}
-        transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.path
-        d="M10 82 C 26 78, 36 74, 48 76"
-        stroke="#C89B3C"
-        strokeWidth="2"
-        strokeLinecap="round"
-        initial={{ opacity: 0, pathLength: 0 }}
-        animate={{ opacity: active ? [0.3, 0.95, 0.3] : 0.3, pathLength: 1 }}
-        transition={{ duration: 1.8, delay: 0.2, repeat: Infinity, ease: "easeInOut" }}
-      />
+const SEAMS_TOP = [363.5, 420.5, 480.4, 541.8, 604.5, 665.7, 729.0, 791.5, 855.7, 922.2, IMG_W];
+const SEAMS_BOTTOM = [324.2, 390.8, 459.6, 525.6, 591.2, 659.8, 729.0, 795.9, 867.5, 938.4, IMG_W];
+const BOX_COUNT = SEAMS_TOP.length - 1;
 
-      {/* Base Plinth */}
-      <rect x="26" y="102" width="88" height="8" rx="2" fill="#C89B3C" />
+const MASCOT_ENTER = 0.15;
+const BOX_START = 0.75;
+const BOX_STAGGER = 0.09;
+const TEXT_START = BOX_START + BOX_COUNT * BOX_STAGGER + 0.15;
+const TOTAL_MS = 3400;
 
-      {/* Main House Walls (Solid Warm Ivory) */}
-      <rect x="34" y="54" width="72" height="48" fill="#FFFDF8" stroke="#302923" strokeWidth="2.2" />
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
 
-      {/* Traditional Sloped Terracotta / Gold-Trimmed Roof */}
-      <path d="M22 56 L70 22 L118 56 Z" fill="#C89B3C" stroke="#302923" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M34 54 L70 28 L106 54" stroke="#FFFDF8" strokeWidth="2" strokeLinecap="round" />
+/** Mascot layer = whole image minus the animated box region (bottom-right). */
+const TOP_Y = pct(BOX_TOP, IMG_H);
+const MASCOT_CLIP = `polygon(0 0, 100% 0, 100% ${TOP_Y}, ${pct(SEAMS_TOP[0], IMG_W)} ${TOP_Y}, ${pct(
+  SEAMS_BOTTOM[0],
+  IMG_W
+)} 100%, 0 100%)`;
 
-      {/* Kalash / Finial on Roof Peak */}
-      <circle cx="70" cy="17" r="4" fill="#FFFDF8" stroke="#302923" strokeWidth="1.8" />
-      <path d="M70 9 L70 13" stroke="#FFFDF8" strokeWidth="2" strokeLinecap="round" />
-
-      {/* Arched Doorway with Warm Glowing Interior */}
-      <path
-        d="M59 102 V76 C59 68, 81 68, 81 76 V102 Z"
-        fill={active ? "#F5E5C9" : "#302923"}
-        stroke="#302923"
-        strokeWidth="2"
-      />
-      {/* Glowing Diya Flame Inside Doorway */}
-      <motion.circle
-        cx="70"
-        cy="88"
-        r={active ? 4.5 : 2.5}
-        fill="#9E1830"
-        animate={{ scale: active ? [1, 1.35, 1] : 1, opacity: active ? [0.75, 1, 0.75] : 0.4 }}
-        transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
-      />
-
-      {/* Side Windows */}
-      <rect x="42" y="66" width="11" height="13" rx="1.5" fill={active ? "#F5E5C9" : "#EAE1D3"} stroke="#302923" strokeWidth="1.8" />
-      <rect x="87" y="66" width="11" height="13" rx="1.5" fill={active ? "#F5E5C9" : "#EAE1D3"} stroke="#302923" strokeWidth="1.8" />
-
-      {/* Kolam Motif in Front of Door */}
-      <path d="M62 106 H78" stroke="#FFFDF8" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
+/** Slanted quad around box i, following the seams on either side. */
+function boxClip(i: number) {
+  const tl = pct(SEAMS_TOP[i], IMG_W);
+  const tr = pct(SEAMS_TOP[i + 1], IMG_W);
+  const br = pct(SEAMS_BOTTOM[i + 1], IMG_W);
+  const bl = pct(SEAMS_BOTTOM[i], IMG_W);
+  return `polygon(${tl} ${TOP_Y}, ${tr} ${TOP_Y}, ${br} 100%, ${bl} 100%)`;
 }
 
-/**
- * Masked line-rise reveal headline (Aval editorial reveal typography).
- */
-function RevealCaption({ text, className = "" }: { text: string; className?: string }) {
+/** The first two boxes sit under the hand: cut the hand's shape out of them so no "ghost arm" rises with them. */
+const HAND_BOXES = 2;
+const HAND_HOLE: React.CSSProperties = {
+  maskImage: `linear-gradient(#000, #000), url(${HAND_SRC})`,
+  maskSize: "100% 100%",
+  maskComposite: "exclude",
+  WebkitMaskImage: `linear-gradient(#000, #000), url(${HAND_SRC})`,
+  WebkitMaskSize: "100% 100%",
+  WebkitMaskComposite: "xor",
+};
+
+/** Shared motion for every mascot layer: hop in from the left, then a gentle presenting bob. */
+function MascotMotion({ children }: { children: React.ReactNode }) {
   return (
-    <span className="block overflow-hidden pb-1">
-      <motion.span
-        initial={{ y: "105%", opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: "-100%", opacity: 0 }}
-        transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
-        className={`block ${className}`}
+    <motion.div
+      className="absolute inset-0"
+      style={{ transformOrigin: "22% 95%" }}
+      initial={{ x: "-35%", y: "8%", rotate: -8, opacity: 0 }}
+      animate={{ x: 0, opacity: 1, y: ["8%", "-6%", "0%", "-2%", "0%"], rotate: [-8, 4, 0, 2.5, 0] }}
+      transition={{
+        x: { type: "spring", stiffness: 120, damping: 15, delay: MASCOT_ENTER },
+        opacity: { duration: 0.3, delay: MASCOT_ENTER },
+        y: { duration: 1.1, delay: MASCOT_ENTER, times: [0, 0.35, 0.6, 0.8, 1], ease: "easeOut" },
+        rotate: { duration: 1.1, delay: MASCOT_ENTER, times: [0, 0.35, 0.6, 0.8, 1], ease: "easeOut" },
+      }}
+    >
+      <motion.div
+        className="absolute inset-0"
+        style={{ transformOrigin: "22% 95%" }}
+        animate={{ rotate: [0, 2, 0, 1.2, 0], y: [0, -4, 0, -2, 0] }}
+        transition={{ duration: 1.6, delay: MASCOT_ENTER + 1.1, repeat: Infinity, ease: "easeInOut" }}
       >
-        {text}
-      </motion.span>
-    </span>
+        {children}
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/** Thin incense smoke curl that rises from a box once it lands. */
+function SmokeWisp({ delay, flip }: { delay: number; flip: boolean }) {
+  return (
+    <motion.svg
+      viewBox="0 0 20 60"
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-full left-1/2 h-[46%] w-[60%] -translate-x-1/2 overflow-visible"
+      style={{ scaleX: flip ? -1 : 1 }}
+    >
+      <motion.path
+        d="M10 60 C 3 48, 17 40, 10 28 C 4 18, 15 10, 10 0"
+        fill="none"
+        stroke="#FFFDF8"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        initial={{ pathLength: 0, opacity: 0 }}
+        animate={{ pathLength: [0, 1, 1], opacity: [0, 0.7, 0], y: [0, -6, -14] }}
+        transition={{ duration: 2.2, delay, repeat: Infinity, ease: "easeOut" }}
+      />
+    </motion.svg>
   );
 }
 
 /**
- * Solid-Color HM Brand Intro Curtain:
- * - Zero gradients: solid HM Royal Crimson (#9E1830), Temple Gold (#C89B3C), Warm Ivory (#FFFDF8), and Sandalwood Cream (#F5EFE3)
- * - Articulated mascot carries burning agarbattis & sambrani aroma into your home
- * - Crisp editorial reveal-text storytelling + Aval upward curtain lift.
+ * HM intro: the mascot hops in and presents the HM agarbatti range. Each box springs
+ * up one after another, a wisp of incense rises from it, then the brand name settles.
  */
 export function IntroLoader() {
   const pathname = usePathname();
   const isAdminRoute = Boolean(pathname?.startsWith("/admin"));
-
   const [show, setShow] = useState(() => !isAdminRoute && !introPlayedThisBoot);
-  const [phase, setPhase] = useState<"craft" | "home">("craft");
 
   const dismiss = useCallback(() => {
     introPlayedThisBoot = true;
@@ -124,217 +131,186 @@ export function IntroLoader() {
       setShow(false);
       return;
     }
-
     setShow(true);
-    setPhase("craft");
     document.documentElement.style.overflow = "hidden";
-
-    const t1 = window.setTimeout(() => setPhase("home"), 1250);
-    const t2 = window.setTimeout(() => {
-      introPlayedThisBoot = true;
-      setShow(false);
-    }, 3000);
-
+    const timer = window.setTimeout(dismiss, TOTAL_MS);
     return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
+      window.clearTimeout(timer);
       document.documentElement.style.overflow = "";
     };
-  }, [isAdminRoute]);
+  }, [isAdminRoute, dismiss]);
 
   useEffect(() => {
-    if (!show) {
-      document.documentElement.style.overflow = "";
-    }
+    if (!show) document.documentElement.style.overflow = "";
   }, [show]);
 
   return (
     <AnimatePresence>
       {show && (
         <motion.div
-          key="hm-intro-curtain"
+          key="hm-intro"
           initial={{ clipPath: "inset(0 0 0% 0)" }}
           exit={{ clipPath: "inset(0 0 100% 0)" }}
-          transition={{ duration: 0.6, ease: [0.7, 0, 0.2, 1] }}
+          transition={{ duration: 0.65, ease: [0.7, 0, 0.2, 1] }}
           onClick={dismiss}
           role="status"
-          aria-label="Welcome to HM Agarbattis"
-          className="fixed inset-0 z-[250] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#9E1830] text-[#FFFDF8] select-none"
+          aria-label="Welcome to HM Brand"
+          className="fixed inset-0 z-[250] flex cursor-pointer select-none flex-col items-center justify-center overflow-hidden bg-[#9E1830] text-[#FFFDF8]"
         >
-          {/* Solid Kolam Dot Pattern & Temple Gold Hairline Ring (Zero Gradients) */}
-          <div className="kolam-dots pointer-events-none absolute inset-0 opacity-25" />
-          <motion.div
-            aria-hidden="true"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 75, repeat: Infinity, ease: "linear" }}
-            className="pointer-events-none absolute h-[400px] w-[400px] sm:h-[520px] sm:w-[520px] rounded-full border border-dashed border-[#C89B3C]/40"
-          />
+          <div aria-hidden="true" className="kolam-dots pointer-events-none absolute inset-0 opacity-20" />
 
-          {/* Top-right Solid Theme Skip Pill */}
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               dismiss();
             }}
-            className="absolute right-4 top-4 sm:right-8 sm:top-8 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#C89B3C] bg-[#700B1E] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#FFFDF8] transition hover:bg-[#302923]"
+            className="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 border border-[#C89B3C] bg-[#700B1E] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#FFFDF8] transition hover:bg-[#302923] sm:right-8 sm:top-8"
           >
-            <span>Skip</span>
-            <ArrowRight size={12} />
+            Skip <ArrowRight size={12} />
           </button>
 
-          {/* CENTER STORY STAGE: Agarbatti & Sambrani  --->  Mascot  --->  Your Home */}
           <motion.div
-            exit={{ y: -32, opacity: 0 }}
-            transition={{ duration: 0.45 }}
-            className="relative z-10 flex w-full max-w-2xl flex-col items-center px-5 text-center"
+            exit={{ y: -40, opacity: 0 }}
+            transition={{ duration: 0.4 }}
+            className="relative z-10 flex w-full flex-col items-center px-4"
           >
-            {/* Solid Speech Pill above Stage */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={phase}
-                initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.85, y: -6 }}
-                transition={{ type: "spring", stiffness: 320, damping: 20 }}
-                className="relative mb-4 inline-flex items-center gap-2 rounded-full border border-[#302923] bg-[#FFFDF8] px-4 py-1.5 text-[#302923] shadow-[3px_3px_0_0_#C89B3C]"
-              >
-                <Sparkles size={14} className="text-[#9E1830] shrink-0" />
-                <span className="font-script text-xl font-bold leading-none text-[#9E1830]">
-                  {phase === "craft" ? "Lighting Agarbatti & Sambrani..." : "Bringing Peace To Your Home!"}
-                </span>
-              </motion.div>
-            </AnimatePresence>
+            {/* SHOWCASE STAGE */}
+            <div className="relative w-[min(94vw,680px)]" style={{ aspectRatio: `${IMG_W} / ${IMG_H}` }}>
+              {/* Gold stage floor that sweeps open under the products */}
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute bottom-[4%] left-[8%] right-[1%] h-[3px] origin-left bg-[#C89B3C]"
+              />
+              <motion.span
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+                className="absolute bottom-[1%] left-[12%] right-[4%] h-[6%] rounded-[50%] bg-black/25 blur-md"
+              />
 
-            {/* VISUAL JOURNEY ROW: Workshop Ritual -> Articulated Mascot -> Home */}
-            <div className="relative flex w-full items-end justify-center gap-3 sm:gap-7 py-2">
-              {/* LEFT: Agarbatti Boat + Steaming Sambrani */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.45 }}
-                className="flex flex-col items-center shrink-0"
-              >
-                <div className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl border border-[#C89B3C]/60 bg-[#700B1E] p-2 shadow-sm">
-                  {/* Live animated curling white aroma stream flowing right toward Mascot & House */}
-                  <motion.svg
-                    viewBox="0 0 80 40"
-                    className="pointer-events-none absolute -top-6 left-4 h-10 w-24 overflow-visible"
-                  >
-                    <motion.path
-                      d="M10 38 C 20 20, 40 24, 65 10"
-                      fill="none"
-                      stroke="#FFFDF8"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      initial={{ pathLength: 0, opacity: 0 }}
-                      animate={{ pathLength: 1, opacity: [0, 0.9, 0.2], x: [0, 12] }}
-                      transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
-                    />
-                    <motion.path
-                      d="M25 38 C 36 18, 54 20, 76 6"
-                      fill="none"
-                      stroke="#C89B3C"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      initial={{ pathLength: 0, opacity: 0 }}
-                      animate={{ pathLength: 1, opacity: [0, 0.85, 0.2], x: [0, 14] }}
-                      transition={{ duration: 1.9, delay: 0.2, repeat: Infinity, ease: "easeOut" }}
-                    />
-                  </motion.svg>
-                  <RitualArt kind={phase === "craft" ? "incense" : "sambrani-powder"} className="h-full w-full" />
-                </div>
-                <span className="mt-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#F5EFE3]">
-                  Pure Craft
-                </span>
-              </motion.div>
+              {/* Mascot layer: hops in, then keeps gesturing at the boxes */}
+              <MascotMotion>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={SHOWCASE_SRC}
+                  alt="HM mascot presenting the HM Brand agarbatti range"
+                  fetchPriority="high"
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.3)]"
+                  style={{ clipPath: MASCOT_CLIP }}
+                />
+              </MascotMotion>
 
-              {/* CENTER: ARTICULATED MASCOT WALKING / WAVING FROM CRAFT TO HOME */}
-              <motion.div
-                animate={{ x: phase === "craft" ? -8 : 10 }}
-                transition={{ type: "spring", stiffness: 140, damping: 18 }}
-                className="relative flex items-center justify-center shrink-0 rounded-full border-2 border-[#C89B3C] bg-[#FFFDF8] p-2 sm:p-3 shadow-[0_10px_0_0_#700B1E]"
-              >
-                <AnimatePresence mode="wait">
-                  {phase === "craft" ? (
+              {/* Box layers: each agarbatti pack springs up in turn */}
+              {Array.from({ length: BOX_COUNT }, (_, i) => {
+                const delay = BOX_START + i * BOX_STAGGER;
+                const left = (SEAMS_TOP[i] / IMG_W) * 100;
+                const width = ((SEAMS_TOP[i + 1] - SEAMS_TOP[i]) / IMG_W) * 100;
+                return (
+                  <React.Fragment key={i}>
                     <motion.div
-                      key="rig-craft"
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                      transition={{ duration: 0.22 }}
+                      className="absolute inset-0"
+                      style={{ transformOrigin: `${left + 3}% 95%` }}
+                      initial={{ y: "45%", opacity: 0, rotate: 8 }}
+                      animate={{ y: ["45%", "-7%", "0%"], opacity: 1, rotate: [8, -3, 0] }}
+                      transition={{
+                        y: { duration: 0.6, delay, times: [0, 0.6, 1], ease: "easeOut" },
+                        rotate: { duration: 0.6, delay, times: [0, 0.6, 1], ease: "easeOut" },
+                        opacity: { duration: 0.2, delay },
+                      }}
                     >
-                      <MascotArt mood="delivery" size={140} motion="float" className="sm:hidden" />
-                      <MascotArt mood="delivery" size={168} motion="float" className="hidden sm:flex" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={SHOWCASE_SRC}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.28)]"
+                        style={{ clipPath: boxClip(i), ...(i < HAND_BOXES ? HAND_HOLE : null) }}
+                      />
                     </motion.div>
-                  ) : (
-                    <motion.div
-                      key="rig-vanakkam"
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                      transition={{ duration: 0.22 }}
-                    >
-                      <MascotArt mood="vanakkam" size={140} motion="float" className="sm:hidden" />
-                      <MascotArt mood="vanakkam" size={168} motion="float" className="hidden sm:flex" />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
 
-              {/* RIGHT: HERITAGE POOJA HOUSE RECEIVING THE FRAGRANCE */}
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.45 }}
-                className="flex flex-col items-center shrink-0"
-              >
-                <div className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl border border-[#C89B3C]/60 bg-[#700B1E] p-1.5 shadow-sm">
-                  <HeritageHouseSvg active={phase === "home"} />
-                </div>
-                <span className="mt-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#F5EFE3]">
-                  Your Home
-                </span>
-              </motion.div>
+                    {/* Incense wisp rising from the top of the box */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute"
+                      style={{
+                        left: `${left}%`,
+                        width: `${width}%`,
+                        top: `${(BOX_TOP / IMG_H) * 100 + 1}%`,
+                        height: "20%",
+                      }}
+                    >
+                      <SmokeWisp delay={delay + 0.45} flip={i % 2 === 1} />
+                    </div>
+                  </React.Fragment>
+                );
+              })}
+
+              {/* Presenting hand: drawn above the boxes, moves exactly with the mascot */}
+              <MascotMotion>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={HAND_SRC}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full object-contain"
+                />
+              </MascotMotion>
+
+              {/* Gold sparkle burst as the last box lands */}
+              {[0, 1, 2, 3, 4, 5].map((n) => (
+                <motion.span
+                  key={n}
+                  aria-hidden="true"
+                  className="absolute h-2 w-2 rotate-45 bg-[#C89B3C]"
+                  style={{ left: `${52 + n * 8}%`, top: "30%" }}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: [0, 1.2, 0], opacity: [0, 1, 0], y: [0, -24 - (n % 3) * 10] }}
+                  transition={{ duration: 0.9, delay: TEXT_START - 0.25 + n * 0.05, ease: "easeOut" }}
+                />
+              ))}
             </div>
 
-            {/* EDITORIAL EXPLAIN REVEAL TEXT (ZERO GRADIENTS, MASKED RISE) */}
-            <div className="mt-5 min-h-[5.5rem] flex flex-col items-center justify-center">
-              <AnimatePresence mode="wait">
-                {phase === "craft" ? (
-                  <motion.div key="explain-1" className="space-y-1">
-                    <RevealCaption
-                      text="Hand-Rolled In Coimbatore"
-                      className="font-sans text-xs font-bold uppercase tracking-[0.18em] text-[#C89B3C]"
-                    />
-                    <RevealCaption
-                      text="Pure Botanicals, Resins & Real Sambrani"
-                      className="font-brand text-lg sm:text-2xl font-bold uppercase tracking-wide text-[#FFFDF8]"
-                    />
-                  </motion.div>
-                ) : (
-                  <motion.div key="explain-2" className="space-y-1">
-                    <RevealCaption
-                      text="Vanakkam · Fragrance For Daily Pooja"
-                      className="font-sans text-xs font-bold uppercase tracking-[0.18em] text-[#C89B3C]"
-                    />
-                    <RevealCaption
-                      text="Welcome To HM Brand"
-                      className="font-brand text-2xl sm:text-3xl font-extrabold uppercase tracking-[0.14em] text-[#FFFDF8]"
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+            {/* BRAND LOCKUP */}
+            <div className="mt-6 flex flex-col items-center text-center sm:mt-8">
+              <div aria-hidden="true" className="flex overflow-hidden font-brand text-3xl font-extrabold uppercase tracking-[0.2em] sm:text-5xl">
+                {"HM BRAND".split("").map((ch, i) => (
+                  <motion.span
+                    key={i}
+                    className="inline-block"
+                    initial={{ y: "110%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.55, delay: TEXT_START + i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {ch === " " ? " " : ch}
+                  </motion.span>
+                ))}
+              </div>
+              <motion.p
+                initial={{ opacity: 0, letterSpacing: "0.6em" }}
+                animate={{ opacity: 1, letterSpacing: "0.28em" }}
+                transition={{ duration: 0.8, delay: TEXT_START + 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-2 text-[11px] font-bold uppercase text-[#C89B3C] sm:text-xs"
+              >
+                Smell of Purity · Coimbatore
+              </motion.p>
             </div>
           </motion.div>
 
-          {/* SOLID TEMPLE-GOLD PROGRESS BAR AT BOTTOM */}
-          <div className="absolute bottom-8 sm:bottom-10 h-[3px] w-48 sm:w-64 overflow-hidden rounded-full bg-[#700B1E]">
+          {/* Progress bar */}
+          <div className="absolute bottom-8 h-[3px] w-48 overflow-hidden bg-[#700B1E] sm:bottom-10 sm:w-64">
             <motion.div
-              className="h-full bg-[#C89B3C]"
-              initial={{ width: 0 }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 2.8, ease: "easeInOut" }}
+              className="h-full origin-left bg-[#C89B3C]"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: TOTAL_MS / 1000, ease: "linear" }}
             />
           </div>
         </motion.div>

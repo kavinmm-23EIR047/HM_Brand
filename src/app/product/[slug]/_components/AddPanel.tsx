@@ -142,17 +142,17 @@ export function AddPanel({ product }: { product: Product }) {
             </span>
           ) : null}
           {discountPercent > 0 && (
-            <span className="font-space text-xs font-bold text-[#287541] bg-[#EAF5EC] border border-[#287541]/25 px-2.5 py-0.5 rounded-full">
+            <span className="font-space text-xs font-bold text-[#287541] bg-[#EAF5EC] border border-[#287541]/25 px-2.5 py-0.5 rounded-btn">
               {discountPercent}% OFF
             </span>
           )}
           {isBundle && product.bundleQuantity && (
-            <span className="font-sans text-xs font-semibold text-[#6B4226] bg-[#FFF9EE] border border-[#EADBBD] px-2.5 py-0.5 rounded-full">
+            <span className="font-sans text-xs font-semibold text-[#6B4226] bg-[#FFF9EE] border border-[#EADBBD] px-2.5 py-0.5 rounded-btn">
               {product.bundleQuantity}-Box Bundle · ₹{Math.round(effectiveUnitPrice / product.bundleQuantity)}/box
             </span>
           )}
           {!isBundle && product.pricingNote && (
-            <span className="font-sans text-xs font-semibold text-[#6B4226] bg-[#FFF9EE] border border-[#EADBBD] px-2.5 py-0.5 rounded-full">
+            <span className="font-sans text-xs font-semibold text-[#6B4226] bg-[#FFF9EE] border border-[#EADBBD] px-2.5 py-0.5 rounded-btn">
               {product.pricingNote}
             </span>
           )}
@@ -161,12 +161,12 @@ export function AddPanel({ product }: { product: Product }) {
         {/* In Stock & Ready to Ship Pill */}
         <div>
           {product.inStock ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#287541] bg-[#EAF5EC] border border-[#287541]/30 px-3.5 py-1 rounded-full shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#287541] bg-[#EAF5EC] border border-[#287541]/30 px-3.5 py-1 rounded-btn shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-[#287541] animate-pulse" />
-              In Stock &amp; Ready to Ship
+              In stock
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9E1830] bg-[#FFF5F5] border border-[#9E1830]/30 px-3.5 py-1 rounded-full shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9E1830] bg-[#FFF5F5] border border-[#9E1830]/30 px-3.5 py-1 rounded-btn shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-[#9E1830]" />
               Out of Stock
             </span>
@@ -220,7 +220,7 @@ export function AddPanel({ product }: { product: Product }) {
           type="button"
           onClick={handleAdd}
           disabled={!product.inStock}
-          className="btn-primary flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-brand-primary px-6 py-3 font-sans text-sm font-semibold tracking-wide text-white border border-brand-accent/40 shadow-sm transition-all duration-250 hover:bg-brand-hover hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-primary flex h-[50px] w-full items-center justify-center gap-2.5 rounded-btn bg-brand-primary px-6 py-3 font-sans text-sm font-semibold tracking-wide text-white border border-brand-accent/40 shadow-sm transition-all duration-250 hover:bg-brand-hover hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <ShoppingBag size={19} /> {isBundle ? "Add Bundle to Cart" : "Add to Cart"}
         </button>
@@ -229,7 +229,7 @@ export function AddPanel({ product }: { product: Product }) {
           type="button"
           onClick={() => toggleWishlist(product.slug)}
           aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className={`flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[10px] border transition-all shadow-2xs hover:shadow-sm cursor-pointer active:scale-[0.98] ${
+          className={`flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-btn border transition-all shadow-2xs hover:shadow-sm cursor-pointer active:scale-[0.98] ${
             wishlisted
               ? "bg-brand-primary text-white border-brand-primary"
               : "bg-white text-brand-ink border-brand-border hover:border-brand-primary hover:text-brand-primary"
@@ -247,11 +247,11 @@ export function AddPanel({ product }: { product: Product }) {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Lock size={15} className="text-[#9E1830]" />
-          100% Secure Checkout
+          Secure checkout
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Sparkles size={15} className="text-[#9E1830]" />
-          Pure Botanicals
+          Natural ingredients
         </span>
       </div>
 
@@ -272,7 +272,7 @@ export function AddPanel({ product }: { product: Product }) {
             type="button"
             onClick={handleAdd}
             disabled={!product.inStock}
-            className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-brand-primary px-3 text-xs font-sans font-semibold uppercase tracking-wide text-white border border-brand-accent/40 shadow-xs transition-all hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2"
+            className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-btn bg-brand-primary px-3 text-xs font-sans font-semibold uppercase tracking-wide text-white border border-brand-accent/40 shadow-xs transition-all hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2"
           >
             <span className="shrink-0 font-price text-sm font-extrabold tracking-normal">₹{(effectiveUnitPrice * qty).toLocaleString("en-IN")}</span>
             <span className="h-5 w-px shrink-0 bg-white/35" aria-hidden="true" />

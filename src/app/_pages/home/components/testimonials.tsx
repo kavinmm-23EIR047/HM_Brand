@@ -368,7 +368,7 @@ export function Testimonials() {
         {/* ================= HEADER ================= */}
         <div className="relative mb-5 text-center sm:mb-8">
           {/* Google badge */}
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-white px-2.5 py-1 shadow-2xs sm:gap-2 sm:px-3.5 sm:py-1.5">
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-btn border border-brand-border bg-white px-2.5 py-1 shadow-2xs sm:gap-2 sm:px-3.5 sm:py-1.5">
             <GoogleLogo size={15} />
 
             <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-neutral-700">
@@ -402,7 +402,7 @@ export function Testimonials() {
               href={GOOGLE_REVIEWS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-full border border-brand-primary bg-white px-3.5 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-brand-primary transition-colors duration-200 hover:bg-brand-surface-soft active:scale-[0.98]"
+              className="inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-btn border border-brand-primary bg-white px-3.5 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-brand-primary transition-colors duration-200 hover:bg-brand-surface-soft active:scale-[0.98]"
             >
               <ExternalLink size={13} />
               <span>View Reviews</span>
@@ -412,7 +412,7 @@ export function Testimonials() {
               href={GOOGLE_WRITE_REVIEW_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand-primary px-3.5 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors duration-200 hover:bg-brand-hover active:scale-[0.98]"
+              className="inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-btn bg-brand-primary px-3.5 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-colors duration-200 hover:bg-brand-hover active:scale-[0.98]"
             >
               <PenLine size={13} />
               <span>Write Review</span>
@@ -650,7 +650,7 @@ export function Testimonials() {
               href={GOOGLE_WRITE_REVIEW_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-2 rounded-full bg-[#7E1D2D] px-4 py-1.5 sm:px-5 sm:py-2 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-all duration-200 hover:bg-[#681724] active:scale-[0.98] whitespace-nowrap"
+              className="inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-2 rounded-btn bg-[#7E1D2D] px-4 py-1.5 sm:px-5 sm:py-2 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-all duration-200 hover:bg-[#681724] active:scale-[0.98] whitespace-nowrap"
             >
               <GoogleLogo size={15} />
 

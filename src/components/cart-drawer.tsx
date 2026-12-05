@@ -47,7 +47,7 @@ export function CartDrawer() {
             <div className="flex items-center justify-between">
               <div className="flex min-w-0 items-center gap-2.5">
                 <ShoppingBag className="text-brand-primary" size={24} />
-                <h2 className="truncate font-brand text-lg font-bold uppercase tracking-wider text-brand-heading sm:text-xl">Your Shopping Cart</h2>
+                <h2 className="truncate font-brand text-lg font-bold uppercase tracking-wider text-brand-heading sm:text-xl">Your cart</h2>
               </div>
               <button
                 onClick={() => setIsCartOpen(false)}
@@ -59,7 +59,7 @@ export function CartDrawer() {
             </div>
 
             {/* Free Delivery Meter */}
-            <div className="mt-4 rounded-[10px] bg-white p-3 border border-brand-border">
+            <div className="mt-4 rounded-btn bg-white p-3 border border-brand-border">
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-semibold text-brand-slate">
                 <span className="flex items-center gap-1.5">
                   <Sparkles size={14} className="text-brand-accent" />
@@ -83,7 +83,7 @@ export function CartDrawer() {
                 <MascotBasket size={150} />
                 <h3 className="font-display text-2xl text-earthBrown mt-4">Your cart is empty</h3>
                 <p className="text-sm text-charcoal/70 mt-2 max-w-xs leading-relaxed">
-                  Fill your home with natural fragrances, pure Bhimseni camphor, and handcrafted agarbattis.
+                  Pick a fragrance you like and it will show up here.
                 </p>
                 <button
                   onClick={() => setIsCartOpen(false)}
@@ -223,16 +223,16 @@ export function CartDrawer() {
                 <Link
                   href="/shop"
                   onClick={() => setIsCartOpen(false)}
-                  className="btn-secondary flex min-h-11 items-center justify-center whitespace-nowrap rounded-[10px] px-3 py-2.5 text-center text-xs font-semibold uppercase tracking-wider transition-all duration-200"
+                  className="btn-secondary flex min-h-11 items-center justify-center whitespace-nowrap rounded-btn px-3 py-2.5 text-center text-xs font-semibold uppercase tracking-wider transition-all duration-200"
                 >
                   Continue Shopping
                 </Link>
                 <Link
                   href="/cart"
                   onClick={() => setIsCartOpen(false)}
-                  className="btn-primary flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 py-2.5 text-center text-xs font-semibold uppercase tracking-wider transition-all duration-200"
+                  className="btn-primary flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-btn px-3 py-2.5 text-center text-xs font-semibold uppercase tracking-wider transition-all duration-200"
                 >
-                  Review Basket <ArrowRight size={15} />
+                  View cart <ArrowRight size={15} />
                 </Link>
               </div>
             </div>

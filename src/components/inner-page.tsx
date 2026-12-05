@@ -2,10 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { ChevronRight, Home, Sparkles } from "lucide-react";
+import { ChevronRight, Home } from "lucide-react";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import { MandalaMotif } from "./illustrations";
+import { SplitHeading } from "./motion/reveal";
 
 export function InnerPage({
   eyebrow,
@@ -25,63 +25,31 @@ export function InnerPage({
       <div>
         <Navigation />
 
-        {/* Solid Editorial Heritage Page Banner */}
+        {/* Clean page banner: breadcrumb, eyebrow, animated title */}
         {showHero && (
-          <section className="relative overflow-hidden border-b border-brand-border bg-brand-surface-alt py-8 sm:py-10">
-            {/* Ambient Rotating Mandala */}
-            <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 sm:h-96 sm:w-96 opacity-15">
-              <MandalaMotif speed={90} strokeColor="var(--brand-orange)" strokeWidth={1.5} counterRotate={true} />
-            </div>
-            <div className="pointer-events-none absolute -left-20 -bottom-20 h-64 w-64 opacity-10">
-              <MandalaMotif speed={110} strokeColor="var(--brand-primary)" strokeWidth={1.4} />
-            </div>
+          <section className="relative border-b border-brand-border bg-brand-surface py-8 sm:py-12">
+            <span aria-hidden="true" className="kolam-dots pointer-events-none absolute inset-y-0 right-0 w-1/3 opacity-40 [mask-image:linear-gradient(270deg,black,transparent)]" />
+            <div className="page-container relative space-y-3 [&>*]:max-w-3xl">
+              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-brand-slate">
+                <Link href="/" className="inline-flex items-center gap-1 transition hover:text-brand-primary">
+                  <Home size={13} />
+                  <span>Home</span>
+                </Link>
+                <ChevronRight size={13} className="text-brand-accent" />
+                <span className="truncate text-brand-primary">{title}</span>
+              </nav>
 
-            <div className="page-container relative flex items-center justify-between gap-8">
-              <div className="max-w-3xl space-y-3">
-                
-                {/* Breadcrumb Navigation */}
-                <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-brand-brown/80">
-                  <Link href="/" className="inline-flex items-center gap-1 transition hover:text-brand-primary">
-                    <Home size={13} className="text-brand-orange" />
-                    <span>Home</span>
-                  </Link>
-                  <ChevronRight size={13} className="text-brand-gold" />
-                  <span className="truncate text-brand-primary font-bold">{title}</span>
-                </nav>
+              <span className="eyebrow">{eyebrow}</span>
 
-                {/* Eyebrow Badge */}
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1 font-brand text-xs font-bold tracking-wider text-brand-primary uppercase shadow-2xs border border-brand-border">
-                  <Sparkles size={13} className="text-brand-orange" />
-                  <span>{eyebrow}</span>
-                </div>
+              <SplitHeading
+                as="h1"
+                text={title}
+                className="font-brand text-2xl font-bold uppercase leading-tight tracking-wide text-brand-heading sm:text-4xl"
+              />
 
-                {/* Page Title */}
-                <h1 className="font-brand text-xl sm:text-2xl lg:text-3xl font-bold leading-tight tracking-wide text-brand-heading uppercase">
-                  {title}
-                </h1>
-
-                {/* Subtitle / Feel-Good Copy */}
-                {subtitle && (
-                  <p className="max-w-2xl font-sans text-xs sm:text-sm leading-relaxed text-brand-slate font-normal">
-                    {subtitle}
-                  </p>
-                )}
-              </div>
-
-              {/* Solid Seal Medallion (Desktop) */}
-              <div className="hidden lg:flex shrink-0 items-center justify-center relative">
-                <div className="h-36 w-36 rounded-full bg-white p-2 flex items-center justify-center shadow-sm border border-brand-border">
-                  <div className="h-full w-full rounded-full bg-brand-primary flex flex-col items-center justify-center text-center px-2 py-3 border border-brand-accent/40 overflow-hidden">
-                    <span className="font-brand text-xs font-bold text-brand-accent-soft uppercase tracking-wider leading-tight whitespace-nowrap">
-                      Coimbatore
-                    </span>
-                    <span className="font-brand text-ui-11 font-bold text-white uppercase tracking-wider mt-1 leading-tight">
-                      Pure<br />Heritage
-                    </span>
-                  </div>
-                </div>
-              </div>
-
+              {subtitle && (
+                <p className="max-w-2xl text-sm leading-relaxed text-brand-slate sm:text-base">{subtitle}</p>
+              )}
             </div>
           </section>
         )}

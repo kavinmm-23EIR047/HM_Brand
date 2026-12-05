@@ -252,6 +252,7 @@ export function Footer() {
                 <li><Link href="/shop" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">All Products</Link></li>
                 <li><Link href="/about" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Our Story</Link></li>
                 <li><Link href="/craftsmanship" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block font-semibold text-[#FDE68A]">How We Make It</Link></li>
+                <li><Link href="/partners" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Our Partners</Link></li>
                 <li><Link href="/wholesale" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Wholesale &amp; Dealership</Link></li>
                 <li><Link href="/wishlist" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">Wishlist</Link></li>
                 <li><Link href="/account" className="hover:text-[#FDE68A] hover:translate-x-1 transition-all inline-block">My Account</Link></li>

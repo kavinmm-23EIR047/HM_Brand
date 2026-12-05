@@ -2,22 +2,25 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
-import { SacredLotusSvg } from "@/components/sacred-icons";
+import { Check } from "lucide-react";
 import { MascotArt, type MascotMood } from "@/components/mascot-art";
 
 export type MascotAuthReaction = "idle" | "name" | "email" | "password" | "showPassword";
 
-const IDLE_GREETINGS = [
-  "Hi! Vanakkam",
-  "So glad you’re here",
-  "Welcome back to HM Brand",
-];
+const LINES: Record<"login" | "register", string[]> = {
+  login: ["Good to see you again.", "Your orders are right where you left them."],
+  register: ["Nice to meet you.", "This takes about a minute."],
+};
+
+const PERKS: Record<"login" | "register", string[]> = {
+  login: ["See where your order is", "Reorder your favourites quickly", "Saved addresses, faster checkout"],
+  register: ["Track every order", "Save your delivery addresses", "Check out faster next time"],
+};
 
 /**
- * Interactive Aval-inspired Greeting Mascot using HM Brand's exact articulated mascot rigs:
- * waving hand ("Hi!"), fluttering golden lotus wings, floating leaves, blinking eyes,
- * and live password privacy reactions without modifying any character artwork.
+ * Crimson welcome panel for the sign-in / register card.
+ * The mascot reacts to the form: it waves by default and covers its eyes on the password field.
+ * Mobile: a short strip above the form. Desktop: the left half of the card.
  */
 export function AuthWelcomeMascot({
   mode,
@@ -29,173 +32,106 @@ export function AuthWelcomeMascot({
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
-    const t = window.setInterval(() => {
-      setIdx((prev) => (prev + 1) % IDLE_GREETINGS.length);
-    }, 3200);
+    const t = window.setInterval(() => setIdx((prev) => (prev + 1) % LINES[mode].length), 3600);
     return () => window.clearInterval(t);
-  }, []);
+  }, [mode]);
 
-  const isPasswordHidden = reaction === "password";
+  const hidingEyes = reaction === "password";
 
-  const activeMood: MascotMood = isPasswordHidden
+  const mood: MascotMood = hidingEyes
     ? "meditate"
     : mode === "register" || reaction === "name"
     ? "agarbatti"
     : "vanakkam";
 
-  const activeBubbleTitle = isPasswordHidden
-    ? "Shh!"
-    : mode === "register"
-    ? "Hi & Welcome!"
-    : "Hi! Vanakkam";
+  const title = hidingEyes ? "Shh!" : "Hi!";
 
-  const activeBubbleSubtitle = isPasswordHidden
-    ? "Keeping your password secret!"
-    : reaction === "email"
-    ? "Checking your sacred orders..."
+  const line = hidingEyes
+    ? "I won’t look, promise."
     : reaction === "showPassword"
-    ? "Ooh, peeking at the password!"
+    ? "Peeking, are we?"
+    : reaction === "email"
+    ? "The one you used when you ordered."
     : reaction === "name"
-    ? "Joining the HM family!"
-    : IDLE_GREETINGS[idx];
+    ? "Lovely to meet you."
+    : LINES[mode][idx % LINES[mode].length];
 
   return (
-    <>
-      {/* ── MOBILE & TABLET COMPACT WAVING WELCOME BANNER (< 1024px) ── */}
-      <div className="mb-4 flex items-center gap-4 rounded-2xl border border-[#EAE1D3] bg-[#FFFDF8] p-3.5 shadow-[3px_3px_0_0_var(--brand-accent)] lg:hidden">
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-t-full border border-[#C89B3C]/60 bg-[#FAF4EB] flex items-center justify-center p-1">
-          <div className="kolam-dots pointer-events-none absolute inset-0 opacity-35" />
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeMood + "-mob"}
-              initial={{ opacity: 0, scale: 0.88 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.92 }}
-              transition={{ duration: 0.22 }}
-              className="relative z-10 flex items-center justify-center"
-            >
-              <MascotArt mood={activeMood} size={84} motion="float" />
-            </motion.div>
-          </AnimatePresence>
-        </div>
+    <div className="relative h-full overflow-hidden bg-brand-primary text-white">
+      <div aria-hidden="true" className="kolam-dots pointer-events-none absolute inset-0 opacity-20" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full border border-white/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-12 h-48 w-48 rounded-full border border-brand-accent/30" />
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <motion.span
-              animate={{ y: [0, -3, 0], rotate: [-3, 4, -3] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-              className="font-script text-[1.75rem] font-bold leading-none text-brand-primary"
-            >
-              {activeBubbleTitle}
-            </motion.span>
-            <Sparkles size={14} className="text-brand-accent shrink-0" />
+      <div className="relative flex items-center gap-4 p-4 sm:p-5 lg:h-full lg:flex-col lg:items-stretch lg:gap-0 lg:p-9">
+        {/* Greeting */}
+        <div className="min-w-0 flex-1 lg:flex-none">
+          <motion.span
+            key={title}
+            initial={{ opacity: 0, y: 8, rotate: -6 }}
+            animate={{ opacity: 1, y: 0, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 14 }}
+            className="block font-script text-4xl font-bold leading-none text-brand-accent sm:text-5xl lg:text-7xl"
+          >
+            {title}
+          </motion.span>
+          <div className="mt-1.5 min-h-[2.5rem] lg:mt-3 lg:min-h-[3.5rem]">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={line}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.28 }}
+                className="text-sm font-semibold leading-snug text-white/90 sm:text-base lg:text-xl"
+              >
+                {line}
+              </motion.p>
+            </AnimatePresence>
           </div>
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={activeBubbleSubtitle}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.28 }}
-              className="mt-1 font-brand text-sm sm:text-base font-bold leading-tight text-brand-heading"
-            >
-              {activeBubbleSubtitle}
-            </motion.p>
-          </AnimatePresence>
         </div>
-      </div>
 
-      {/* ── DESKTOP TEMPLE-ARCHED ARTICULATED MASCOT PORTRAIT (lg+) ── */}
-      <div className="relative hidden px-4 pt-6 lg:block">
-        <div className="relative mx-auto max-w-[400px]">
-          {/* Floating Spring "Hi! Vanakkam" Speech Bubble */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.75, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: [0, -6, 0] }}
-            transition={{
-              opacity: { duration: 0.45, delay: 0.15 },
-              scale: { type: "spring", stiffness: 240, damping: 16, delay: 0.15 },
-              y: { duration: 3.4, repeat: Infinity, ease: "easeInOut", delay: 0.5 },
-            }}
-            className="absolute -right-3 top-2 z-20 flex items-center gap-2.5 rounded-2xl border border-brand-ink/80 bg-[#FFFDF8] px-4 py-2.5 shadow-[4px_4px_0_0_var(--brand-accent)]"
-          >
-            <motion.div
-              animate={{ rotate: [-6, 8, -4, 0], scale: [1, 1.08, 1] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-              className="grid h-8 w-8 place-items-center rounded-full bg-[#FFF2F4] border border-[#C89B3C]/40 text-brand-primary shrink-0"
-            >
-              <Sparkles size={15} />
-            </motion.div>
-            <div>
-              <span className="block font-script text-[1.5rem] font-bold leading-none text-brand-primary">
-                {activeBubbleTitle}
-              </span>
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={activeBubbleSubtitle}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.25 }}
-                  className="block whitespace-nowrap font-sans text-xs font-bold text-brand-green mt-0.5"
-                >
-                  {activeBubbleSubtitle}
-                </motion.span>
-              </AnimatePresence>
-            </div>
-            <span
-              aria-hidden="true"
-              className="absolute -bottom-[6px] left-7 h-3 w-3 rotate-45 border-b border-r border-brand-ink/80 bg-[#FFFDF8]"
-            />
-          </motion.div>
-
-          {/* Animated Decorative Lotus & Sparkle Accents */}
-          <motion.div
-            className="pointer-events-none absolute -left-3 top-16 z-10 text-brand-accent"
-            animate={{ scale: [0.85, 1.2, 0.85], opacity: [0.6, 1, 0.6] }}
-            transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <Sparkles size={20} />
-          </motion.div>
-
-          <motion.div
-            className="pointer-events-none absolute -bottom-3 -right-2 z-20 flex h-12 w-12 items-center justify-center rounded-full border border-[#EAE1D3] bg-[#FFFDF8] text-brand-primary shadow-sm"
-            animate={{ rotate: [-6, 8, -6] }}
-            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <SacredLotusSvg className="h-6 w-6" />
-          </motion.div>
-
-          {/* Offset Temple-Gold Outer Hairline Arch */}
-          <div className="arch pointer-events-none absolute inset-0 translate-x-3 -translate-y-3 border border-brand-accent/80" />
-
-          {/* Main Arched Articulated Mascot Stage (Solid Sandalwood Cream Backdrop) */}
-          <div className="arch relative aspect-[10/12] overflow-hidden border border-[#EAE1D3] bg-[#FAF4EB] flex items-center justify-center p-6 shadow-sm">
-            <div className="kolam-dots pointer-events-none absolute inset-0 opacity-40" />
-
+        {/* Mascot */}
+        <div className="relative shrink-0 lg:my-6 lg:flex lg:flex-1 lg:items-center lg:justify-center">
+          <div className="relative grid h-20 w-20 place-items-center rounded-full border border-white/25 bg-white/10 sm:h-24 sm:w-24 lg:h-64 lg:w-64">
+            <span aria-hidden="true" className="absolute inset-2 rounded-full border border-dashed border-brand-accent/40 lg:inset-4" />
             <AnimatePresence mode="wait">
               <motion.div
-                key={activeMood}
-                initial={{ opacity: 0, y: 12, scale: 0.92 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.94, y: -8 }}
+                key={mood}
+                initial={{ opacity: 0, scale: 0.88, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.92 }}
                 transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
-                className="relative z-10 flex items-center justify-center"
+                className="relative z-10"
               >
-                <MascotArt mood={activeMood} size={290} motion="float" />
+                <span className="lg:hidden">
+                  <MascotArt mood={mood} size={76} motion="float" />
+                </span>
+                <span className="hidden lg:block">
+                  <MascotArt mood={mood} size={230} motion="float" />
+                </span>
               </motion.div>
             </AnimatePresence>
-
-            {/* Bottom Coimbatore Stamp Inside Arch */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE1D3] bg-white/95 px-3.5 py-1 font-tagline text-[10px] font-bold uppercase tracking-[0.1em] text-brand-green shadow-2xs backdrop-blur-xs">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand-green" />
-                Coimbatore Crafted Pure Bliss
-              </span>
-            </div>
           </div>
         </div>
+
+        {/* What you get (desktop) */}
+        <ul className="hidden gap-2.5 border-t border-white/15 pt-5 lg:grid">
+          {PERKS[mode].map((perk, i) => (
+            <motion.li
+              key={perk}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 + i * 0.08, duration: 0.35 }}
+              className="flex items-center gap-3 text-sm font-medium text-white/90"
+            >
+              <span className="grid h-6 w-6 shrink-0 place-items-center bg-brand-accent text-brand-ink">
+                <Check size={14} strokeWidth={3} />
+              </span>
+              {perk}
+            </motion.li>
+          ))}
+        </ul>
       </div>
-    </>
+    </div>
   );
 }

@@ -95,25 +95,25 @@ export function SacredDispatchTracker({
 } = {}) {
   const steps = [
     {
-      title: "Order Consecrated",
-      desc: "Payment verified via Razorpay",
+      title: "Order placed",
+      desc: "Payment received via Razorpay",
       status: "done" as const,
       time: "Just Now",
     },
     {
-      title: "Workshop Packing & Quality Check",
-      desc: "Careful moisture-proof packaging",
+      title: "Packing",
+      desc: "Checked and packed in a moisture-proof box",
       status: "active" as const,
       time: "Within 24 Hours",
     },
     {
-      title: "Direct Coimbatore Dispatch",
+      title: "Shipped from Coimbatore",
       desc: "Handed to express courier",
       status: "pending" as const,
       time: "Day 1–2",
     },
     {
-      title: "Doorstep Delivery",
+      title: "Delivered",
       desc: "Fragrance delivered to your door",
       status: "pending" as const,
       time: "3–5 Days",
@@ -138,7 +138,7 @@ export function SacredDispatchTracker({
           </div>
         </div>
 
-        <span className="self-start sm:self-auto inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full shadow-2xs">
+        <span className="self-start sm:self-auto inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-btn shadow-2xs">
           <ShieldCheck size={13} className="text-emerald-700" />
           <span>Live Tracking Ready</span>
         </span>

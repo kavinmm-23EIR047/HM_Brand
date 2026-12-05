@@ -3,8 +3,10 @@
 import React, { useState, useMemo, useRef, Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import {
   SlidersHorizontal,
+  Check,
   Search,
   Sparkles,
   X,
@@ -31,6 +33,7 @@ import { hasProductRating, mapDbProductToProduct } from "@/lib/products";
 import { ShopPageSkeleton } from "@/components/loading-skeletons";
 import { SacredDiyaSvg } from "@/components/sacred-icons";
 import { ProductKeyFeatures } from "@/components/product-key-features";
+import { ProductCard } from "@/app/product/[slug]/_components/ProductCard";
 
 const CATEGORY_IMAGE_SEARCH_TERMS: Record<string, string[]> = {
   "incense-cones": ["guggal", "incense"],
@@ -54,6 +57,100 @@ function getProductBadge(product: any) {
     return { text: product.badge, bg: "bg-[#0284C7]" };
   }
   return { text: product.badge, bg: "bg-brand-primary" };
+}
+
+/* ── Sidebar building blocks ── */
+function FilterSection({
+  title,
+  open,
+  onToggle,
+  badge,
+  last,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  badge?: number | string;
+  last?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className={`px-5 py-4 ${last ? "" : "border-b border-brand-border"}`}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="group flex w-full cursor-pointer select-none items-center justify-between text-left"
+      >
+        <span className="flex items-center gap-2">
+          <span className="font-sans text-[13px] font-bold uppercase tracking-[0.1em] text-brand-heading transition-colors group-hover:text-brand-primary">
+            {title}
+          </span>
+          {badge !== undefined && (
+            <span className="bg-brand-primary px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{badge}</span>
+          )}
+        </span>
+        <ChevronDown
+          size={15}
+          className={`text-brand-slate transition-transform duration-200 group-hover:text-brand-primary ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && <div className="mt-3 animate-grid-in">{children}</div>}
+    </section>
+  );
+}
+
+function FilterRow({
+  checked,
+  onChange,
+  label,
+  count,
+  action,
+  small,
+}: {
+  checked: boolean;
+  onChange: () => void;
+  label: string;
+  count: number;
+  action?: React.ReactNode;
+  small?: boolean;
+}) {
+  const empty = count === 0 && !checked;
+  return (
+    <div
+      className={`group flex items-center gap-1 transition-colors ${checked ? "bg-brand-primary/[0.06]" : "hover:bg-brand-surface-warm/60"} ${
+        empty ? "opacity-45" : ""
+      }`}
+    >
+      <label className={`flex min-w-0 flex-1 cursor-pointer select-none items-center gap-2.5 px-2 ${small ? "py-1.5" : "py-2"}`}>
+        <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
+        <span
+          aria-hidden="true"
+          className={`grid h-4 w-4 shrink-0 place-items-center border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand-primary/40 ${
+            checked ? "border-brand-primary bg-brand-primary text-white" : "border-brand-border bg-white group-hover:border-brand-primary"
+          }`}
+        >
+          {checked && <Check size={11} strokeWidth={3.5} />}
+        </span>
+        <span
+          className={`truncate ${small ? "text-[13px]" : "text-sm"} ${
+            checked ? "font-semibold text-brand-primary" : "text-brand-heading"
+          }`}
+        >
+          {label}
+        </span>
+        <span
+          className={`ml-auto min-w-[1.75rem] shrink-0 px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums ${
+            checked ? "bg-brand-primary text-white" : "bg-brand-surface-warm text-brand-slate"
+          }`}
+        >
+          {count}
+        </span>
+      </label>
+      {action}
+    </div>
+  );
 }
 
 function ShopContent() {
@@ -279,7 +376,7 @@ function ShopContent() {
   useEffect(() => {
     const mobileViewport = window.matchMedia("(max-width: 639px)");
     const syncDefaultView = () => {
-      if (!hasChosenViewMode) setViewMode(mobileViewport.matches ? "list" : "grid");
+      if (!hasChosenViewMode) setViewMode("grid");
     };
 
     syncDefaultView();
@@ -517,6 +614,171 @@ function ShopContent() {
     return <ShopPageSkeleton />;
   }
 
+  // Filter panels, shared by the desktop sidebar and the mobile drawer
+  const filterSections = (
+    <>
+        {/* 1. Categories */}
+        <FilterSection
+          title="Category"
+          open={categoriesOpen}
+          onToggle={() => setCategoriesOpen((prev) => !prev)}
+          badge={selectedCategories.length + selectedSubcategoryKeys.length || undefined}
+        >
+          <ul className="space-y-0.5">
+            <li>
+              <FilterRow
+                checked={allProductsSelected}
+                onChange={() => handleSelectCategory("All")}
+                label="All products"
+                count={allProducts.length}
+              />
+            </li>
+            {categoryOptions.map((category) => {
+              const isChecked = selectedCategories.includes(category.name);
+              const count = getCategoryCount(category.name);
+              const subs = subcategoryOptions.filter((s) => s.parentId === category.id);
+              const hasSubs = subs.length > 0;
+              const isOpen = expandedCategorySlug === category.slug;
+
+              return (
+                <li key={category.slug}>
+                  <FilterRow
+                    checked={isChecked}
+                    onChange={() => toggleCategory(category.name)}
+                    label={category.name}
+                    count={count}
+                    action={
+                      hasSubs ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleCategoryDropdown(category.slug)}
+                          aria-label={`Toggle ${category.name} subcategories`}
+                          aria-expanded={isOpen}
+                          className="grid h-7 w-7 cursor-pointer place-items-center text-brand-slate transition-colors hover:bg-brand-surface-warm hover:text-brand-primary"
+                        >
+                          <ChevronDown size={14} className={`transition-transform duration-200 ${isOpen ? "rotate-180 text-brand-primary" : ""}`} />
+                        </button>
+                      ) : undefined
+                    }
+                  />
+
+                  {hasSubs && isOpen && (
+                    <ul className="mb-1 ml-[1.2rem] space-y-0.5 border-l-2 border-brand-accent/40 pl-2">
+                      {subs.map((subcategory) => (
+                        <li key={subcategory.id}>
+                          <FilterRow
+                            small
+                            checked={selectedSubcategoryKeys.includes(subcategory.id)}
+                            onChange={() => toggleSubcategory(subcategory.id)}
+                            label={subcategory.name}
+                            count={getSubcategoryCount(subcategory.name, category.name)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </FilterSection>
+
+        {/* 2. Price */}
+        <FilterSection
+          title="Price"
+          open={priceOpen}
+          onToggle={() => setPriceOpen((prev) => !prev)}
+          badge={pricePreset !== "all" || maxPriceSlider !== null ? "On" : undefined}
+        >
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs text-brand-slate">Up to</span>
+            <span className="font-brand text-xl font-bold tabular-nums text-brand-primary">₹{maxPriceSlider ?? priceCeiling}</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max={priceCeiling}
+            step="10"
+            value={maxPriceSlider ?? priceCeiling}
+            onChange={(e) => {
+              setMaxPriceSlider(Number(e.target.value));
+              setPricePreset("all");
+              setCurrentPage(1);
+            }}
+            aria-label="Maximum price"
+            className="mt-2 h-1.5 w-full cursor-pointer accent-[var(--brand-primary)]"
+          />
+          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-brand-slate">
+            <span>₹0</span>
+            <span>₹{priceCeiling}</span>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-1.5">
+            {[
+              { id: "all", label: "Any price" },
+              { id: "0-100", label: "Under ₹100" },
+              { id: "100-300", label: "₹100 – ₹300" },
+              { id: "300+", label: "₹300+" },
+            ].map((p) => {
+              const isSelected = pricePreset === p.id && (p.id !== "all" || maxPriceSlider === null);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setPricePreset(p.id as typeof pricePreset);
+                    setMaxPriceSlider(null);
+                    setCurrentPage(1);
+                  }}
+                  className={`flex h-9 cursor-pointer select-none items-center justify-center border px-2 text-xs font-semibold tabular-nums transition-colors ${
+                    isSelected
+                      ? "border-brand-primary bg-brand-primary text-white"
+                      : "border-brand-border bg-white text-brand-heading hover:border-brand-primary hover:text-brand-primary"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+        </FilterSection>
+
+        {/* 3. Availability */}
+        <FilterSection
+          title="Availability"
+          open={availabilityOpen}
+          onToggle={() => setAvailabilityOpen((prev) => !prev)}
+          badge={!availability.inStock || availability.outOfStock ? "On" : undefined}
+          last
+        >
+          <ul className="space-y-0.5">
+            <li>
+              <FilterRow
+                checked={availability.inStock}
+                onChange={() => {
+                  setAvailability((prev) => ({ ...prev, inStock: !prev.inStock }));
+                  setCurrentPage(1);
+                }}
+                label="In stock"
+                count={inStockCount}
+              />
+            </li>
+            <li>
+              <FilterRow
+                checked={availability.outOfStock}
+                onChange={() => {
+                  setAvailability((prev) => ({ ...prev, outOfStock: !prev.outOfStock }));
+                  setCurrentPage(1);
+                }}
+                label="Out of stock"
+                count={outOfStockCount}
+              />
+            </li>
+          </ul>
+        </FilterSection>
+    </>
+  );
+
   return (
     <div className="min-h-screen flex flex-col justify-between bg-brand-surface-alt text-brand-ink font-sans">
       <div>
@@ -556,16 +818,16 @@ function ShopContent() {
                 <h2 className="font-brand text-sm sm:text-base font-bold uppercase tracking-wider text-brand-heading">
                   Shop by Category
                 </h2>
-                <span className="text-[11px] font-semibold text-brand-slate bg-brand-surface-warm px-2 py-0.5 rounded-full border border-brand-border/60">
+                <span className="text-[11px] font-semibold text-brand-slate bg-brand-surface-warm px-2 py-0.5 rounded-btn border border-brand-border/60">
                   {categoryButtons.length + 1}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="hidden items-center gap-1.5 md:flex">
                 <button
                   type="button"
                   onClick={() => scrollCategoryTrack("left")}
                   aria-label="Scroll left"
-                  className="h-7 w-7 rounded-full border border-brand-border bg-white flex items-center justify-center text-brand-heading hover:border-brand-primary hover:text-brand-primary transition shadow-2xs cursor-pointer active:scale-95"
+                  className="icon-box h-8 w-8"
                 >
                   <ChevronLeft size={14} />
                 </button>
@@ -573,7 +835,7 @@ function ShopContent() {
                   type="button"
                   onClick={() => scrollCategoryTrack("right")}
                   aria-label="Scroll right"
-                  className="h-7 w-7 rounded-full border border-brand-border bg-white flex items-center justify-center text-brand-heading hover:border-brand-primary hover:text-brand-primary transition shadow-2xs cursor-pointer active:scale-95"
+                  className="icon-box h-8 w-8"
                 >
                   <ChevronRight size={14} />
                 </button>
@@ -583,7 +845,7 @@ function ShopContent() {
             {/* Compact Category Chips Track */}
             <div
               ref={categoryScrollRef}
-              className="flex items-center gap-2 overflow-x-auto scroll-smooth py-1 scrollbar-none snap-x"
+              className="-mx-4 flex items-center gap-2 overflow-x-auto scroll-smooth px-4 py-1 scrollbar-none snap-x sm:mx-0 sm:px-0"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
               {/* All Products Pill */}
@@ -591,7 +853,7 @@ function ShopContent() {
                 type="button"
                 aria-pressed={allProductsSelected}
                 onClick={() => handleSelectCategory("All")}
-                className={`group inline-flex h-10 shrink-0 snap-start items-center gap-2 rounded-[10px] px-3 transition-all duration-200 cursor-pointer shadow-2xs ${allProductsSelected
+                className={`group inline-flex h-10 shrink-0 snap-start items-center gap-2 rounded-btn px-3 transition-all duration-200 cursor-pointer shadow-2xs ${allProductsSelected
                     ? "bg-brand-primary text-white border border-brand-accent/50 shadow-xs scale-[1.02]"
                     : "bg-white text-brand-heading border border-brand-border hover:border-brand-primary/50 hover:bg-brand-surface-warm/40"
                   }`}
@@ -628,7 +890,7 @@ function ShopContent() {
                         handleSelectCategory(category.name);
                       }
                     }}
-                    className={`group inline-flex h-10 shrink-0 snap-start items-center gap-2 rounded-[10px] px-3 transition-all duration-200 cursor-pointer shadow-2xs ${isSelected
+                    className={`group inline-flex h-10 shrink-0 snap-start items-center gap-2 rounded-btn px-3 transition-all duration-200 cursor-pointer shadow-2xs ${isSelected
                         ? "bg-brand-primary text-white border border-brand-accent/50 shadow-xs scale-[1.02]"
                         : "bg-white text-brand-heading border border-brand-border hover:border-brand-primary/50 hover:bg-brand-surface-warm/40"
                       }`}
@@ -652,375 +914,95 @@ function ShopContent() {
           {/* ─── 3. MAIN LAYOUT: SIDEBAR FILTERS + PRODUCT GRID ─── */}
           <div className="flex flex-col lg:flex-row gap-5 xl:gap-6 items-start pt-1.5">
 
-            {/* DESKTOP SIDEBAR FILTERS (Increased Width & Compact Height) */}
-            <aside className="hidden lg:flex w-[285px] xl:w-[310px] shrink-0 flex-col rounded-2xl bg-white border border-brand-border/80 shadow-2xs p-3.5 sm:px-4 sm:py-3.5 space-y-2.5 sticky top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto">
-
-              {/* Top Header Row */}
-              <div className="flex items-center justify-between pb-2 border-b border-brand-border/70">
-                <span className="font-sans text-xs font-bold uppercase tracking-wider text-brand-heading/80">
+            {/* DESKTOP SIDEBAR FILTERS */}
+            <aside className="sticky top-24 hidden max-h-[calc(100vh-7rem)] w-[260px] shrink-0 flex-col overflow-y-auto border border-brand-border bg-white lg:flex xl:w-[272px]">
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-brand-border bg-brand-surface-warm/50 px-5 py-3.5">
+                <span className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-brand-heading">
+                  <SlidersHorizontal size={14} className="text-brand-primary" />
                   Filters
                 </span>
                 {isAnyFilterActive && (
                   <button
                     type="button"
                     onClick={handleClearAllFilters}
-                    className="text-xs font-semibold text-brand-primary hover:text-brand-hover hover:underline underline-offset-2 cursor-pointer transition-colors"
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-brand-primary hover:underline underline-offset-2"
                   >
-                    Reset All
+                    <RotateCcw size={12} /> Reset
                   </button>
                 )}
               </div>
 
-              {/* 1. Browse categories Section (Independent Collapsible Dropdown) */}
-              <div className="space-y-1">
-                <button
-                  type="button"
-                  onClick={() => setCategoriesOpen((prev) => !prev)}
-                  aria-expanded={categoriesOpen}
-                  className="w-full flex items-center justify-between py-0.5 text-left cursor-pointer group select-none"
-                >
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-sans font-bold text-xs sm:text-[13px] text-brand-heading group-hover:text-brand-primary transition-colors">
-                      Browse categories
-                    </h3>
-                    {(selectedCategories.length > 0 || selectedSubcategoryKeys.length > 0) && (
-                      <span className="text-[10px] font-bold bg-brand-primary text-white rounded-full px-1.5 py-0.5 leading-none">
-                        {selectedCategories.length + selectedSubcategoryKeys.length}
-                      </span>
-                    )}
-                  </div>
-                  <ChevronDown
-                    size={14}
-                    className={`text-stone-400 group-hover:text-brand-primary transition-transform duration-200 ${
-                      categoriesOpen ? "rotate-180 text-brand-primary" : ""
-                    }`}
-                  />
-                </button>
-
-                {categoriesOpen && (
-                  <div className="space-y-0.5 pt-0.5 animate-in fade-in duration-150">
-                    {/* All Products Row */}
-                    <label className="flex items-center justify-between py-0.5 px-1 rounded-md hover:bg-brand-surface-warm/40 text-xs text-brand-heading font-medium hover:text-brand-primary cursor-pointer transition select-none">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={allProductsSelected}
-                          onChange={() => handleSelectCategory("All")}
-                          className="h-3.5 w-3.5 rounded accent-[var(--brand-primary)] cursor-pointer"
-                        />
-                        <span className={allProductsSelected ? "font-bold text-brand-primary" : ""}>
-                          All Products
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-brand-slate font-normal tabular-nums">
-                        ({allProducts.length})
-                      </span>
-                    </label>
-
-                    {categoryOptions.map((category) => {
-                      const isChecked = selectedCategories.includes(category.name);
-                      const count = getCategoryCount(category.name);
-                      const subs = subcategoryOptions.filter((s) => s.parentId === category.id);
-                      const hasSubs = subs.length > 0;
-                      const isOpen = expandedCategorySlug === category.slug;
-
-                      return (
-                        <div key={category.slug} className="space-y-0.5">
-                          <div className="flex items-center justify-between py-0.5 px-1 rounded-md hover:bg-brand-surface-warm/40 transition group">
-                            <label className="flex items-center gap-2 text-xs text-brand-heading font-medium hover:text-brand-primary cursor-pointer select-none flex-1 min-w-0">
-                              <input
-                                type="checkbox"
-                                checked={isChecked}
-                                onChange={() => toggleCategory(category.name)}
-                                className="h-3.5 w-3.5 rounded accent-[var(--brand-primary)] cursor-pointer"
-                              />
-                              <span className={`truncate ${isChecked ? "font-bold text-brand-primary" : ""}`}>
-                                {category.name}
-                              </span>
-                            </label>
-
-                            <div className="flex items-center gap-1 shrink-0 ml-1.5">
-                              <span className="text-[11px] text-brand-slate font-normal tabular-nums">
-                                ({count})
-                              </span>
-                              {hasSubs && (
-                                <button
-                                  type="button"
-                                  onClick={() => toggleCategoryDropdown(category.slug)}
-                                  aria-label={`Toggle ${category.name} subcategories`}
-                                  className="h-5 w-5 flex items-center justify-center text-stone-400 hover:text-brand-primary transition-colors cursor-pointer rounded"
-                                >
-                                  <ChevronDown
-                                    size={12}
-                                    className={`transition-transform duration-200 ${isOpen ? "rotate-180 text-brand-primary" : ""}`}
-                                  />
-                                </button>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Subcategories (Expanded Dropdown) */}
-                          {hasSubs && isOpen && (
-                            <div className="ml-4 pl-2 border-l border-brand-border/70 space-y-0.5 py-0.5">
-                              {subs.map((subcategory) => {
-                                const subcategoryChecked = selectedSubcategoryKeys.includes(subcategory.id);
-                                const subcategoryCount = getSubcategoryCount(subcategory.name, category.name);
-                                return (
-                                  <label
-                                    key={subcategory.id}
-                                    className="flex items-center justify-between text-xs text-brand-slate hover:text-brand-primary cursor-pointer select-none py-0.5 px-1 rounded hover:bg-brand-surface-warm/40 transition"
-                                  >
-                                    <div className="flex min-w-0 items-center gap-2">
-                                      <input
-                                        type="checkbox"
-                                        checked={subcategoryChecked}
-                                        onChange={() => toggleSubcategory(subcategory.id)}
-                                        className="h-3 w-3 rounded accent-[var(--brand-primary)] cursor-pointer"
-                                      />
-                                      <span className={`truncate ${subcategoryChecked ? "font-bold text-brand-primary" : "font-normal"}`}>
-                                        {subcategory.name}
-                                      </span>
-                                    </div>
-                                    <span className="text-[10px] text-brand-slate font-normal tabular-nums ml-1.5">
-                                      ({subcategoryCount})
-                                    </span>
-                                  </label>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* 2. Price range Section (Independent Collapsible Dropdown) */}
-              <div className="border-t border-brand-border/60 pt-2 space-y-1.5">
-                <button
-                  type="button"
-                  onClick={() => setPriceOpen((prev) => !prev)}
-                  aria-expanded={priceOpen}
-                  className="w-full flex items-center justify-between py-0.5 text-left cursor-pointer group select-none"
-                >
-                  <div className="flex items-center gap-2">
-                    <h4 className="font-sans text-xs sm:text-[13px] font-bold text-brand-heading group-hover:text-brand-primary transition-colors">
-                      Price range
-                    </h4>
-                    {(pricePreset !== "all" || maxPriceSlider !== null) && (
-                      <span className="text-[10px] font-bold bg-brand-primary text-white rounded px-1.5 py-0.2 leading-none">
-                        ₹0-₹{maxPriceSlider ?? priceCeiling}
-                      </span>
-                    )}
-                  </div>
-                  <ChevronDown
-                    size={14}
-                    className={`text-stone-400 group-hover:text-brand-primary transition-transform duration-200 ${
-                      priceOpen ? "rotate-180 text-brand-primary" : ""
-                    }`}
-                  />
-                </button>
-
-                {priceOpen && (
-                  <div className="space-y-2 pt-0.5 animate-in fade-in duration-150">
-                    <div className="flex items-center justify-between text-xs font-bold text-brand-primary leading-none">
-                      <span>₹0</span>
-                      <span>₹{maxPriceSlider ?? priceCeiling}</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max={priceCeiling}
-                      step="10"
-                      value={maxPriceSlider ?? priceCeiling}
-                      onChange={(e) => {
-                        setMaxPriceSlider(Number(e.target.value));
-                        setPricePreset("all");
-                        setCurrentPage(1);
-                      }}
-                      className="w-full h-1.5 accent-[var(--brand-primary)] cursor-pointer"
-                    />
-
-                    {/* Price Range Buttons - 2x2 Grid with Increased Width & Lightly Reduced Height */}
-                    <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-                      {[
-                        { id: "all", label: "All" },
-                        { id: "0-100", label: "₹0 - ₹100" },
-                        { id: "100-300", label: "₹100 - ₹300" },
-                        { id: "300+", label: "₹300+" },
-                      ].map((p) => {
-                        const isSelected = pricePreset === p.id;
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => {
-                              setPricePreset(p.id as any);
-                              setMaxPriceSlider(null);
-                              setCurrentPage(1);
-                            }}
-                            className={`h-8 rounded-[10px] px-2 text-xs font-semibold transition-all duration-200 tabular-nums flex items-center justify-center cursor-pointer select-none ${
-                              isSelected
-                                ? "bg-brand-primary text-white border border-[#C89B3C]/50 shadow-xs"
-                                : "bg-white text-brand-heading hover:bg-[#F5EFE3]/50 border border-brand-border hover:border-brand-primary/50 shadow-2xs"
-                            }`}
-                          >
-                            {p.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 3. In store status / Availability Section (Independent Collapsible Dropdown) */}
-              <div className="border-t border-brand-border/60 pt-2 space-y-1">
-                <button
-                  type="button"
-                  onClick={() => setAvailabilityOpen((prev) => !prev)}
-                  aria-expanded={availabilityOpen}
-                  className="w-full flex items-center justify-between py-0.5 text-left cursor-pointer group select-none"
-                >
-                  <div className="flex items-center gap-2">
-                    <h4 className="font-sans text-xs sm:text-[13px] font-bold text-brand-heading group-hover:text-brand-primary transition-colors">
-                      In store status
-                    </h4>
-                    {(!availability.inStock || availability.outOfStock) && (
-                      <span className="text-[10px] font-bold bg-brand-primary text-white rounded px-1.5 py-0.2 leading-none">
-                        Filtered
-                      </span>
-                    )}
-                  </div>
-                  <ChevronDown
-                    size={14}
-                    className={`text-stone-400 group-hover:text-brand-primary transition-transform duration-200 ${
-                      availabilityOpen ? "rotate-180 text-brand-primary" : ""
-                    }`}
-                  />
-                </button>
-
-                {availabilityOpen && (
-                  <div className="space-y-0.5 pt-0.5 animate-in fade-in duration-150">
-                    <label className="flex items-center justify-between py-0.5 px-1 rounded-md hover:bg-brand-surface-warm/40 text-xs text-brand-heading cursor-pointer select-none transition">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={availability.inStock}
-                          onChange={(e) => {
-                            setAvailability((prev) => ({ ...prev, inStock: e.target.checked }));
-                            setCurrentPage(1);
-                          }}
-                          className="h-3.5 w-3.5 rounded accent-[var(--brand-primary)] cursor-pointer"
-                        />
-                        <span className={availability.inStock ? "font-semibold text-brand-heading" : "text-brand-slate"}>
-                          In stock
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-brand-slate tabular-nums">({inStockCount})</span>
-                    </label>
-
-                    <label className="flex items-center justify-between py-0.5 px-1 rounded-md hover:bg-brand-surface-warm/40 text-xs text-brand-heading cursor-pointer select-none transition">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={availability.outOfStock}
-                          onChange={(e) => {
-                            setAvailability((prev) => ({ ...prev, outOfStock: e.target.checked }));
-                            setCurrentPage(1);
-                          }}
-                          className="h-3.5 w-3.5 rounded accent-[var(--brand-primary)] cursor-pointer"
-                        />
-                        <span className={availability.outOfStock ? "font-semibold text-brand-heading" : "text-brand-slate"}>
-                          Out of stock
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-brand-slate tabular-nums">({outOfStockCount})</span>
-                    </label>
-                  </div>
-                )}
-              </div>
-
+              {filterSections}
             </aside>
 
             {/* MAIN PRODUCT AREA */}
-            <div ref={productsTopRef} className="flex-1 min-w-0 space-y-5">
+            <div ref={productsTopRef} className="w-full min-w-0 flex-1 space-y-5">
 
-              {/* Top Toolbar (Product count, Sort dropdown, Grid/List view toggle) */}
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl p-3 sm:px-4 border border-brand-border/70 shadow-2xs">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-heading text-sm sm:text-base font-bold text-brand-ink">
+              {/* Toolbar: title + count, then filters / sort / view (one row on sm+, two rows on phones) */}
+              <div className="grid gap-3 border border-brand-border bg-white p-3 sm:flex sm:items-center sm:justify-between sm:px-4">
+                <div className="flex min-w-0 items-baseline gap-2">
+                  <h1 className="truncate font-brand text-base font-bold uppercase tracking-wide text-brand-ink sm:text-lg">
                     {activeLabel}
-                  </h3>
-                  <span className="text-xs text-brand-muted font-medium">
-                    ({filteredProducts.length})
+                  </h1>
+                  <span className="shrink-0 text-xs font-medium text-brand-slate">
+                    {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2.5 sm:gap-3">
-                  {/* Mobile Filter Button */}
+                <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 sm:flex sm:gap-2.5">
+                  {/* Mobile filter button */}
                   <button
                     type="button"
                     onClick={() => setMobileFilterOpen(true)}
-                    className="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-bold text-brand-ink"
+                    className="relative inline-flex h-10 items-center justify-center gap-1.5 border border-brand-border bg-white px-3 text-xs font-bold uppercase tracking-wider text-brand-ink transition-colors hover:border-brand-primary lg:hidden"
                   >
-                    <SlidersHorizontal size={13} className="text-brand-primary" />
-                    <span>Filters</span>
+                    <SlidersHorizontal size={14} className="text-brand-primary" />
+                    Filters
+                    {isAnyFilterActive && <span className="absolute right-1.5 top-1.5 h-2 w-2 bg-brand-primary" />}
                   </button>
 
-                  {/* Sort Dropdown */}
-                  <div className="relative inline-flex items-center">
+                  {/* Sort */}
+                  <div className="relative min-w-0">
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value)}
                       aria-label="Sort products"
-                      className="appearance-none rounded-lg border border-stone-200 bg-white pl-3 pr-8 py-1.5 text-xs font-semibold text-brand-ink outline-none focus:border-brand-primary cursor-pointer shadow-2xs"
+                      className="h-10 w-full min-w-0 cursor-pointer appearance-none border border-brand-border bg-white pl-3 pr-8 text-xs font-semibold text-brand-ink outline-none transition-colors hover:border-brand-primary focus:border-brand-primary sm:w-auto"
                     >
-                      <option value="featured">Sort by: Featured</option>
+                      <option value="featured">Featured</option>
                       <option value="price-low">Price: Low to High</option>
                       <option value="price-high">Price: High to Low</option>
                       {allProducts.some((p) => hasProductRating(p)) && (
                         <option value="rating">Customer Rating</option>
                       )}
-                      <option value="newest">Newest Arrival</option>
+                      <option value="newest">Newest</option>
                     </select>
-                    <ChevronDown
-                      size={14}
-                      className="pointer-events-none absolute right-2.5 text-brand-muted"
-                    />
+                    <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-brand-slate" />
                   </div>
 
-                  {/* Grid / List View Toggle */}
-                  <div className="flex items-center gap-1 border border-stone-200 rounded-lg p-0.5 bg-stone-50">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setViewMode("grid");
-                        setHasChosenViewMode(true);
-                      }}
-                      aria-label="Grid view"
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-md transition ${viewMode === "grid"
-                          ? "bg-brand-primary text-white shadow-2xs"
-                          : "text-brand-muted hover:text-brand-ink"
+                  {/* Grid / list */}
+                  <div className="flex border border-brand-border">
+                    {([
+                      ["grid", LayoutGrid, "Grid view"],
+                      ["list", List, "List view"],
+                    ] as const).map(([mode, Icon, label]) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => {
+                          setViewMode(mode);
+                          setHasChosenViewMode(true);
+                        }}
+                        aria-label={label}
+                        aria-pressed={viewMode === mode}
+                        className={`inline-flex h-[38px] w-10 items-center justify-center transition-colors ${
+                          viewMode === mode ? "bg-brand-primary text-white" : "bg-white text-brand-slate hover:text-brand-ink"
                         }`}
-                    >
-                      <LayoutGrid size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setViewMode("list");
-                        setHasChosenViewMode(true);
-                      }}
-                      aria-label="List view"
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-md transition ${viewMode === "list"
-                          ? "bg-brand-primary text-white shadow-2xs"
-                          : "text-brand-muted hover:text-brand-ink"
-                        }`}
-                    >
-                      <List size={16} />
-                    </button>
+                      >
+                        <Icon size={16} />
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -1032,138 +1014,30 @@ function ShopContent() {
                 <div className="bg-white rounded-2xl border border-stone-200 p-12 text-center space-y-3">
                   <Flame size={44} className="mx-auto text-brand-primary/50" />
                   <h4 className="font-playfair text-xl font-bold text-brand-ink">
-                    No Products Match Your Filter
+                    Nothing matches these filters
                   </h4>
                   <p className="text-xs text-brand-muted max-w-sm mx-auto">
-                    Try clearing selected categories or price filters to see more authentic items.
+                    Try removing a filter or two.
                   </p>
                   <button
                     type="button"
                     onClick={handleClearAllFilters}
-                    className="rounded-full bg-brand-primary px-5 py-2 text-xs font-bold text-white hover:bg-brand-mid-hover transition shadow-xs"
+                    className="rounded-btn bg-brand-primary px-5 py-2 text-xs font-bold text-white hover:bg-brand-mid-hover transition shadow-xs"
                   >
                     Reset All Filters
                   </button>
                 </div>
               ) : viewMode === "grid" ? (
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5">
-                  {paginatedProducts.map((product) => {
-                    const badge = getProductBadge(product);
-                    const isWishlisted = isInWishlist(product.slug);
-
-                    return (
-                      <div
-                        key={product.slug || product.id}
-                        className="group relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-2xl border border-brand-border bg-white shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-brand-border sm:min-h-[320px]"
-                      >
-                        {/* Top Image Box: Balanced Square Aspect Ratio Frame - Clean Full-Bleed with Rounded Corners */}
-                        <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-t-2xl border-b border-brand-border/70 bg-brand-surface-warm/30">
-                          <Link
-                            href={`/product/${product.slug}`}
-                            className="relative block h-full w-full overflow-hidden"
-                          >
-                            {product.image ? (
-                              <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                            ) : (
-                              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#F5EFE3] to-[#FFFDF8] p-4 text-center select-none">
-                                <SacredDiyaSvg className="h-10 w-10 text-brand-primary/80 transition transform group-hover:scale-110" />
-                                <span className="font-sans text-xs font-bold text-brand-primary mt-2 tracking-wider">HM PURITY</span>
-                                <span className="font-sans text-[11px] text-brand-slate mt-0.5">{product.subCategory || product.category || "Devotional Essentials"}</span>
-                              </div>
-                            )}
-                          </Link>
-
-                          {/* Floating Top Badge */}
-                          {badge && (
-                            <div className="absolute left-2.5 top-2.5 z-10 max-w-[calc(100%-3.5rem)] pointer-events-none">
-                              <span
-                                className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full px-2.5 py-1 text-[10px] sm:text-xs leading-tight font-semibold uppercase tracking-wider bg-white/95 backdrop-blur-md text-brand-primary border border-brand-border/80 shadow-xs"
-                              >
-                                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-primary" />
-                                <span className="truncate">{badge.text}</span>
-                              </span>
-                            </div>
-                          )}
-
-                          {/* Floating Wishlist Button */}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              toggleWishlist(product.slug);
-                            }}
-                            aria-label="Wishlist"
-                            className={`absolute right-2.5 top-2.5 z-10 h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-brand-border/80 flex items-center justify-center shadow-xs transition-all duration-200 active:scale-90 cursor-pointer ${
-                              isWishlisted
-                                ? "bg-brand-primary text-white border-brand-primary scale-105"
-                                : "bg-white/95 backdrop-blur-md text-brand-heading hover:bg-brand-primary hover:text-white hover:border-brand-primary hover:scale-105"
-                            }`}
-                          >
-                            <Heart
-                              size={14}
-                              className={
-                                isWishlisted
-                                  ? "fill-current text-white"
-                                  : "text-brand-heading"
-                              }
-                            />
-                          </button>
-                        </div>
-
-                        {/* Content Box */}
-                        <div className="p-3.5 sm:p-4 flex flex-1 flex-col justify-between">
-                          <div>
-                            {/* Rating & Review Count (Backend data only) */}
-                            {hasProductRating(product) && <div className="mb-1.5 flex items-center gap-1.5 text-xs">
-                              <Star size={13} className="fill-brand-accent text-brand-accent" />
-                              <span className="font-bold text-xs text-brand-heading">{product.rating.toFixed(1)}</span>
-                              <span className="text-brand-slate text-xs font-medium">({product.reviewCount})</span>
-                            </div>}
-
-                            {/* Product Title - Manrope 16px Semibold */}
-                            <Link href={`/product/${product.slug}`} aria-label={`View ${product.name} details`}>
-                              <h4 title={product.name} className="line-clamp-1 min-h-5 font-sans text-[15px] sm:text-[16px] font-semibold text-brand-heading group-hover:text-brand-primary transition-colors leading-snug">
-                                {product.name}
-                              </h4>
-                            </Link>
-
-                            {/* Subtitle / Note */}
-                            {product.subCategory && <p title={product.subCategory} className="mt-1 min-h-4 truncate text-xs font-normal leading-relaxed text-brand-slate">{product.subCategory}</p>}
-                            <ProductKeyFeatures features={product.keyFeatures} />
-                            {Boolean(product.bundleQuantity && product.bundleQuantity > 1) && (
-                              <p className="mt-1 text-[11px] font-semibold text-brand-primary">
-                                {product.bundleQuantity}-Box Bundle · ₹{Math.round(product.price / (product.bundleQuantity || 1))}/box
-                              </p>
-                            )}
-                          </div>
-
-                          {/* Price & Add Button */}
-                          <div className="mt-3 flex items-center justify-between gap-1.5 pt-2 border-t border-brand-border/60">
-                            <div className="flex items-baseline gap-1">
-                              <span className="font-sans font-bold text-[17px] sm:text-[18px] text-brand-primary">
-                                ₹{product.price}
-                              </span>
-                              {product.mrp && product.mrp !== `₹${product.price}` && (
-                                <span className="text-xs text-brand-slate line-through font-medium">
-                                  {product.mrp}
-                                </span>
-                              )}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => addToCartAndReview(product)}
-                              disabled={!product.inStock}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-brand-primary hover:bg-brand-hover border border-brand-accent/40 text-white px-3 sm:px-4 py-2 font-sans text-xs sm:text-sm font-semibold uppercase tracking-wider shadow-2xs transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                            >
-                              <ShoppingBag size={13} />
-                              <span>{product.inStock ? "Add" : "Sold"}</span>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+                  {paginatedProducts.map((product, index) => (
+                    <div
+                      key={`${product.slug || product.id}-${currentPage}`}
+                      className="animate-grid-in min-w-0"
+                      style={{ animationDelay: `${Math.min(index, 11) * 45}ms` }}
+                    >
+                      <ProductCard product={product} />
+                    </div>
+                  ))}
                 </div>
               ) : (
                 /* LIST VIEW */
@@ -1188,13 +1062,13 @@ function ShopContent() {
                             ) : (
                               <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#F5EFE3] to-[#FFFDF8] p-2 text-center select-none">
                                 <SacredDiyaSvg className="h-7 w-7 text-brand-primary/80" />
-                                <span className="font-sans text-[9px] font-bold text-brand-primary mt-1">HM PURITY</span>
+                                <span className="font-sans text-[9px] font-bold text-brand-primary mt-1">HM BRAND</span>
                               </div>
                             )}
                           </Link>
                           {badge && (
                             <span
-                              className="absolute left-1.5 top-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-full px-2 py-0.5 text-[9px] leading-tight font-semibold uppercase tracking-wider bg-white/95 backdrop-blur-md text-brand-primary border border-brand-border/80 shadow-xs"
+                              className="absolute left-1.5 top-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-btn px-2 py-0.5 text-[9px] leading-tight font-semibold uppercase tracking-wider bg-white/95 backdrop-blur-md text-brand-primary border border-brand-border/80 shadow-xs"
                             >
                               {badge.text}
                             </span>
@@ -1262,7 +1136,7 @@ function ShopContent() {
                               type="button"
                               onClick={() => addToCartAndReview(product)}
                               disabled={!product.inStock}
-                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-brand-primary hover:bg-brand-hover border border-brand-accent/40 text-white px-3.5 sm:px-4 text-xs sm:text-sm font-semibold shadow-2xs transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-btn bg-brand-primary hover:bg-brand-hover border border-brand-accent/40 text-white px-3.5 sm:px-4 text-xs sm:text-sm font-semibold shadow-2xs transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <ShoppingBag size={14} />
                               <span className="sm:hidden">{product.inStock ? "Add" : "Sold"}</span>
@@ -1296,7 +1170,7 @@ function ShopContent() {
                       }}
                       disabled={currentPage === 1}
                       aria-label="Previous page"
-                      className="inline-flex h-9 items-center justify-center gap-1 rounded-[10px] border border-brand-border bg-white px-3 text-xs font-semibold text-brand-heading shadow-2xs hover:border-brand-primary hover:text-brand-primary disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95"
+                      className="inline-flex h-9 items-center justify-center gap-1 rounded-btn border border-brand-border bg-white px-3 text-xs font-semibold text-brand-heading shadow-2xs hover:border-brand-primary hover:text-brand-primary disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95"
                     >
                       <ChevronLeft size={14} />
                       <span className="hidden sm:inline">Prev</span>
@@ -1314,7 +1188,7 @@ function ShopContent() {
                             productsTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                           }}
                           aria-current={isActive ? "page" : undefined}
-                          className={`inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-[10px] font-sans text-xs sm:text-sm font-bold transition-all active:scale-95 cursor-pointer ${
+                          className={`inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-btn font-sans text-xs sm:text-sm font-bold transition-all active:scale-95 cursor-pointer ${
                             isActive
                               ? "bg-brand-primary text-white border border-brand-accent/40 shadow-xs"
                               : "bg-white text-brand-heading border border-brand-border hover:border-brand-primary hover:text-brand-primary hover:bg-brand-surface-warm/40"
@@ -1336,7 +1210,7 @@ function ShopContent() {
                       }}
                       disabled={currentPage === totalPages}
                       aria-label="Next page"
-                      className="inline-flex h-9 items-center justify-center gap-1 rounded-[10px] border border-brand-border bg-white px-3 text-xs font-semibold text-brand-heading shadow-2xs hover:border-brand-primary hover:text-brand-primary disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95"
+                      className="inline-flex h-9 items-center justify-center gap-1 rounded-btn border border-brand-border bg-white px-3 text-xs font-semibold text-brand-heading shadow-2xs hover:border-brand-primary hover:text-brand-primary disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-all active:scale-95"
                     >
                       <span className="hidden sm:inline">Next</span>
                       <ChevronRight size={14} />
@@ -1347,261 +1221,48 @@ function ShopContent() {
             </div>
           </div>
 
-          {/* ─── 6. MOBILE FILTER MODAL DRAWER (Freshlyo-style) ─── */}
-          {mobileFilterOpen && (
-            <div className="fixed inset-0 z-50 flex lg:hidden">
-              <div
-                className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
-                onClick={() => setMobileFilterOpen(false)}
-              />
-              <div className="relative ml-auto flex h-full w-full max-w-xs flex-col bg-white p-5 shadow-xl overflow-y-auto">
-                <div className="flex items-center justify-between border-b border-brand-border/70 pb-3">
-                  <h3 className="font-sans font-bold text-base text-brand-heading">Browse categories</h3>
+          {/* ─── 6. MOBILE FILTER DRAWER ─── */}
+          {mobileFilterOpen && createPortal(
+            <div className="fixed inset-0 z-[90] flex lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
+              <div className="absolute inset-0 bg-black/45" onClick={() => setMobileFilterOpen(false)} />
+              <div className="relative ml-auto flex h-[100dvh] w-full max-w-[22rem] flex-col bg-white shadow-xl drawer-in">
+                <div className="flex shrink-0 items-center justify-between border-b border-brand-border bg-brand-surface-warm/50 px-5 py-3.5">
+                  <span className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-brand-heading">
+                    <SlidersHorizontal size={14} className="text-brand-primary" />
+                    Filters
+                  </span>
                   <button
                     type="button"
                     onClick={() => setMobileFilterOpen(false)}
                     aria-label="Close filters"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100 hover:text-brand-heading cursor-pointer"
+                    className="icon-box h-9 w-9"
                   >
                     <X size={18} />
                   </button>
                 </div>
 
-                <div className="space-y-4 py-3 flex-1 overflow-y-auto">
-                  {/* 1. Categories Dropdown */}
-                  <div className="space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => setCategoriesOpen((prev) => !prev)}
-                      aria-expanded={categoriesOpen}
-                      className="w-full flex items-center justify-between py-1 text-left cursor-pointer group select-none"
-                    >
-                      <h4 className="font-sans text-xs font-bold text-brand-heading group-hover:text-brand-primary">
-                        Browse categories
-                      </h4>
-                      <ChevronDown
-                        size={15}
-                        className={`text-stone-400 transition-transform duration-200 ${categoriesOpen ? "rotate-180 text-brand-primary" : ""}`}
-                      />
-                    </button>
+                <div className="flex-1 overflow-y-auto overscroll-contain">{filterSections}</div>
 
-                    {categoriesOpen && (
-                      <div className="space-y-1 pt-1 pl-1 animate-in fade-in duration-150">
-                        <label className="flex items-center justify-between text-xs text-brand-heading font-medium cursor-pointer py-1.5 px-1 rounded hover:bg-brand-surface-warm/40">
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={allProductsSelected}
-                              onChange={() => handleSelectCategory("All")}
-                              className="h-4 w-4 rounded accent-[var(--brand-primary)]"
-                            />
-                            <span className={allProductsSelected ? "font-bold text-brand-primary" : ""}>
-                              All Products
-                            </span>
-                          </div>
-                          <span className="text-brand-muted text-[11px] tabular-nums">({allProducts.length})</span>
-                        </label>
-
-                        {categoryOptions.map((category) => {
-                          const isChecked = selectedCategories.includes(category.name);
-                          const count = getCategoryCount(category.name);
-                          const subs = subcategoryOptions.filter((s) => s.parentId === category.id);
-                          const hasSubs = subs.length > 0;
-                          const isOpen = expandedCategorySlug === category.slug;
-
-                          return (
-                            <div key={category.slug} className="space-y-0.5">
-                              <div className="flex items-center justify-between py-1 px-1 rounded hover:bg-brand-surface-warm/40">
-                                <label className="flex items-center gap-2 text-xs text-brand-heading font-medium cursor-pointer flex-1 min-w-0">
-                                  <input
-                                    type="checkbox"
-                                    checked={isChecked}
-                                    onChange={() => toggleCategory(category.name)}
-                                    className="h-4 w-4 rounded accent-[var(--brand-primary)]"
-                                  />
-                                  <span className={`truncate ${isChecked ? "font-bold text-brand-primary" : ""}`}>{category.name}</span>
-                                </label>
-                                <div className="flex items-center gap-1 shrink-0 ml-2">
-                                  <span className="text-brand-muted text-[11px] tabular-nums">({count})</span>
-                                  {hasSubs && (
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleCategoryDropdown(category.slug)}
-                                      className="h-6 w-6 flex items-center justify-center text-brand-muted hover:text-brand-primary cursor-pointer"
-                                      aria-label={`Toggle ${category.name} subcategories`}
-                                    >
-                                      <ChevronDown size={13} className={`transition-transform duration-200 ${isOpen ? "rotate-180 text-brand-primary" : ""}`} />
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                              {hasSubs && isOpen && (
-                                <div className="ml-5 pl-2.5 border-l-2 border-brand-border/70 space-y-1 py-1">
-                                  {subs.map((subcategory) => {
-                                    const subcategoryChecked = selectedSubcategoryKeys.includes(subcategory.id);
-                                    const subcategoryCount = getSubcategoryCount(subcategory.name, category.name);
-                                    return (
-                                      <label key={subcategory.id} className="flex items-center justify-between text-xs text-brand-slate cursor-pointer py-1 px-1 rounded hover:bg-brand-surface-warm/40">
-                                        <div className="flex items-center gap-2 min-w-0">
-                                          <input
-                                            type="checkbox"
-                                            checked={subcategoryChecked}
-                                            onChange={() => toggleSubcategory(subcategory.id)}
-                                            className="h-3.5 w-3.5 rounded accent-[var(--brand-primary)]"
-                                          />
-                                          <span className={`truncate ${subcategoryChecked ? "font-bold text-brand-primary" : ""}`}>{subcategory.name}</span>
-                                        </div>
-                                        <span className="text-brand-muted text-[10px] tabular-nums ml-2">({subcategoryCount})</span>
-                                      </label>
-                                    );
-                                  })}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* 2. Price Range Dropdown */}
-                  <div className="border-t border-brand-border/60 pt-3 space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => setPriceOpen((prev) => !prev)}
-                      aria-expanded={priceOpen}
-                      className="w-full flex items-center justify-between py-1 text-left cursor-pointer group select-none"
-                    >
-                      <h4 className="font-sans text-xs font-bold text-brand-heading group-hover:text-brand-primary">Price range</h4>
-                      <ChevronDown
-                        size={15}
-                        className={`text-stone-400 transition-transform duration-200 ${priceOpen ? "rotate-180 text-brand-primary" : ""}`}
-                      />
-                    </button>
-                    {priceOpen && (
-                      <div className="space-y-3 pt-1 animate-in fade-in duration-150">
-                        <div className="flex items-center justify-between text-xs font-bold text-brand-primary">
-                          <span>₹0</span>
-                          <span>₹{maxPriceSlider ?? priceCeiling}</span>
-                        </div>
-                        <input
-                          type="range"
-                          min="0"
-                          max={priceCeiling}
-                          step="10"
-                          value={maxPriceSlider ?? priceCeiling}
-                          onChange={(e) => {
-                            setMaxPriceSlider(Number(e.target.value));
-                            setPricePreset("all");
-                            setCurrentPage(1);
-                          }}
-                          className="w-full accent-[var(--brand-primary)] cursor-pointer"
-                        />
-                        <div className="grid grid-cols-2 gap-2 pt-1">
-                          {[
-                            { id: "all", label: "All" },
-                            { id: "0-100", label: "₹0 - ₹100" },
-                            { id: "100-300", label: "₹100 - ₹300" },
-                            { id: "300+", label: "₹300+" },
-                          ].map((p) => {
-                            const isSelected = pricePreset === p.id;
-                            return (
-                              <button
-                                key={p.id}
-                                type="button"
-                                onClick={() => {
-                                  setPricePreset(p.id as any);
-                                  setMaxPriceSlider(null);
-                                  setCurrentPage(1);
-                                }}
-                                className={`h-8 rounded-[10px] px-2 text-xs font-semibold transition-all duration-200 tabular-nums flex items-center justify-center cursor-pointer select-none ${
-                                  isSelected
-                                    ? "bg-brand-primary text-white border border-[#C89B3C]/50 shadow-xs"
-                                    : "bg-white text-brand-heading hover:bg-[#F5EFE3]/50 border border-brand-border shadow-2xs"
-                                }`}
-                              >
-                                {p.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* 3. Availability Dropdown */}
-                  <div className="border-t border-brand-border/60 pt-3 space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => setAvailabilityOpen((prev) => !prev)}
-                      aria-expanded={availabilityOpen}
-                      className="w-full flex items-center justify-between py-1 text-left cursor-pointer group select-none"
-                    >
-                      <h4 className="font-sans text-xs font-bold text-brand-heading group-hover:text-brand-primary">In store status</h4>
-                      <ChevronDown
-                        size={15}
-                        className={`text-stone-400 transition-transform duration-200 ${availabilityOpen ? "rotate-180 text-brand-primary" : ""}`}
-                      />
-                    </button>
-                    {availabilityOpen && (
-                      <div className="space-y-1.5 pt-1 animate-in fade-in duration-150">
-                        <label className="flex items-center justify-between py-1.5 px-1 rounded text-xs text-brand-heading cursor-pointer select-none hover:bg-brand-surface-warm/40">
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={availability.inStock}
-                              onChange={(e) => {
-                                setAvailability((prev) => ({ ...prev, inStock: e.target.checked }));
-                                setCurrentPage(1);
-                              }}
-                              className="h-4 w-4 rounded accent-[var(--brand-primary)]"
-                            />
-                            <span>In stock</span>
-                          </div>
-                          <span className="text-brand-muted text-[11px] tabular-nums">({inStockCount})</span>
-                        </label>
-                        <label className="flex items-center justify-between py-1.5 px-1 rounded text-xs text-brand-heading cursor-pointer select-none hover:bg-brand-surface-warm/40">
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="checkbox"
-                              checked={availability.outOfStock}
-                              onChange={(e) => {
-                                setAvailability((prev) => ({ ...prev, outOfStock: e.target.checked }));
-                                setCurrentPage(1);
-                              }}
-                              className="h-4 w-4 rounded accent-[var(--brand-primary)]"
-                            />
-                            <span>Out of stock</span>
-                          </div>
-                          <span className="text-brand-muted text-[11px] tabular-nums">({outOfStockCount})</span>
-                        </label>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="mt-auto pt-4 border-t border-brand-border/70 space-y-2 shrink-0">
+                <div className="grid shrink-0 grid-cols-[auto_1fr] gap-2 border-t border-brand-border bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                  <button
+                    type="button"
+                    onClick={handleClearAllFilters}
+                    disabled={!isAnyFilterActive}
+                    className="btn-box h-11 px-4 text-xs disabled:opacity-40"
+                  >
+                    Reset
+                  </button>
                   <button
                     type="button"
                     onClick={() => setMobileFilterOpen(false)}
-                    className="w-full rounded-[10px] bg-brand-primary py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs cursor-pointer hover:bg-brand-hover transition-colors"
+                    className="btn-primary h-11 text-xs uppercase"
                   >
-                    Apply Filters ({filteredProducts.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleClearAllFilters();
-                      setMobileFilterOpen(false);
-                    }}
-                    className="w-full text-center text-xs font-semibold text-brand-slate hover:text-brand-primary py-1 cursor-pointer"
-                  >
-                    Reset All
+                    Show {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"}
                   </button>
                 </div>
               </div>
-            </div>
+            </div>,
+            document.body
           )}
         </div>
       </div>

@@ -463,7 +463,7 @@ export function DeliveryReachBanner() {
                   </span>
                   <span className="truncate">100+ Districts</span>
                 </div>
-                <span className="text-[9px] sm:text-ui-11 font-bold text-brand-green bg-brand-green/10 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                <span className="text-[9px] sm:text-ui-11 font-bold text-brand-green bg-brand-green/10 px-2 py-0.5 rounded-btn whitespace-nowrap shrink-0">
                   Direct dispatch
                 </span>
               </div>
@@ -499,7 +499,7 @@ export function DeliveryReachBanner() {
                 <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-brand-ink">
                   COVERED STATES
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-brand-primary text-white text-[9px] sm:text-ui-11 font-bold tracking-wide shrink-0 whitespace-nowrap">
+                <span className="px-2 py-0.5 rounded-btn bg-brand-primary text-white text-[9px] sm:text-ui-11 font-bold tracking-wide shrink-0 whitespace-nowrap">
                   6 States &amp; UTs
                 </span>
               </div>
@@ -626,7 +626,7 @@ export function DeliveryReachBanner() {
               <Link
                 href="/shop"
                 onClick={() => setSelectedState(null)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary hover:bg-brand-orange px-4 py-2 text-xs font-bold text-white shadow-md transition"
+                className="inline-flex items-center gap-1.5 rounded-btn bg-brand-primary hover:bg-brand-orange px-4 py-2 text-xs font-bold text-white shadow-md transition"
               >
                 <span>Shop Fragrances</span>
                 <ArrowRight size={13} />

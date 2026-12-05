@@ -42,13 +42,13 @@ export function RelatedProductsSlider({ products }: RelatedProductsSliderProps) 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
         <div>
           <span className="font-space text-xs font-bold tracking-wider text-brand-primary uppercase block mb-1">
-            FREQUENTLY BOUGHT TOGETHER
+            YOU MIGHT ALSO LIKE
           </span>
           <h2 className="font-playfair text-2xl sm:text-3xl lg:text-[34px] font-bold text-brand-ink tracking-tight leading-snug">
-            Complete Your Morning Pooja Set
+            Goes well with this
           </h2>
           <p className="mt-1 font-sans text-xs sm:text-sm text-brand-ink/70">
-            Handcrafted pure incense, Bhimseni camphor, and cup sambrani paired for daily rituals.
+            Camphor, sambrani and agarbatti to round out your pooja shelf.
           </p>
         </div>
 
@@ -56,9 +56,9 @@ export function RelatedProductsSlider({ products }: RelatedProductsSliderProps) 
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 self-start sm:self-end">
           <Link
             href="/shop"
-            className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-white hover:bg-brand-primary hover:text-white hover:border-brand-primary text-xs font-bold text-brand-ink px-4 py-2 sm:px-5 sm:py-2.5 transition-all shadow-2xs active:scale-95 whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-btn border border-brand-border bg-white hover:bg-brand-primary hover:text-white hover:border-brand-primary text-xs font-bold text-brand-ink px-4 py-2 sm:px-5 sm:py-2.5 transition-all shadow-2xs active:scale-95 whitespace-nowrap cursor-pointer"
           >
-            <span>View Full Shop</span>
+            <span>See all products</span>
             <ArrowRight size={13} />
           </Link>
 

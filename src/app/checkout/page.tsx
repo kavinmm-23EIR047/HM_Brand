@@ -633,7 +633,7 @@ export default function CheckoutPage() {
                         1. Shipping & Delivery Address
                       </h3>
                       <p className="text-xs text-brand-charcoal/70 mt-0.5">
-                        Where should we dispatch your consecrated agarbattis and dhoop?
+                        Where should we send your order?
                       </p>
                     </div>
                     {user && (
@@ -726,7 +726,7 @@ export default function CheckoutPage() {
                             Enter New Address
                           </span>
                           <span className="text-ui-10 text-brand-charcoal/60">
-                            Deliver to a different destination
+                            Send it to a different address
                           </span>
                         </button>
                       </div>
@@ -858,7 +858,7 @@ export default function CheckoutPage() {
                             onChange={(e) => setSaveToAccount(e.target.checked)}
                             className="accent-[#302923] rounded"
                           />
-                          <span>Save this delivery address to my devotee account for future orders</span>
+                          <span>Save this address to my account for next time</span>
                         </label>
                         {saveToAccount && (
                           <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-brand-charcoal/80 ml-5">
@@ -905,7 +905,7 @@ export default function CheckoutPage() {
                         />
                         <div>
                           <p className="text-xs font-bold text-brand-brown">
-                            Standard Pan-India Express Delivery
+                            Standard delivery, all over India
                           </p>
                           <p className="text-ui-11 text-brand-charcoal/60">
                             {SHIPPING_CONFIG.deliveryDescription}
@@ -989,7 +989,7 @@ export default function CheckoutPage() {
                           <h4 className="font-sans text-sm sm:text-base font-bold text-[#302923]">
                             Pay online, your way
                           </h4>
-                          <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold">
+                          <span className="inline-flex items-center rounded-btn bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold">
                             No extra fees
                           </span>
                         </div>
@@ -1142,13 +1142,13 @@ export default function CheckoutPage() {
                         value={checkoutCouponInput}
                         onChange={(e) => setCheckoutCouponInput(e.target.value)}
                         placeholder="Coupon code (e.g. 1)"
-                        className="flex-1 text-xs bg-white border border-brand-border rounded-[10px] px-3 py-2 text-brand-ink uppercase outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"
+                        className="flex-1 text-xs bg-white border border-brand-border rounded-btn px-3 py-2 text-brand-ink uppercase outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"
                       />
                       <button
                         type="button"
                         onClick={() => handleApplyCoupon()}
                         disabled={checkoutCouponLoading}
-                        className="btn-secondary px-3.5 py-2 text-xs font-semibold rounded-[10px] uppercase tracking-wider disabled:opacity-50"
+                        className="btn-secondary px-3.5 py-2 text-xs font-semibold rounded-btn uppercase tracking-wider disabled:opacity-50"
                       >
                         {checkoutCouponLoading ? "..." : "Apply"}
                       </button>
@@ -1189,10 +1189,10 @@ export default function CheckoutPage() {
               <div className="bg-white p-4 rounded-xl border border-[#302923]/20 text-xs text-brand-brown space-y-2 shadow-2xs">
                 <div className="flex items-center gap-2 font-bold text-[#302923]">
                   <ShieldCheck size={16} />
-                  <span>The HM Quality Guarantee</span>
+                  <span>Packed with care</span>
                 </div>
                 <p className="text-ui-11 text-brand-charcoal/70 leading-relaxed font-sans">
-                  Every parcel is packed with care in moisture-proof boxes and shipped directly from our workshop in Peelamedu, Coimbatore.
+                  Every order goes out in a moisture-proof box, straight from our workshop in Peelamedu, Coimbatore.
                 </p>
               </div>
             </div>

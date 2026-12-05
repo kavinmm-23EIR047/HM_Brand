@@ -56,9 +56,9 @@ export default function CartPage() {
 
   return (
     <InnerPage
-      eyebrow="YOUR CART"
-      title="Review Your Order"
-      subtitle="Verify your items, adjust quantities, and proceed to checkout."
+      eyebrow="SHOPPING"
+      title="Your cart"
+      subtitle="Check your items, then head to checkout."
     >
       <div className="page-container py-8 sm:py-10">
         {lines.length === 0 ? (
@@ -68,7 +68,7 @@ export default function CartPage() {
               Your cart is empty
             </h2>
             <p className="text-sm text-brand-charcoal/75 mt-3 max-w-md font-sans leading-relaxed">
-              Explore our handcrafted agarbattis, pure Bhimseni camphor, and cup sambrani to find your favorites for morning pooja.
+              Pick a fragrance you like and it will show up here.
             </p>
             <Link
               href="/shop"
@@ -88,7 +88,7 @@ export default function CartPage() {
                   <Sparkles size={16} className="text-brand-saffron-dark" />
                   <span>
                     {amountLeft > 0
-                      ? `Add ₹${amountLeft} more to unlock FREE Delivery!`
+                      ? `Add ₹${amountLeft} more for free delivery`
                       : "Congratulations! You have unlocked FREE Delivery across India."}
                   </span>
                 </div>
@@ -199,7 +199,7 @@ export default function CartPage() {
                   onClick={clear}
                   className="whitespace-nowrap text-xs font-semibold text-brand-danger hover:underline"
                 >
-                  Clear Entire Basket
+                  Clear cart
                 </button>
               </div>
             </div>
@@ -221,7 +221,7 @@ export default function CartPage() {
                   {cartCouponCodes.length > 0 && !appliedCoupon && (
                     <div className="rounded-lg bg-brand-turmeric/20 p-2.5 text-xs">
                       <p className="text-ui-11 font-bold text-brand-brown mb-1.5 flex items-center gap-1">
-                        <Tag size={12} className="text-brand-saffron-dark" /> Available for items in basket:
+                        <Tag size={12} className="text-brand-saffron-dark" /> Works on items in your cart:
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {cartCouponCodes.map((code) => (
@@ -261,12 +261,12 @@ export default function CartPage() {
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
                         placeholder="Enter coupon (e.g. 1)"
-                        className="flex-1 text-xs bg-white rounded-[10px] px-3.5 py-2.5 text-brand-ink uppercase border border-brand-border outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"
+                        className="flex-1 text-xs bg-white rounded-btn px-3.5 py-2.5 text-brand-ink uppercase border border-brand-border outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"
                       />
                       <button
                         type="submit"
                         disabled={couponLoading}
-                        className="btn-secondary px-4 py-2 text-xs font-semibold rounded-[10px] uppercase tracking-wider disabled:opacity-50"
+                        className="btn-secondary px-4 py-2 text-xs font-semibold rounded-btn uppercase tracking-wider disabled:opacity-50"
                       >
                         {couponLoading ? "..." : "Apply"}
                       </button>
@@ -323,7 +323,7 @@ export default function CartPage() {
                 <div className="pt-2 text-center">
                   <span className="text-ui-11 text-brand-charcoal/60 flex items-center justify-center gap-1.5 font-sans">
                     <ShieldCheck size={14} className="text-brand-green" />
-                    <span>100% Safe & Secure Checkout</span>
+                    <span>Secure checkout</span>
                   </span>
                 </div>
               </div>

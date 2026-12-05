@@ -1,344 +1,147 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  X,
-  Maximize2,
-  ChevronLeft,
-  ChevronRight,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  Leaf,
-  Sparkles,
-  MapPin,
-  MessageCircle,
-  Heart,
-} from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, Hand, Leaf, MessageCircle, PackageCheck, Phone, Wind } from "lucide-react";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import {
-  CRAFTSMANSHIP_IMAGES,
-  type CraftImage,
-} from "@/lib/craftsmanship-data";
-import { CONTACT_WHATSAPP_NUMBER } from "@/lib/contact-info";
+import { Reveal, RevealGroup, RevealItem, SplitHeading } from "@/components/motion/reveal";
+import { GALLERY_PHOTOS, PHOTO_DEALERSHIP } from "@/lib/workshop-gallery";
+import { ActivityGallery } from "@/components/activity-gallery";
+import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL, CONTACT_WHATSAPP_NUMBER } from "@/lib/contact-info";
+
+const STEPS = [
+  { icon: Leaf, title: "Blend", text: "Loban, guggul and dried flowers are ground and mixed with jigat into a soft paste." },
+  { icon: Hand, title: "Roll", text: "The paste is rolled onto real bamboo sticks, evenly, so every stick burns the same." },
+  { icon: Wind, title: "Dry", text: "Sticks rest on open racks and dry slowly, so the fragrance stays inside." },
+  { icon: PackageCheck, title: "Check & pack", text: "Each batch is checked and counted, then sealed so it reaches you fresh." },
+];
 
 export default function CraftsmanshipClientPage() {
-  const [selectedImage, setSelectedImage] = useState<CraftImage | null>(null);
-  const [lightboxIndex, setLightboxIndex] = useState<number>(0);
-
-  const totalImages = CRAFTSMANSHIP_IMAGES.length;
-
-  const openLightbox = (item: CraftImage, idx: number) => {
-    setLightboxIndex(idx);
-    setSelectedImage(item);
-  };
-
-  const closeLightbox = () => {
-    setSelectedImage(null);
-  };
-
-  const showNext = useCallback(() => {
-    if (totalImages === 0) return;
-    const nextIdx = (lightboxIndex + 1) % totalImages;
-    setLightboxIndex(nextIdx);
-    setSelectedImage(CRAFTSMANSHIP_IMAGES[nextIdx]);
-  }, [lightboxIndex, totalImages]);
-
-  const showPrev = useCallback(() => {
-    if (totalImages === 0) return;
-    const prevIdx = (lightboxIndex - 1 + totalImages) % totalImages;
-    setLightboxIndex(prevIdx);
-    setSelectedImage(CRAFTSMANSHIP_IMAGES[prevIdx]);
-  }, [lightboxIndex, totalImages]);
-
-  // Keyboard navigation for Lightbox
-  useEffect(() => {
-    if (!selectedImage) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowRight") showNext();
-      if (e.key === "ArrowLeft") showPrev();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedImage, showNext, showPrev]);
-
   return (
-    <div className="min-h-screen bg-brand-surface-alt text-brand-ink flex flex-col justify-between w-full max-w-full overflow-x-clip font-sans">
+    <div className="flex min-h-screen w-full max-w-full flex-col justify-between overflow-x-clip bg-brand-surface font-sans text-brand-ink">
       <Navigation />
 
       <main className="w-full max-w-full overflow-x-clip">
-        {/* ========================================================================= */}
-        {/* 1. HERO BANNER: HUMANIZED WORKSHOP STORY (ABOVE THE GALLERY)              */}
-        {/* ========================================================================= */}
-        <section className="relative w-full bg-[#FAF7F0] pt-8 sm:pt-14 pb-10 sm:pb-16 border-b border-brand-border">
+        {/* 1. HERO + PROCESS */}
+        <section className="border-b border-brand-border py-10 sm:py-16 lg:py-20">
           <div className="page-container">
-            <div className="max-w-3xl mx-auto text-center space-y-4">
-              {/* Breadcrumb */}
-              <nav aria-label="Breadcrumb" className="mb-2 flex items-center justify-center gap-1.5 text-xs text-brand-slate">
-                <Link href="/" className="hover:text-brand-primary transition-colors">Home</Link>
-                <span>/</span>
-                <Link href="/about" className="hover:text-brand-primary transition-colors">About Us</Link>
-                <span>/</span>
-                <span className="font-semibold text-brand-primary">Workshop Craftsmanship</span>
-              </nav>
-
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary/10 border border-brand-primary/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary">
-                <Sparkles size={13} className="shrink-0 text-brand-accent" />
-                <span>Peelamedu, Coimbatore Workshop</span>
-              </div>
-
-              <h1 className="font-brand text-2xl sm:text-3xl lg:text-4xl font-bold uppercase tracking-wide text-brand-heading leading-tight">
-                Behind Every Stick: <span className="text-brand-primary">Crafted With Devotion</span>
-              </h1>
-
-              <p className="text-xs sm:text-base text-brand-slate leading-relaxed font-normal max-w-2xl mx-auto">
-                An authentic, step-by-step photographic view inside our Coimbatore workshop. From kneading raw tree gums and hand-rolling each bamboo stick to slow natural aeration racks and direct dispatch to South Indian homes.
-              </p>
-
-              {/* 4 Core Craft Guarantees */}
-              <div className="pt-2 grid grid-cols-2 gap-2 text-[10px] font-semibold text-brand-ink sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3 sm:text-xs">
-                <div className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-brand-border bg-white px-2 py-2 text-center leading-tight shadow-2xs sm:min-h-0 sm:px-3.5 sm:py-1.5">
-                  <Leaf className="h-4 w-4 text-brand-green" />
-                  <span>100% Tree Gums &amp; Resins</span>
-                </div>
-                <div className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-brand-border bg-white px-2 py-2 text-center leading-tight shadow-2xs sm:min-h-0 sm:px-3.5 sm:py-1.5">
-                  <ShieldCheck className="h-4 w-4 text-brand-primary" />
-                  <span>Hand-Rolled on Natural Bamboo</span>
-                </div>
-                <div className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-brand-border bg-white px-2 py-2 text-center leading-tight shadow-2xs sm:min-h-0 sm:px-3.5 sm:py-1.5">
-                  <Heart className="h-4 w-4 text-brand-orange" />
-                  <span>Clean White Smoke for Pooja</span>
-                </div>
-                <div className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-brand-primary/20 bg-brand-primary/10 px-2 py-2 text-center leading-tight text-brand-primary sm:min-h-0 sm:px-3.5 sm:py-1.5">
-                  <MapPin size={13} />
-                  <span>Peelamedu, Coimbatore</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* 2. PURE CLEAN PHOTO GALLERY (NO FILTERS, NO TEXT PLASTERED ON IMAGES)     */}
-        {/* ========================================================================= */}
-        <section className="py-10 sm:py-16 bg-brand-surface-alt">
-          <div className="page-container">
-            {/* Gallery Heading */}
-            <div className="mb-6 sm:mb-8 text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-brand-border/70 pb-4">
-              <div>
-                <span className="font-brand text-xs font-bold uppercase tracking-wider text-brand-primary">
-                  AUTHENTIC PHOTO ARCHIVE
-                </span>
-                <h2 className="font-brand text-xl sm:text-2xl font-bold text-brand-heading uppercase tracking-wide">
-                  Workshop Journey in 12 Moments
-                </h2>
-              </div>
-              <p className="text-xs text-brand-slate">
-                Click any photo to view full craftsmanship story &amp; details
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 items-stretch">
-              {CRAFTSMANSHIP_IMAGES.map((item, idx) => (
-                <article
-                  key={item.id}
-                  onClick={() => openLightbox(item, idx)}
-                  className="group relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-stone-100 border border-[#E8DFD1] shadow-2xs cursor-pointer transition-all duration-300 hover:shadow-lg hover:border-brand-primary/50"
-                >
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                      className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-                      loading={idx < 4 ? "eager" : "lazy"}
-                    />
-
-                    <div className="absolute top-2.5 left-2.5 z-20">
-                      <span className="inline-flex items-center rounded-full bg-black/65 backdrop-blur-md text-white px-2 py-0.5 text-[10px] font-bold tracking-wide border border-white/20">
-                        {String(item.index).padStart(2, "0")}
-                      </span>
-                    </div>
-
-                    <div className="absolute top-2.5 right-2.5 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <span className="flex items-center justify-center w-7 h-7 rounded-full bg-black/65 backdrop-blur-md text-white border border-white/20 shadow-xs">
-                        <Maximize2 size={12} />
-                      </span>
-                    </div>
-
-                    <div className="absolute inset-x-0 bottom-0 p-2.5 z-20 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-100">
-                      <p className="font-brand text-white text-xs font-bold tracking-wide truncate drop-shadow-xs">
-                        {item.stageName}
-                      </p>
-                      <p className="text-[10px] text-brand-accent-soft truncate">
-                        {item.highlight}
-                      </p>
-                    </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* 3. FACTORY VISIT & BULK ENQUIRY CTA BAR                                   */}
-        {/* ========================================================================= */}
-        <section className="bg-brand-primary text-white py-12 sm:py-16">
-          <div className="page-container">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 max-w-4xl mx-auto text-center md:text-left">
-              <div>
-                <span className="font-brand text-xs font-bold uppercase tracking-wider text-brand-accent-soft block mb-1">
-                  WHOLESALE &amp; TEMPLE ENQUIRIES
-                </span>
-                <h2 className="font-brand text-xl sm:text-2xl lg:text-3xl font-bold uppercase tracking-wide text-white leading-tight">
-                  Interested in Bulk Orders or Visiting Our Workshop?
-                </h2>
-                <p className="mt-2 text-xs sm:text-sm text-white/90 leading-relaxed max-w-xl">
-                  We supply authentic botanical agarbattis, pure Bhimseni camphor, and natural cup sambrani to retail shops, temples, and pooja stores across South India.
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 justify-center">
-                <a
-                  href={`https://wa.me/${CONTACT_WHATSAPP_NUMBER}?text=${encodeURIComponent("Hello HM Brand, I saw your workshop craftsmanship photos and I want to enquire about bulk/wholesale orders.")}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-accent hover:bg-[#F4A220] text-brand-darkest font-sans font-bold text-xs uppercase tracking-wider px-6 py-2.5 transition active:scale-95 whitespace-nowrap shadow-md cursor-pointer"
-                >
-                  <MessageCircle size={15} />
-                  <span>Talk to Us on WhatsApp</span>
-                </a>
-
-                <Link
-                  href="/shop"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/40 hover:bg-white/10 text-white font-sans font-bold text-xs uppercase tracking-wider px-6 py-2.5 transition active:scale-95 whitespace-nowrap"
-                >
-                  <span>Browse Products</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-      </main>
-
-      {/* ========================================================================= */}
-      {/* 4. FULL-SCREEN LIGHTBOX MODAL                                             */}
-      {/* ========================================================================= */}
-      {selectedImage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 backdrop-blur-sm p-3 sm:p-6"
-          onClick={closeLightbox}
-        >
-          {/* Close Button */}
-          <button
-            type="button"
-            onClick={closeLightbox}
-            aria-label="Close photo preview"
-            className="absolute top-4 right-4 z-50 rounded-full bg-white/20 hover:bg-white/30 text-white p-2.5 transition active:scale-95 cursor-pointer"
-          >
-            <X size={20} />
-          </button>
-
-          {/* Left Arrow */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              showPrev();
-            }}
-            aria-label="Previous photo"
-            className="absolute left-2 sm:left-6 z-50 rounded-full bg-black/60 hover:bg-black/90 text-white p-3 border border-white/20 transition active:scale-95 cursor-pointer"
-          >
-            <ChevronLeft size={24} />
-          </button>
-
-          {/* Right Arrow */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              showNext();
-            }}
-            aria-label="Next photo"
-            className="absolute right-2 sm:right-6 z-50 rounded-full bg-black/60 hover:bg-black/90 text-white p-3 border border-white/20 transition active:scale-95 cursor-pointer"
-          >
-            <ChevronRight size={24} />
-          </button>
-
-          {/* Modal Container */}
-          <div
-            className="relative flex flex-col max-w-4xl w-full max-h-[92vh] bg-white rounded-2xl overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Image Viewport */}
-            <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] max-h-[66vh] bg-neutral-950 flex items-center justify-center">
-              <Image
-                src={selectedImage.src}
-                alt={selectedImage.alt}
-                fill
-                sizes="(max-width: 1024px) 100vw, 1100px"
-                className="object-contain"
-                priority
+            <div className="max-w-2xl">
+              <span className="eyebrow">Our workshop · Peelamedu, Coimbatore</span>
+              <SplitHeading
+                as="h1"
+                text="Slow, by hand, the old way."
+                className="mt-3 font-brand text-3xl font-bold uppercase leading-[1.1] tracking-wide text-brand-heading sm:text-5xl"
               />
-
-              <div className="absolute top-3 left-3 rounded-full bg-black/70 backdrop-blur-md text-white text-xs font-bold px-3 py-1 border border-white/20">
-                Stage {selectedImage.index} of {totalImages} &middot; {selectedImage.stageName}
-              </div>
+              <Reveal delay={0.2}>
+                <p className="mt-5 text-base leading-relaxed text-brand-slate sm:text-lg">
+                  There&rsquo;s no secret machine. Just good ingredients, patient hands and four simple steps.
+                </p>
+              </Reveal>
             </div>
 
-            {/* Narrative Story Section */}
-            <div className="p-4 sm:p-6 bg-white text-brand-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-brand-border">
-              <div className="min-w-0 flex-1 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-primary block">
-                  {selectedImage.categoryLabel}
-                </span>
-                <h3 className="font-brand text-base sm:text-lg font-bold text-brand-heading leading-snug">
-                  {selectedImage.title}
-                </h3>
-                <p className="text-xs text-brand-slate leading-relaxed">
-                  {selectedImage.story}
+            {/* Steps */}
+            <div className="relative mt-10 sm:mt-14">
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute left-0 right-0 top-7 hidden h-[2px] origin-left bg-brand-accent lg:block"
+              />
+              <RevealGroup stagger={0.12} className="relative grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                {STEPS.map((step, i) => {
+                  const Icon = step.icon;
+                  return (
+                    <RevealItem key={step.title} className="h-full">
+                      <div className="card-box group h-full p-5 sm:p-6">
+                        <div className="flex items-center justify-between">
+                          <span className="flex h-14 w-14 items-center justify-center bg-brand-primary text-white transition-transform duration-500 group-hover:-rotate-6">
+                            <Icon size={24} strokeWidth={1.8} />
+                          </span>
+                          <span className="font-brand text-4xl font-bold text-brand-border transition-colors duration-300 group-hover:text-brand-accent">
+                            0{i + 1}
+                          </span>
+                        </div>
+                        <h2 className="mt-5 font-brand text-lg font-bold uppercase tracking-wide text-brand-heading">{step.title}</h2>
+                        <p className="mt-2 text-sm leading-relaxed text-brand-slate">{step.text}</p>
+                      </div>
+                    </RevealItem>
+                  );
+                })}
+              </RevealGroup>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. STALL DIARY */}
+        <section className="bg-brand-surface-warm py-14 sm:py-20">
+          <div className="page-container">
+            <div className="mb-8 max-w-2xl sm:mb-10">
+              <span className="eyebrow">Stall diary</span>
+              <SplitHeading
+                text="Out meeting the families we make it for"
+                className="mt-2 font-brand text-2xl font-bold uppercase tracking-wide text-brand-heading sm:text-4xl"
+              />
+              <p className="mt-3 text-sm text-brand-slate sm:text-base">
+                All {GALLERY_PHOTOS.length} photos are from fairs and exhibitions where we set up our stall. Tap any photo to see it bigger.
+              </p>
+            </div>
+
+            <ActivityGallery photos={GALLERY_PHOTOS} />
+          </div>
+        </section>
+
+        {/* 3. DEALERSHIP */}
+        <section className="py-14 sm:py-20">
+          <div className="page-container">
+            <Reveal className="grid overflow-hidden border border-brand-ink lg:grid-cols-2">
+              <div className="bg-brand-ink p-7 text-white sm:p-12">
+                <span className="eyebrow !text-brand-accent">Shops, temples &amp; dealers</span>
+                <h2 className="mt-3 font-brand text-2xl font-bold uppercase leading-tight tracking-wide sm:text-4xl">
+                  We&rsquo;re open for dealership.
+                </h2>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
+                  Stock HM agarbatti, camphor, sambrani and dhoop in your store or temple. Call or message us and
+                  we&rsquo;ll walk you through the range and wholesale prices.
                 </p>
-                <div className="pt-1 flex items-center gap-1.5 text-xs text-brand-green font-semibold">
-                  <CheckCircle2 size={14} className="shrink-0" />
-                  <span>{selectedImage.highlight}</span>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <a
+                    href={`https://wa.me/${CONTACT_WHATSAPP_NUMBER}?text=${encodeURIComponent("Vanakkam HM Brand, I'd like to know about dealership and wholesale prices.")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-whatsapp min-h-12 gap-2 px-6 text-xs uppercase"
+                    style={{ ["--btn-shadow" as string]: "var(--brand-accent)" }}
+                  >
+                    <MessageCircle size={15} /> WhatsApp us
+                  </a>
+                  <a href={`tel:${CONTACT_PHONE_TEL}`} className="btn-box min-h-12 !border-white px-6 text-xs">
+                    <Phone size={14} /> {CONTACT_PHONE_DISPLAY}
+                  </a>
                 </div>
               </div>
-
-              <div className="flex sm:flex-col items-center gap-2 shrink-0">
-                <a
-                  href={`https://wa.me/${CONTACT_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                    `Hello HM Brand, I was inspecting workshop photo #${selectedImage.index} ("${selectedImage.title}") and I would like to ask a question.`
-                  )}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#14532D] hover:bg-[#0F3F22] text-white text-xs font-semibold px-4 py-2 transition shrink-0 whitespace-nowrap"
-                >
-                  <MessageCircle size={14} />
-                  <span>Ask on WhatsApp</span>
-                </a>
-
-                <Link
-                  href="/shop"
-                  onClick={closeLightbox}
-                  className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-brand-primary hover:text-brand-hover transition px-2 py-1"
-                >
-                  <span>Shop Collection</span>
-                  <ArrowRight size={12} />
-                </Link>
+              <div className="relative min-h-[260px]">
+                <Image
+                  src={PHOTO_DEALERSHIP.src}
+                  alt={PHOTO_DEALERSHIP.alt}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
               </div>
-            </div>
+            </Reveal>
 
+            <div className="mt-8 text-center">
+              <Link href="/shop" className="link-line inline-flex items-center gap-2 text-sm uppercase tracking-[0.12em] text-brand-primary">
+                Or just shop the range <ArrowRight size={14} />
+              </Link>
+            </div>
           </div>
-        </div>
-      )}
+        </section>
+      </main>
 
       <Footer />
     </div>

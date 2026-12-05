@@ -72,7 +72,7 @@ export function WorkshopShowcase() {
         {/* ========================================================================= */}
         <div className="max-w-4xl mx-auto text-center space-y-4 mb-8 sm:mb-12">
           {/* Eyebrow badge */}
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary/10 border border-brand-primary/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary">
+          <div className="inline-flex items-center gap-1.5 rounded-btn bg-brand-primary/10 border border-brand-primary/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary">
             <Sparkles size={13} className="shrink-0 text-brand-accent" />
             <span>Peelamedu Workshop Story</span>
           </div>
@@ -92,19 +92,19 @@ export function WorkshopShowcase() {
 
           {/* 3 Core Purity Pillars */}
           <div className="pt-2 grid grid-cols-2 gap-2 text-[10px] font-semibold text-brand-ink sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-4 sm:text-xs">
-            <span className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-brand-border bg-white px-2 py-2 text-center leading-tight shadow-2xs sm:min-h-0 sm:px-3.5 sm:py-1.5">
+            <span className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-btn border border-brand-border bg-white px-2 py-2 text-center leading-tight shadow-2xs sm:min-h-0 sm:px-3.5 sm:py-1.5">
               <Leaf size={14} className="text-brand-green" />
               <span>100% Tree Gums &amp; Resins</span>
             </span>
-            <span className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-brand-border bg-white px-2 py-2 text-center leading-tight shadow-2xs sm:min-h-0 sm:px-3.5 sm:py-1.5">
+            <span className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-btn border border-brand-border bg-white px-2 py-2 text-center leading-tight shadow-2xs sm:min-h-0 sm:px-3.5 sm:py-1.5">
               <ShieldCheck size={14} className="text-brand-primary" />
               <span>Hand-Rolled on Natural Bamboo</span>
             </span>
-            <span className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-brand-border bg-white px-2 py-2 text-center leading-tight shadow-2xs sm:min-h-0 sm:px-3.5 sm:py-1.5">
+            <span className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-btn border border-brand-border bg-white px-2 py-2 text-center leading-tight shadow-2xs sm:min-h-0 sm:px-3.5 sm:py-1.5">
               <Heart size={14} className="text-brand-orange" />
               <span>Gentle White Smoke for Pooja</span>
             </span>
-            <span className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-brand-primary/20 bg-brand-primary/10 px-2 py-2 text-center leading-tight text-brand-primary sm:min-h-0 sm:px-3.5 sm:py-1.5">
+            <span className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-btn border border-brand-primary/20 bg-brand-primary/10 px-2 py-2 text-center leading-tight text-brand-primary sm:min-h-0 sm:px-3.5 sm:py-1.5">
               <MapPin size={13} />
               <span>Peelamedu, Coimbatore</span>
             </span>
@@ -149,7 +149,7 @@ export function WorkshopShowcase() {
 
               {/* Minimal Clean Stage Badge (Top Left) */}
               <div className="absolute top-2.5 left-2.5 z-20">
-                <span className="inline-flex items-center rounded-full bg-black/65 backdrop-blur-md text-white px-2 py-0.5 text-[10px] font-bold tracking-wide border border-white/20">
+                <span className="inline-flex items-center rounded-btn bg-black/65 backdrop-blur-md text-white px-2 py-0.5 text-[10px] font-bold tracking-wide border border-white/20">
                   {String(slide.index).padStart(2, "0")}
                 </span>
               </div>
@@ -190,7 +190,7 @@ export function WorkshopShowcase() {
               )}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#14532D] px-2 py-2 text-[9px] font-semibold text-white shadow-xs transition active:scale-95 hover:bg-[#0F3F22] sm:w-auto sm:px-4 sm:text-xs"
+              className="inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-btn bg-[#14532D] px-2 py-2 text-[9px] font-semibold text-white shadow-xs transition active:scale-95 hover:bg-[#0F3F22] sm:w-auto sm:px-4 sm:text-xs"
             >
               <MessageCircle size={15} />
               <span>Ask on WhatsApp</span>
@@ -198,7 +198,7 @@ export function WorkshopShowcase() {
 
             <Link
               href="/shop"
-              className="inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-brand-primary px-2 py-2 text-[9px] font-bold uppercase tracking-wide text-white shadow-xs transition active:scale-95 hover:bg-brand-primary-hover sm:w-auto sm:gap-1.5 sm:px-5 sm:text-xs sm:tracking-wider"
+              className="inline-flex min-h-10 w-full min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-btn bg-brand-primary px-2 py-2 text-[9px] font-bold uppercase tracking-wide text-white shadow-xs transition active:scale-95 hover:bg-brand-primary-hover sm:w-auto sm:gap-1.5 sm:px-5 sm:text-xs sm:tracking-wider"
             >
               <span>Explore Collection</span>
               <ArrowRight size={13} />
@@ -270,7 +270,7 @@ export function WorkshopShowcase() {
                 priority
               />
 
-              <div className="absolute top-3 left-3 rounded-full bg-black/70 backdrop-blur-md text-white text-xs font-bold px-3 py-1 border border-white/20">
+              <div className="absolute top-3 left-3 rounded-btn bg-black/70 backdrop-blur-md text-white text-xs font-bold px-3 py-1 border border-white/20">
                 Stage {activeSlide.index} of {totalSlides} &middot; {activeSlide.stage}
               </div>
             </div>
@@ -278,7 +278,7 @@ export function WorkshopShowcase() {
             {/* Story Details Card Below Image */}
             <div className="p-4 sm:p-6 bg-white text-brand-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-brand-border">
               <div className="min-w-0 flex-1 space-y-1">
-                <span className="rounded-full bg-brand-primary/10 text-brand-primary text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 inline-block">
+                <span className="rounded-btn bg-brand-primary/10 text-brand-primary text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 inline-block">
                   {activeSlide.eyebrow}
                 </span>
                 <h3 className="font-brand text-base sm:text-lg font-bold text-brand-heading leading-snug">
@@ -300,7 +300,7 @@ export function WorkshopShowcase() {
                   )}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#14532D] hover:bg-[#0F3F22] text-white text-xs font-semibold px-4 py-2 transition shrink-0 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-btn bg-[#14532D] hover:bg-[#0F3F22] text-white text-xs font-semibold px-4 py-2 transition shrink-0 whitespace-nowrap"
                 >
                   <MessageCircle size={14} />
                   <span>Ask on WhatsApp</span>

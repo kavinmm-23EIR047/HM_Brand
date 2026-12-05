@@ -130,7 +130,7 @@ export function HeroBannerSlider() {
                     draggable={false}
                     fetchPriority={index === 0 ? "high" : "auto"}
                     loading={index === 0 ? "eager" : "lazy"}
-                    className={`block h-auto w-full min-w-full object-cover object-center ${slide.mobileImage
+                    className={`block h-auto w-full min-w-full object-cover object-center transition-transform duration-[6000ms] ease-out motion-reduce:transition-none ${current === index ? "scale-[1.04]" : "scale-100"} ${slide.mobileImage
                         ? "hidden sm:block"
                         : "block"
                       }`}
@@ -143,7 +143,7 @@ export function HeroBannerSlider() {
                       alt={slide.title || "HM Brand Banner"}
                       draggable={false}
                       loading={index === 0 ? "eager" : "lazy"}
-                      className="block h-auto w-full min-w-full object-cover object-center sm:hidden"
+                      className={`block h-auto w-full min-w-full object-cover object-center transition-transform duration-[6000ms] ease-out motion-reduce:transition-none sm:hidden ${current === index ? "scale-[1.04]" : "scale-100"}`}
                     />
                   )}
                 </div>
@@ -177,7 +177,7 @@ export function HeroBannerSlider() {
                 type="button"
                 onClick={prevSlide}
                 aria-label="Previous banner"
-                className="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-brand-ink/85 text-white shadow-md transition hover:scale-105 hover:bg-brand-primary sm:left-4 sm:h-11 sm:w-11 lg:left-6"
+                className="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/25 bg-brand-ink/85 text-white shadow-md opacity-100 transition duration-300 hover:bg-brand-primary active:scale-95 lg:opacity-0 lg:group-hover:opacity-100 sm:left-4 sm:h-11 sm:w-11 lg:left-6"
               >
                 <ChevronLeft size={22} strokeWidth={2.4} />
               </button>
@@ -186,7 +186,7 @@ export function HeroBannerSlider() {
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next banner"
-                className="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-brand-ink/85 text-white shadow-md transition hover:scale-105 hover:bg-brand-primary sm:right-4 sm:h-11 sm:w-11 lg:right-6"
+                className="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/25 bg-brand-ink/85 text-white shadow-md opacity-100 transition duration-300 hover:bg-brand-primary active:scale-95 lg:opacity-0 lg:group-hover:opacity-100 sm:right-4 sm:h-11 sm:w-11 lg:right-6"
               >
                 <ChevronRight size={22} strokeWidth={2.4} />
               </button>
@@ -195,7 +195,7 @@ export function HeroBannerSlider() {
 
           {/* Bottom slide indicators */}
           {total > 1 && (
-            <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-brand-ink/80 px-3 py-1.5 shadow-md sm:bottom-5">
+            <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-btn border border-white/20 bg-brand-ink/80 px-3 py-1.5 shadow-md sm:bottom-5">
               {activeSlides.map((_, i) => (
                 <button
                   key={i}

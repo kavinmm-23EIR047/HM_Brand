@@ -289,7 +289,7 @@ export function SearchModal() {
       <div className="relative flex h-[100dvh] items-stretch justify-center sm:h-full sm:items-start sm:overflow-y-auto sm:px-4 sm:py-12 lg:pt-[10vh]">
         <div className="relative flex h-full w-full max-w-[960px] flex-col overflow-hidden bg-brand-surface text-brand-ink shadow-2xl sm:h-auto sm:max-h-[84vh] sm:rounded-2xl border border-brand-border">
           <div className="hidden shrink-0 items-center gap-3 border-b border-brand-border px-6 py-5 sm:flex lg:px-8">
-            <div className="flex min-w-0 flex-1 items-center gap-3 rounded-[10px] bg-white px-4 py-3 border border-brand-border focus-within:border-brand-primary focus-within:ring-1 focus-within:ring-brand-primary">
+            <div className="flex min-w-0 flex-1 items-center gap-3 rounded-btn bg-white px-4 py-3 border border-brand-border focus-within:border-brand-primary focus-within:ring-1 focus-within:ring-brand-primary">
               <Search size={20} className="shrink-0 text-brand-primary" />
               <input
                 ref={inputRef}
@@ -322,7 +322,7 @@ export function SearchModal() {
             <span className="w-9" />
           </div>
           <div className="shrink-0 px-4 py-3 sm:hidden">
-            <div className="flex items-center gap-2.5 rounded-[10px] bg-white px-3.5 py-3 border border-brand-border focus-within:border-brand-primary focus-within:ring-1 focus-within:ring-brand-primary">
+            <div className="flex items-center gap-2.5 rounded-btn bg-white px-3.5 py-3 border border-brand-border focus-within:border-brand-primary focus-within:ring-1 focus-within:ring-brand-primary">
               <Search size={19} className="shrink-0 text-brand-primary" />
               <input
                 ref={mobileInputRef}
@@ -352,7 +352,7 @@ export function SearchModal() {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {recentSearches.map((term) => (
-                        <div key={term} className="flex items-center gap-1 rounded-full border border-brand-border bg-white px-3 py-2 text-sm">
+                        <div key={term} className="flex items-center gap-1 rounded-btn border border-brand-border bg-white px-3 py-2 text-sm">
                           <button onClick={() => handleExecuteSearch(term)} className="max-w-[220px] truncate text-left">{term}</button>
                           <button onClick={() => removeRecent(term)} aria-label={`Remove ${term}`} className="ml-1 text-brand-muted hover:text-brand-primary"><X size={14} /></button>
                         </div>
@@ -403,7 +403,7 @@ export function SearchModal() {
                   <div className="flex flex-wrap gap-2 border-b border-brand-border-alt pb-4">
                     <span className="w-full text-xs font-bold uppercase tracking-wider text-brand-muted">Suggestions</span>
                     {suggestions.map((suggestion) => (
-                      <button key={suggestion} onClick={() => handleExecuteSearch(suggestion)} className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-brand-primary ring-1 ring-brand-border hover:bg-brand-primary hover:text-white">{suggestion}</button>
+                      <button key={suggestion} onClick={() => handleExecuteSearch(suggestion)} className="rounded-btn bg-white px-3 py-1.5 text-xs font-medium text-brand-primary ring-1 ring-brand-border hover:bg-brand-primary hover:text-white">{suggestion}</button>
                     ))}
                   </div>
                 )}

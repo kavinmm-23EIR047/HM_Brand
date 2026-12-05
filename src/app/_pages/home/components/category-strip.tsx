@@ -6,7 +6,7 @@ import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Package, Sparkles, 
 import { RitualArt } from "@/components/illustrations/RitualArt";
 import { useStore } from "@/components/store";
 
-interface CategoryItem {
+export interface CategoryItem {
   name: string;
   slug: string;
   subtitle: string;
@@ -117,7 +117,7 @@ const agarbattiSubcategories = [
   },
 ];
 
-const fallbackCategories: CategoryItem[] = [
+export const fallbackCategories: CategoryItem[] = [
   {
     name: "Agarbatti",
     slug: "agarbatti",
@@ -409,7 +409,7 @@ export function CategoryStrip() {
                         setActiveDropdown(isDropdownOpen ? null : item.slug);
                       }}
                       aria-expanded={isDropdownOpen}
-                      className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-brand-primary text-ui-11 font-bold text-brand-accent px-3 py-1 shadow-2xs border border-brand-accent/60 hover:bg-brand-hover hover:border-brand-accent hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                      className="mt-1.5 inline-flex items-center gap-1.5 rounded-btn bg-brand-primary text-ui-11 font-bold text-brand-accent px-3 py-1 shadow-2xs border border-brand-accent/60 hover:bg-brand-hover hover:border-brand-accent hover:scale-105 active:scale-95 transition-all cursor-pointer"
                     >
                       <span className="h-1.5 w-1.5 rounded-full bg-brand-accent animate-pulse" />
                       <span>3 Series</span>
@@ -528,7 +528,7 @@ export function CategoryStrip() {
                             {activeSub.name} Series
                           </h4>
                           {activeSub.badge && (
-                            <span className="inline-block rounded-full bg-[#F5EFE3] border border-[#C89B3C]/40 px-2 py-0.5 text-[10px] font-bold text-brand-primary">
+                            <span className="inline-block rounded-btn bg-[#F5EFE3] border border-[#C89B3C]/40 px-2 py-0.5 text-[10px] font-bold text-brand-primary">
                               {activeSub.badge}
                             </span>
                           )}
@@ -562,7 +562,7 @@ export function CategoryStrip() {
                             key={child.slug}
                             href={`/product/${child.slug}`}
                             onClick={() => setActiveDropdown(null)}
-                            className="group/chip inline-flex items-center gap-1.5 rounded-full border border-[#EAE1D3] bg-white px-2.5 py-1 text-xs font-semibold text-[#302923] shadow-2xs transition-all duration-150 hover:border-brand-primary hover:bg-[#9E1830] hover:text-white hover:scale-[1.02]"
+                            className="group/chip inline-flex items-center gap-1.5 rounded-btn border border-[#EAE1D3] bg-white px-2.5 py-1 text-xs font-semibold text-[#302923] shadow-2xs transition-all duration-150 hover:border-brand-primary hover:bg-[#9E1830] hover:text-white hover:scale-[1.02]"
                           >
                             {/* Mini Side Circle */}
                             <span className="h-4 w-4 rounded-full bg-[#F5EFE3] group-hover/chip:bg-white/20 border border-[#C89B3C]/50 group-hover/chip:border-white/50 flex items-center justify-center text-[9px] font-bold text-brand-primary group-hover/chip:text-white shrink-0 transition-colors">

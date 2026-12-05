@@ -122,9 +122,19 @@ const config: Config = {
       opacity: {
         "12": "0.12",
       },
+      // Sharp, box-led design system: every radius step is crisp and near-square.
+      // `rounded-full` is untouched so dots, avatars and progress pills stay round.
       borderRadius: {
-        xs: "0.125rem",
-        btn: "0.625rem", // 10px button border radius
+        none: "0",
+        xs: "1px",
+        sm: "2px",
+        DEFAULT: "2px",
+        md: "3px",
+        lg: "3px",
+        xl: "4px",
+        "2xl": "4px",
+        "3xl": "6px",
+        btn: "2px",
       },
       backdropBlur: {
         "2xs": "2px",

@@ -147,7 +147,7 @@ export default async function ProductDetailsPage({
 
               {/* Category Pill & Real Backend Reviews / Authentic Trust Row */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 sm:pb-4 border-b border-[#FAF6EE]">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#9E1830]/25 bg-[#FFF5F5] px-3.5 py-1 text-xs font-bold text-[#9E1830] shadow-2xs">
+                <span className="inline-flex items-center gap-1.5 rounded-btn border border-[#9E1830]/25 bg-[#FFF5F5] px-3.5 py-1 text-xs font-bold text-[#9E1830] shadow-2xs">
                   <Sparkles size={12} className="text-[#9E1830]" />
                   {product.category}
                   {product.subCategory ? ` · ${product.subCategory}` : ""}
@@ -168,9 +168,9 @@ export default async function ProductDetailsPage({
                     <span className="text-brand-muted">({product.reviewCount} {product.reviewCount === 1 ? "review" : "reviews"})</span>
                   </div>
                 ) : (
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173B3A] bg-[#FAF7EE] border border-[#EADBBD] px-3 py-1 rounded-full shadow-2xs">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#173B3A] bg-[#FAF7EE] border border-[#EADBBD] px-3 py-1 rounded-btn shadow-2xs">
                     <ShieldCheck size={14} className="text-[#287541]" />
-                    <span>100% Genuine Devotional Grade</span>
+                    <span>Made in our Coimbatore workshop</span>
                   </div>
                 )}
               </div>
@@ -342,7 +342,7 @@ export default async function ProductDetailsPage({
                     <span
                       key={note}
                       title={note}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FAF7EE] border border-[#EADBBD] px-3.5 py-1.5 sm:px-4 font-brand text-xs sm:text-sm font-bold uppercase tracking-wider leading-tight text-center text-[#111827] shadow-2xs hover:border-[#F6C84C] transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-btn bg-[#FAF7EE] border border-[#EADBBD] px-3.5 py-1.5 sm:px-4 font-brand text-xs sm:text-sm font-bold uppercase tracking-wider leading-tight text-center text-[#111827] shadow-2xs hover:border-[#F6C84C] transition-colors"
                     >
                       {idx === 0 ? (
                         <Leaf size={11} className="shrink-0 text-[#287541] sm:h-[13px] sm:w-[13px]" />
@@ -372,7 +372,7 @@ export default async function ProductDetailsPage({
                 <Sparkles size={13} /> HOW TO USE
               </span>
               <h2 className="font-playfair text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
-                Make space for a calmer ritual
+                How to light it
               </h2>
               <p className="text-sm leading-relaxed text-brand-charcoal/75">
                 Follow the steps recommended for {product.name} and enjoy its fragrance safely.
@@ -419,10 +419,10 @@ export default async function ProductDetailsPage({
             <div className="relative z-10 space-y-1 pb-4 border-b border-[#EAE1D3]/80">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-bold tracking-wider text-brand-primary uppercase">
                 <Leaf size={12} className="text-[#C89B3C]" />
-                Pure &amp; Non-Toxic
+                What&apos;s in it
               </span>
               <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#302923] tracking-tight">
-                Natural Botanical Benefits
+                Why families choose it
               </h3>
             </div>
 
@@ -435,10 +435,10 @@ export default async function ProductDetailsPage({
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    100% Natural Ingredients
+                    Natural ingredients
                   </h4>
                   <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
-                    Pure plant extracts and essential oils.
+                    Made from plant extracts and essential oils.
                   </p>
                 </div>
               </div>
@@ -450,10 +450,10 @@ export default async function ProductDetailsPage({
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    Zero Harmful Chemicals
+                    No harsh chemicals
                   </h4>
                   <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
-                    Safe for family, children and pets.
+                    Comfortable to light around kids and elders.
                   </p>
                 </div>
               </div>
@@ -465,7 +465,7 @@ export default async function ProductDetailsPage({
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    Fresh, Calming Scent
+                    A calm, fresh smell
                   </h4>
                   <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
                     Leaves your rooms smelling fresh and welcoming all day.
@@ -486,10 +486,10 @@ export default async function ProductDetailsPage({
             <div className="relative z-10 space-y-1 pb-4 border-b border-[#EAE1D3]/80">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-bold tracking-wider text-[#C89B3C] uppercase">
                 <Sparkles size={12} className="text-[#C89B3C]" />
-                Natural Care
+                Storage
               </span>
               <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#302923] tracking-tight">
-                Preserving Maximum Fragrance
+                Keep it smelling fresh
               </h3>
             </div>
 
@@ -502,7 +502,7 @@ export default async function ProductDetailsPage({
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    Keep in Shade
+                    Keep it in the shade
                   </h4>
                   <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
                     Store in a cool place away from direct sunlight.
@@ -517,10 +517,10 @@ export default async function ProductDetailsPage({
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    Resist Humidity
+                    Keep it dry
                   </h4>
                   <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
-                    Ensure packaging is resealed after each use.
+                    Close the pack after each use.
                   </p>
                 </div>
               </div>
@@ -532,10 +532,10 @@ export default async function ProductDetailsPage({
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    Preserve Freshness
+                    Use within a year
                   </h4>
                   <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
-                    Use within 12 months of opening pack.
+                    Best within 12 months of opening.
                   </p>
                 </div>
               </div>

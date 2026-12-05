@@ -97,7 +97,7 @@ export function SkeletonProductCard() {
 
         {/* Floating Badge (e.g. 12-BOX BUNDLE / FEATURED) */}
         <div className="absolute left-2.5 top-2.5 z-10 sm:left-3 sm:top-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 shadow-2xs border border-[#EAE1D3]">
+          <div className="inline-flex items-center gap-1.5 rounded-btn bg-white/95 px-2.5 py-1 shadow-2xs border border-[#EAE1D3]">
             <SkeletonBlock className="h-1.5 w-1.5 rounded-full bg-brand-primary/40 shrink-0" />
             <SkeletonBlock className="h-2.5 w-14 rounded-full" />
           </div>
@@ -134,8 +134,8 @@ export function SkeletonProductCard() {
             <SkeletonBlock className="h-5 sm:h-6 w-16 rounded-md" />
           </div>
 
-          {/* Add to Cart Button (matches real Add button rounded-[10px]) */}
-          <SkeletonBlock className="h-8 sm:h-9 w-20 rounded-[10px] bg-brand-primary/20" />
+          {/* Add to Cart Button (matches real Add button rounded-btn) */}
+          <SkeletonBlock className="h-8 sm:h-9 w-20 rounded-btn bg-brand-primary/20" />
         </div>
       </div>
     </article>
@@ -248,7 +248,7 @@ export function ShopPageContentSkeleton() {
         </div>
         <div className="flex gap-2 overflow-x-auto scrollbar-none py-1">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[10px] border border-[#EAE1D3] bg-white px-3 shadow-2xs">
+            <div key={i} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-btn border border-[#EAE1D3] bg-white px-3 shadow-2xs">
               <SkeletonBlock className="h-6 w-6 rounded-full" />
               <SkeletonBlock className="h-3.5 w-20 rounded" />
             </div>
@@ -392,8 +392,8 @@ export function ProductPageSkeleton() {
                 <SkeletonBlock className="h-10 w-28 rounded-xl" />
               </div>
               <div className="flex gap-2.5 pt-1">
-                <SkeletonBlock className="h-12 flex-1 rounded-[10px] bg-brand-primary/20" />
-                <SkeletonBlock className="h-12 w-12 rounded-[10px]" />
+                <SkeletonBlock className="h-12 flex-1 rounded-btn bg-brand-primary/20" />
+                <SkeletonBlock className="h-12 w-12 rounded-btn" />
               </div>
             </div>
 

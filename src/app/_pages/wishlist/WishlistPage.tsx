@@ -25,9 +25,9 @@ export default function WishlistPage() {
 
   return (
     <InnerPage
-      eyebrow="YOUR SAVED COLLECTION"
+      eyebrow="SAVED"
       title="Wishlist"
-      subtitle="Keep the fragrances and puja essentials you love close at hand."
+      subtitle="Everything you’ve hearted, in one place."
     >
       <div className="page-container py-6 sm:py-9">
         {!isMounted || isLoadingSavedProducts ? (
@@ -44,7 +44,7 @@ export default function WishlistPage() {
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-primary">
               <Sparkles size={13} /> Saved for later
             </span>
-            <h2 className="mt-2 font-brand text-xl font-bold text-brand-ink sm:text-2xl">Your wishlist is waiting</h2>
+            <h2 className="mt-2 font-brand text-xl font-bold text-brand-ink sm:text-2xl">Nothing saved yet</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-brand-ink/70">
               Tap the heart on any product to keep it here for your next visit.
             </p>
@@ -56,7 +56,7 @@ export default function WishlistPage() {
           <section aria-label="Saved products" className="space-y-5">
             <div className="flex items-end justify-between gap-3 border-b border-brand-border/80 pb-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-brand-brown/75">Saved for your next ritual</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-brand-brown/75">Saved for later</p>
                 <h2 className="mt-1 font-brand text-lg font-bold text-brand-ink sm:text-xl">
                   {savedProducts.length} {savedProducts.length === 1 ? "product" : "products"}
                 </h2>

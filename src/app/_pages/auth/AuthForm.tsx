@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, Phone, Sparkles, UserRound } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, Phone, UserRound } from "lucide-react";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { useStore } from "@/components/store";
@@ -72,42 +72,32 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   };
 
   const fieldClass =
-    "w-full rounded-[10px] border border-brand-border bg-white py-3.5 pl-11 pr-4 text-sm font-medium text-brand-ink outline-none transition placeholder:text-brand-slate/50 focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15";
+    "w-full rounded-btn border border-brand-border bg-white py-3.5 pl-11 pr-4 text-sm font-medium text-brand-ink outline-none transition placeholder:text-brand-slate/50 focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15";
   const labelClass = "mb-1.5 block text-xs font-semibold text-brand-heading";
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-surface text-brand-ink font-sans">
       <Navigation />
 
-      <main className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-8 sm:px-6 sm:py-14">
-        {/* Subtle Aval-inspired Kolam Dot & Sandal Wash */}
-        <div
-          aria-hidden="true"
-          className="kolam-dots pointer-events-none absolute inset-y-0 left-0 w-1/2 opacity-30 [mask-image:linear-gradient(90deg,black,transparent)]"
-        />
+      <main className="relative flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-14">
+        <div aria-hidden="true" className="kolam-dots pointer-events-none absolute inset-0 opacity-25" />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-5xl items-center gap-6 lg:grid-cols-12 lg:gap-10">
-          {/* LEFT COLUMN: ANIMATED MASCOT WELCOME PORTRAIT (AVAL STYLE, UNMODIFIED MASCOT) */}
-          <div className="lg:col-span-5">
-            <AuthWelcomeMascot mode={mode} reaction={mascotReaction} />
-          </div>
+        {/* One card: welcome panel + form */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
+          className="relative z-10 mx-auto grid w-full max-w-[460px] overflow-hidden border border-brand-ink/80 bg-[#FFFDF8] shadow-[8px_8px_0_0_var(--brand-accent)] lg:max-w-5xl lg:grid-cols-[5fr_7fr]"
+        >
+          <AuthWelcomeMascot mode={mode} reaction={mascotReaction} />
 
-          {/* RIGHT COLUMN: EDITORIAL AUTH FORM CARD */}
-          <div className="lg:col-span-7">
-            <motion.section
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
-              className="relative w-full overflow-hidden rounded-2xl border border-[#EAE1D3] bg-[#FFFDF8] shadow-card"
-            >
-              <div className="h-1.5 bg-brand-primary" />
-
-              <div className="px-6 py-7 sm:px-10 sm:py-9">
+          <section className="relative w-full">
+              <div className="px-5 py-7 sm:px-10 sm:py-10">
                 {/* Aval-style Spring Tab Switcher: Sign In / Create Account */}
-                <div className="relative mb-7 grid grid-cols-2 rounded-xl border border-[#EAE1D3] bg-[#F5EFE3] p-1 text-xs sm:text-sm font-bold">
+                <div className="relative mb-7 grid grid-cols-2 border border-brand-border bg-[#F5EFE3] p-1 text-xs font-bold uppercase tracking-[0.1em]">
                   <Link
                     href="/login"
-                    className={`relative z-10 flex items-center justify-center rounded-lg py-2.5 transition-colors ${
+                    className={`relative z-10 flex items-center justify-center py-2.5 transition-colors ${
                       !registering ? "text-white" : "text-brand-slate hover:text-brand-heading"
                     }`}
                   >
@@ -115,14 +105,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                       <motion.span
                         layoutId="hm-auth-pill"
                         transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                        className="absolute inset-0 -z-10 rounded-lg bg-brand-primary shadow-xs"
+                        className="absolute inset-0 -z-10 bg-brand-primary shadow-xs"
                       />
                     )}
                     <span>Sign In</span>
                   </Link>
                   <Link
                     href="/register"
-                    className={`relative z-10 flex items-center justify-center rounded-lg py-2.5 transition-colors ${
+                    className={`relative z-10 flex items-center justify-center py-2.5 transition-colors ${
                       registering ? "text-white" : "text-brand-slate hover:text-brand-heading"
                     }`}
                   >
@@ -130,33 +120,27 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                       <motion.span
                         layoutId="hm-auth-pill"
                         transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                        className="absolute inset-0 -z-10 rounded-lg bg-brand-primary shadow-xs"
+                        className="absolute inset-0 -z-10 bg-brand-primary shadow-xs"
                       />
                     )}
                     <span>Create Account</span>
                   </Link>
                 </div>
 
-                {/* Editorial Greeting Pill */}
-                <div className="mb-6">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#EAE1D3] bg-[#FAF4EB] px-3 py-1 mb-2.5">
-                    <Sparkles size={13} className="text-brand-primary" />
-                    <span className="font-script text-lg sm:text-xl font-bold leading-none text-brand-primary">
-                      {registering ? "Vanakkam & Welcome!" : "Vanakkam! Glad you’re back"}
-                    </span>
-                  </div>
+                {/* Heading */}
+                <div className="mb-6 border-l-2 border-brand-accent pl-4">
                   <h1 className="font-brand text-2xl font-bold uppercase text-brand-heading sm:text-3xl">
                     {registering ? "Create your account" : "Welcome back"}
                   </h1>
                   <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-brand-slate font-normal">
                     {registering
-                      ? "Join the HM family for faster checkout, saved addresses, and order updates."
-                      : "Sign in to view your orders, saved addresses, and devotional favorites."}
+                      ? "It takes a minute, and checkout is quicker next time."
+                      : "Sign in to see your orders and saved addresses."}
                   </p>
                 </div>
 
                 {user && !registering && (
-                  <div className="mb-5 flex items-center justify-between gap-3 rounded-[10px] border border-brand-border bg-brand-positive-soft px-4 py-3 text-xs">
+                  <div className="mb-5 flex items-center justify-between gap-3 rounded-btn border border-brand-border bg-brand-positive-soft px-4 py-3 text-xs">
                     <span className="text-brand-positive-dark font-medium">
                       Signed in as <strong>{user.fullName}</strong>
                     </span>
@@ -171,7 +155,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     role="alert"
-                    className="mb-5 flex items-start gap-2.5 rounded-[10px] border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-brand-danger"
+                    className="mb-5 flex items-start gap-2.5 rounded-btn border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-brand-danger"
                   >
                     <AlertCircle size={16} className="mt-0.5 shrink-0" />
                     <span>{error}</span>
@@ -183,7 +167,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     role="status"
-                    className="mb-5 flex items-start gap-2.5 rounded-[10px] border border-brand-positive-dark/20 bg-brand-positive-soft p-3.5 text-xs font-semibold text-brand-positive-dark"
+                    className="mb-5 flex items-start gap-2.5 rounded-btn border border-brand-positive-dark/20 bg-brand-positive-soft p-3.5 text-xs font-semibold text-brand-positive-dark"
                   >
                     <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
                     <span>{success}</span>
@@ -337,7 +321,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="btn-aval btn-aval-crimson mt-3 inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-brand-primary px-6 py-3.5 font-sans text-sm font-semibold uppercase tracking-wider text-white border border-brand-accent/40 shadow-sm disabled:cursor-wait disabled:opacity-60 cursor-pointer"
+                      className="btn-aval btn-aval-crimson mt-3 inline-flex w-full items-center justify-center gap-2 rounded-btn bg-brand-primary px-6 py-3.5 font-sans text-sm font-semibold uppercase tracking-wider text-white border border-brand-accent/40 shadow-sm disabled:cursor-wait disabled:opacity-60 cursor-pointer"
                     >
                       {loading ? (
                         registering ? "Creating account…" : "Signing in…"
@@ -369,9 +353,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                   )}
                 </div>
               </div>
-            </motion.section>
-          </div>
-        </div>
+          </section>
+        </motion.div>
       </main>
 
       <Footer />

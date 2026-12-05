@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
@@ -84,6 +85,7 @@ export function LeftAgarbattis() {
   const lastSpawnRef = useRef<number[]>([0, 0, 0]);
   const darkRef = useRef(false);
   const [standDims, setStandDims] = useState({ width: 125, height: 116 });
+  const pathname = usePathname();
 
   // Update rendered image dimensions on mount and resize
   useEffect(() => {
@@ -237,7 +239,10 @@ export function LeftAgarbattis() {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [standDims]);
+  }, [standDims, pathname]);
+
+  // On the shop page the stand would sit on top of the filters and product cards
+  if (pathname?.startsWith("/shop")) return null;
 
   return (
     <div
@@ -270,7 +275,7 @@ export function LeftAgarbattis() {
       >
         <Image
           src="/images/real_agarbatti_stand.png"
-          alt="HM Sacred Agarbattis with Traditional Brass Stand"
+          alt="HM agarbatti sticks in a brass stand"
           width={849}
           height={789}
           priority

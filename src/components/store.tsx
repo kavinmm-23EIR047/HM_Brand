@@ -350,7 +350,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setToken(resData.data.token);
         localStorage.setItem(AUTH_TOKEN_KEY, resData.data.token);
       }
-      showNotification("Devotee profile updated successfully!");
+      showNotification("Your details are updated.");
       return { success: true };
     } catch {
       return { success: false, message: "Network error while updating profile." };

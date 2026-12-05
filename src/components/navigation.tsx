@@ -407,7 +407,7 @@ export function Navigation() {
           </div>
 
           {/* Center: Navigation Links in Manrope */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-9 h-full" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 h-full" aria-label="Main Navigation">
             <Link
               href="/"
               className={`relative py-6 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
@@ -469,6 +469,16 @@ export function Navigation() {
             >
               <span>WORKSHOP</span>
               {pathname === "/craftsmanship" && <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-primary rounded-full" />}
+            </Link>
+
+            <Link
+              href="/partners"
+              className={`relative py-6 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
+                pathname === "/partners" ? "text-brand-primary" : "text-brand-heading hover:text-brand-primary"
+              }`}
+            >
+              <span>PARTNERS</span>
+              {pathname === "/partners" && <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-primary rounded-full" />}
             </Link>
 
             <Link
@@ -944,6 +954,7 @@ export function Navigation() {
                   { label: "Shop All Products", href: "/shop" },
                   { label: "Our Story", href: "/about" },
                   { label: "How We Make It", href: "/craftsmanship" },
+                  { label: "Our Partners (25)", href: "/partners" },
                   { label: "Wholesale Enquiry", href: "/wholesale" },
                   { label: "Contact Us", href: "/contact" },
                   { label: "Wishlist", href: "/wishlist" },

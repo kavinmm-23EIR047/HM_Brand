@@ -79,7 +79,7 @@ export function InvoiceModal({
     addr = order.shippingAddress;
   }
 
-  const recipientName = addr.fullName || addr.name || order.customerEmail || 'Valued Devotee';
+  const recipientName = addr.fullName || addr.name || order.customerEmail || 'Customer';
   const recipientPhone = order.customerPhone || addr.phone || 'N/A';
   const recipientEmail = order.customerEmail || addr.email || 'N/A';
 

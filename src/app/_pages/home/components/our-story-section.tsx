@@ -66,7 +66,7 @@ export function OurStorySection() {
                 />
               </div>
               <div className="hidden sm:flex mt-3 justify-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-white px-3 py-1 font-tagline text-[10px] font-bold uppercase tracking-[0.08em] text-brand-green shadow-2xs whitespace-nowrap">
+                <span className="inline-flex items-center gap-1.5 rounded-btn border border-brand-border bg-white px-3 py-1 font-tagline text-[10px] font-bold uppercase tracking-[0.08em] text-brand-green shadow-2xs whitespace-nowrap">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-green" />
                   Coimbatore Heritage
                 </span>
@@ -129,7 +129,7 @@ export function OurStorySection() {
             <div className="mt-3 sm:mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
                 href="/about"
-                className="btn-aval btn-aval-crimson group inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand-primary text-white px-4 py-1.5 sm:px-6 sm:py-2 font-brand text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-xs whitespace-nowrap"
+                className="btn-aval btn-aval-crimson group inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-btn bg-brand-primary text-white px-4 py-1.5 sm:px-6 sm:py-2 font-brand text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-xs whitespace-nowrap"
               >
                 <span>Read Our Story</span>
                 <ArrowRight size={12} className="arrow sm:h-3.5 sm:w-3.5" />

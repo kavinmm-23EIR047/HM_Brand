@@ -169,7 +169,7 @@ export function WebPushNotificationPrompt({
               if (ok) handleDismiss();
             }}
             disabled={loading}
-            className="flex min-h-8 items-center gap-1 rounded-full bg-[#9E1830] px-3 text-[11px] font-bold text-white shadow-xs transition-all hover:bg-[#7A1224] active:scale-95 disabled:opacity-50 sm:px-3.5 sm:text-xs"
+            className="flex min-h-8 items-center gap-1 rounded-btn bg-[#9E1830] px-3 text-[11px] font-bold text-white shadow-xs transition-all hover:bg-[#7A1224] active:scale-95 disabled:opacity-50 sm:px-3.5 sm:text-xs"
           >
             <ShieldCheck className="w-3 h-3 text-[#DFB75A]" />
             <span>{loading ? 'Enabling...' : 'Allow'}</span>
