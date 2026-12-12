@@ -29,10 +29,12 @@ export default function AccountPage() {
   // Orders State & Fetching
   const [orders, setOrders] = useState<any[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<any | null>(null);
 
   const fetchUserOrders = useCallback(async () => {
     setLoadingOrders(true);
+    setOrdersError(null);
     try {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
       const headers: Record<string, string> = {};
@@ -42,13 +44,16 @@ export default function AccountPage() {
       const emailParam = user?.email ? `&email=${encodeURIComponent(user.email)}` : "";
       const res = await fetch(`${API_URL}/orders?myOrders=true&limit=50${emailParam}`, {
         headers,
+        signal: AbortSignal.timeout(10000),
       });
-      const data = await res.json();
-      if (res.ok && data.success && Array.isArray(data.data)) {
+      const data = res.ok ? await res.json().catch(() => null) : null;
+      if (res.ok && data?.success && Array.isArray(data.data)) {
         setOrders(data.data);
+      } else {
+        setOrdersError("Unable to load orders right now. Please check that the backend service is running and try again.");
       }
-    } catch (err) {
-      console.error("Failed to load user orders", err);
+    } catch {
+      setOrdersError("Could not connect to the orders service. Please ensure the backend server is running and try again.");
     } finally {
       setLoadingOrders(false);
     }
@@ -536,6 +541,23 @@ export default function AccountPage() {
                 {loadingOrders ? (
                   <div className="text-center py-12 text-xs font-bold text-[#6B4226]/60">
                     Loading your orders...
+                  </div>
+                ) : ordersError ? (
+                  <div className="bg-white p-8 rounded-2xl border border-[#C89B3C]/30 text-center space-y-3">
+                    <AlertCircle size={36} className="mx-auto text-[#A90C35]" />
+                    <h4 className="font-display text-lg font-bold text-[#6B4226]">
+                      Orders temporarily unavailable
+                    </h4>
+                    <p className="text-xs text-[#292524]/70 max-w-sm mx-auto">
+                      {ordersError}
+                    </p>
+                    <button
+                      onClick={fetchUserOrders}
+                      className="btn-saffron px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 mt-2"
+                    >
+                      <RefreshCw size={14} />
+                      <span>Retry</span>
+                    </button>
                   </div>
                 ) : orders.length === 0 ? (
                   <div className="bg-white p-8 rounded-2xl border border-[#C89B3C]/30 text-center space-y-3">

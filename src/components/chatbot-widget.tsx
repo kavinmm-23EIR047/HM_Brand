@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   MessageCircle,
   PhoneCall,
@@ -357,6 +358,12 @@ function cleanAndNormalizeSpeech(raw: string): { normalized: string; displayLabe
 }
 
 export function ChatbotWidget() {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/admin')) return null;
+  return <ChatbotWidgetContent />;
+}
+
+function ChatbotWidgetContent() {
   const { dbProducts, add, setIsCartOpen } = useStore();
 
   // Widget visibility & active tab: 'chat' | 'call'

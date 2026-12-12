@@ -118,6 +118,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isBannersLoading, setIsBannersLoading] = useState(true);
   const [isInitialDataLoading, setIsInitialDataLoading] = useState(true);
   const initialDataResolved = useRef(false);
+  const initialDataAttempts = useRef(0);
   const initialDataRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bannerRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bannerRequestInFlight = useRef(false);
@@ -154,6 +155,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const refreshDbData = async () => {
+    initialDataAttempts.current += 1;
     let requiredDataLoaded = false;
     try {
       const [prodResult, catResult] = await Promise.allSettled([
@@ -180,17 +182,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         prodJson?.success && Array.isArray(prodJson.data) &&
         catJson?.success && Array.isArray(catJson.data),
       );
-    } catch (e) {
-      console.error("Failed to fetch database products/categories from backend", e);
+    } catch {
+      console.warn("Catalog unavailable from backend, retrying shortly.");
     } finally {
       if (!initialDataResolved.current) {
         if (requiredDataLoaded) {
           initialDataResolved.current = true;
           setIsInitialDataLoading(false);
-        } else {
+        } else if (initialDataAttempts.current < 3) {
           initialDataRetryTimer.current = setTimeout(() => {
             void refreshDbData();
           }, 5000);
+        } else {
+          console.warn("Backend catalog unreachable after 3 attempts; continuing without live catalog.");
+          setIsInitialDataLoading(false);
         }
       }
     }
@@ -377,12 +382,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setSavedAddresses([]);
         return;
       }
-      const data = await res.json();
-      if (res.ok && data.success && Array.isArray(data.data)) {
+      const data = res.ok ? await res.json().catch(() => null) : null;
+      if (res.ok && data?.success && Array.isArray(data.data)) {
         setSavedAddresses(data.data);
       }
-    } catch (err) {
-      console.error("Failed to load addresses", err);
+    } catch {
+      console.warn("Saved addresses unavailable from backend right now.");
     }
   };
 
@@ -536,13 +541,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem(AUTH_USER_KEY);
         return;
       }
-      const data = await res.json();
-      if (res.ok && data.success && Array.isArray(data.data)) {
+      const data = res.ok ? await res.json().catch(() => null) : null;
+      if (res.ok && data?.success && Array.isArray(data.data)) {
         const slugs = data.data.map((item: any) => item.product?.slug).filter(Boolean);
         setWishlist(slugs);
       }
-    } catch (err) {
-      console.error("Failed to load wishlist from server", err);
+    } catch {
+      console.warn("Wishlist sync unavailable from backend right now.");
     }
   };
 
