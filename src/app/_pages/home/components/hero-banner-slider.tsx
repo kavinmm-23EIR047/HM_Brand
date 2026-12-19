@@ -19,8 +19,15 @@ interface SlideItem {
   href: string;
 }
 
+const FALLBACK_SLIDE: SlideItem = {
+  id: "local-hero-fallback",
+  title: "HM Brand Handcrafted Fragrances",
+  desktopImage: "/images/hero-banner-fallback.webp",
+  href: "/shop",
+};
+
 export function HeroBannerSlider() {
-  const { dbBanners, isBannersLoading } = useStore();
+  const { dbBanners } = useStore();
 
   const activeSlides: SlideItem[] =
     dbBanners && dbBanners.length > 0
@@ -31,7 +38,7 @@ export function HeroBannerSlider() {
         mobileImage: b.mobileImage,
         href: safeBannerHref(b.ctaLink),
       }))
-      : [];
+      : [FALLBACK_SLIDE];
 
   const [current, setCurrent] = useState(0);
 
@@ -92,15 +99,6 @@ export function HeroBannerSlider() {
     touchStartX.current = null;
     touchEndX.current = null;
   };
-
-  if (total === 0) {
-    if (!isBannersLoading) return null;
-    return (
-      <section aria-label="Loading promotional banner" aria-busy="true" className="w-full bg-brand-surface-alt">
-        <div className="w-full h-[220px] sm:h-[380px] lg:h-[520px] animate-pulse bg-brand-border/40" />
-      </section>
-    );
-  }
 
   return (
     <section
