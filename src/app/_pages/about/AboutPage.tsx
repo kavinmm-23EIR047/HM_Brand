@@ -241,7 +241,7 @@ export default function AboutPage() {
               {PROCESS.map((step, i) => (
                 <RevealItem key={step.src} className="h-full min-w-0">
                   <article className="group flex h-full flex-col border border-brand-border bg-white transition-colors hover:border-brand-primary">
-                    <div className="relative aspect-[4/3] overflow-hidden bg-brand-ink sm:aspect-[2/1] lg:aspect-[5/2]">
+                    <div className="relative aspect-[4/3] overflow-hidden bg-brand-ink">
                       <Image
                         src={step.src}
                         alt={step.alt}

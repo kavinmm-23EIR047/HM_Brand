@@ -10,6 +10,7 @@ import { CategoryGrid } from "./components/category-grid";
 import { BestsellerShowcase } from "./components/bestseller-showcase";
 import { DeliveryReachBanner } from "./components/delivery-reach-banner";
 import { Testimonials } from "./components/testimonials";
+import { CustomerGallery } from "./components/customer-gallery";
 import { PartnersSlider } from "@/components/partners-showcase";
 import { CONTACT_WHATSAPP_NUMBER } from "@/lib/contact-info";
 
@@ -32,7 +33,7 @@ const whatsappLink = (text: string) =>
 
 /**
  * Home page: a short, shop-first flow.
- * Hero → ticker → categories → bestsellers → map → partners → reviews → help.
+ * Hero → ticker → categories → bestsellers → map → partners → gallery → reviews → help.
  */
 export default function HomePage() {
   return (
@@ -54,6 +55,8 @@ export default function HomePage() {
         </Reveal>
 
         <PartnersSlider />
+
+        <CustomerGallery />
 
         <Reveal amount={0.1}>
           <Testimonials />

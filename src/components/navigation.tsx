@@ -469,7 +469,7 @@ export function Navigation() {
                 pathname === "/craftsmanship" ? "text-brand-primary" : "text-brand-heading hover:text-brand-primary"
               }`}
             >
-              <span>WORKSHOP</span>
+              <span>OUR WORK</span>
               {pathname === "/craftsmanship" && <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-primary rounded-full" />}
             </Link>
 
@@ -963,7 +963,7 @@ export function Navigation() {
                   { label: "Home", href: "/" },
                   { label: "Shop All Products", href: "/shop" },
                   { label: "Our Story", href: "/about" },
-                  { label: "How We Make It", href: "/craftsmanship" },
+                  { label: "Our Work", href: "/craftsmanship" },
                   { label: "Wholesale Enquiry", href: "/wholesale" },
                   { label: "Contact Us", href: "/contact" },
                   { label: "Wishlist", href: "/wishlist" },

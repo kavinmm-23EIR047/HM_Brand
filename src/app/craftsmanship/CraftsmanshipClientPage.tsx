@@ -17,31 +17,13 @@ export default function CraftsmanshipClientPage() {
       <Navigation />
 
       <main className="w-full max-w-full overflow-x-clip">
-        {/* 1. HERO */}
-        <section className="border-b border-brand-border py-10 sm:py-16 lg:py-20">
-          <div className="page-container">
-            <div className="max-w-2xl">
-              <span className="eyebrow">Our workshop · Peelamedu, Coimbatore</span>
-              <SplitHeading
-                as="h1"
-                text="Slow, by hand, the old way."
-                className="mt-3 font-brand text-3xl font-bold uppercase leading-[1.1] tracking-wide text-brand-heading sm:text-5xl"
-              />
-              <Reveal delay={0.2}>
-                <p className="mt-5 text-base leading-relaxed text-brand-slate sm:text-lg">
-                  There&rsquo;s no secret machine. Just good ingredients and patient hands.
-                </p>
-              </Reveal>
-            </div>
-          </div>
-        </section>
-
-        {/* 2. STALL DIARY */}
+        {/* 1. STALL DIARY */}
         <section className="bg-brand-surface-warm py-14 sm:py-20">
           <div className="page-container">
             <div className="mb-8 max-w-2xl sm:mb-10">
               <span className="eyebrow">Stall diary</span>
               <SplitHeading
+                as="h1"
                 text="Out meeting the families we make it for"
                 className="mt-2 font-brand text-2xl font-bold uppercase tracking-wide text-brand-heading sm:text-4xl"
               />
