@@ -233,6 +233,39 @@ export function PartnersSlider() {
 }
 
 /**
+ * Compact single-row sliding marquee for the Wholesale page:
+ * slides all 25 partner logos one-by-one and links each to /partners.
+ */
+export function WholesalePartnersMarquee() {
+  return (
+    <section
+      aria-label="Our retail, temple and distribution partners"
+      className="relative overflow-hidden rounded-2xl border border-[#EAE1D3] bg-[#FAF7F0] py-5 sm:py-6"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
+        <div>
+          <span className="eyebrow">Trusted Partners</span>
+          <h2 className="mt-1 font-brand text-base font-bold uppercase tracking-wide text-brand-heading sm:text-xl">
+            Stores, Temples &amp; Trade Partners
+          </h2>
+        </div>
+        <Link
+          href="/partners"
+          className="inline-flex items-center gap-1.5 rounded-full border border-brand-primary/30 bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary transition hover:bg-brand-primary hover:text-white"
+        >
+          <span>View All {PARTNERS.length} Partners</span>
+          <ArrowRight size={13} />
+        </Link>
+      </div>
+
+      <div className="hm-marquee-group">
+        <MarqueeRow items={PARTNERS} direction="left" />
+      </div>
+    </section>
+  );
+}
+
+/**
  * Clean full grid showcase used inside the About page.
  */
 export function AboutPartnersSection() {

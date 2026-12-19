@@ -17,7 +17,7 @@ import { CONTACT_WHATSAPP_NUMBER } from "@/lib/contact-info";
 
 /**
  * Home page: a short, shop-first flow.
- * Hero → ticker → categories → bestsellers → offers → promise → reviews → help.
+ * Hero → ticker → categories → bestsellers → map → partners → offers → promise → reviews → help.
  */
 export default function HomePage() {
   return (
@@ -34,19 +34,19 @@ export default function HomePage() {
           <BestsellerShowcase />
         </Reveal>
 
-        <BentoPromos />
-
         <Reveal amount={0.1}>
           <DeliveryReachBanner />
         </Reveal>
+
+        <PartnersSlider />
+
+        <BentoPromos />
 
         <TrustStrip />
 
         <Reveal amount={0.1}>
           <Testimonials />
         </Reveal>
-
-        <PartnersSlider />
 
         {/* WhatsApp help band */}
         <section className="section-spacing">

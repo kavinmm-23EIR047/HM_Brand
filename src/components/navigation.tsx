@@ -138,6 +138,7 @@ interface CategoryItem {
 }
 
 const CATEGORIES_LIST: CategoryItem[] = [
+  { id: "bakhoor-powder", name: "Bakhoor Powder", queryParam: "Bakhoor powder" },
   { id: "agarbatti", name: "Agarbatti", queryParam: "Agarbatti" },
   { id: "camphor", name: "Camphor", queryParam: "Camphor" },
   { id: "dhoop-stick", name: "Dhoop Stick", subtext: "Bambooless Stick", queryParam: "Dhoop Stick" },
@@ -191,6 +192,7 @@ function CategoryIcon({ id, className = "h-5 w-5" }: { id: string; className?: s
         </svg>
       );
     case "sambrani-powder":
+    case "bakhoor-powder":
       return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
           <path d="M4 12c0 4.4 3.6 8 8 8s8-3.6 8-8H4z" />
@@ -373,7 +375,7 @@ export function Navigation() {
         <div className="page-container flex h-[64px] sm:h-[76px] items-center justify-between gap-2 sm:gap-4">
           
           {/* Left: Tablet/Mobile Drawer Trigger + Brand Logo */}
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:flex-initial">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:flex-initial lg:shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
@@ -384,7 +386,7 @@ export function Navigation() {
               <Menu size={19} strokeWidth={2} />
             </button>
 
-            <Link href="/" className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3.5 lg:flex-initial group" aria-label="HM Brand Home">
+            <Link href="/" className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3 lg:flex-initial lg:shrink-0 group" aria-label="HM Brand Home">
               <div className="relative h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 sm:h-12 sm:w-12 shrink-0 transition-transform duration-300 group-hover:scale-105">
                 <Image
                   src="/images/brand_logo_icon_transparent.png"
@@ -395,11 +397,11 @@ export function Navigation() {
                   className="object-contain"
                 />
               </div>
-              <div className="flex min-w-0 flex-col justify-center leading-tight">
-                <span className="font-brand truncate text-[14px] min-[400px]:text-base sm:text-2xl font-bold tracking-normal uppercase text-brand-heading">
+              <div className="flex min-w-0 flex-col justify-center leading-tight lg:shrink-0">
+                <span className="font-brand truncate lg:overflow-visible lg:whitespace-nowrap text-[14px] min-[400px]:text-base sm:text-2xl font-bold tracking-normal uppercase text-brand-heading">
                   HM{' '}<span className="text-brand-primary">BRAND</span>
                 </span>
-                <span className="font-sans truncate text-[7.5px] min-[400px]:text-[9px] sm:text-xs text-brand-primary tracking-normal uppercase font-bold -mt-0.5">
+                <span className="font-sans truncate lg:overflow-visible lg:whitespace-nowrap text-[7.5px] min-[400px]:text-[9px] sm:text-xs text-brand-primary tracking-normal uppercase font-bold -mt-0.5">
                   Discover the Divine Within
                 </span>
               </div>
@@ -407,10 +409,10 @@ export function Navigation() {
           </div>
 
           {/* Center: Navigation Links in Manrope */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 h-full" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5 2xl:gap-7 h-full" aria-label="Main Navigation">
             <Link
               href="/"
-              className={`relative py-6 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
+              className={`relative py-6 font-sans text-xs xl:text-sm font-semibold tracking-wider uppercase whitespace-nowrap transition-colors ${
                 pathname === "/" ? "text-brand-primary" : "text-brand-heading hover:text-brand-primary"
               }`}
             >
@@ -425,7 +427,7 @@ export function Navigation() {
             >
               <Link
                 href="/shop"
-                className={`relative py-6 inline-flex items-center gap-1.5 font-sans text-sm font-semibold tracking-wider uppercase transition-colors cursor-pointer ${
+                className={`relative py-6 inline-flex items-center gap-1.5 font-sans text-xs xl:text-sm font-semibold tracking-wider uppercase whitespace-nowrap transition-colors cursor-pointer ${
                   openMega === "shop" || pathname.startsWith("/shop")
                     ? "text-brand-primary"
                     : "text-brand-heading hover:text-brand-primary"
@@ -442,7 +444,7 @@ export function Navigation() {
                 aria-label={openMega === "shop" ? "Close shop categories" : "Open shop categories"}
                 aria-haspopup="true"
                 aria-expanded={openMega === "shop"}
-                className="relative ml-1 inline-flex h-9 w-8 items-center justify-center rounded-md text-brand-heading transition-colors hover:bg-brand-surface-soft hover:text-brand-primary cursor-pointer"
+                className="relative ml-0.5 inline-flex h-9 w-7 items-center justify-center rounded-md text-brand-heading transition-colors hover:bg-brand-surface-soft hover:text-brand-primary cursor-pointer"
               >
                 <ChevronDown
                   size={15}
@@ -453,7 +455,7 @@ export function Navigation() {
 
             <Link
               href="/about"
-              className={`relative py-6 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
+              className={`relative py-6 font-sans text-xs xl:text-sm font-semibold tracking-wider uppercase whitespace-nowrap transition-colors ${
                 pathname === "/about" ? "text-brand-primary" : "text-brand-heading hover:text-brand-primary"
               }`}
             >
@@ -463,7 +465,7 @@ export function Navigation() {
 
             <Link
               href="/craftsmanship"
-              className={`relative py-6 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
+              className={`relative py-6 font-sans text-xs xl:text-sm font-semibold tracking-wider uppercase whitespace-nowrap transition-colors ${
                 pathname === "/craftsmanship" ? "text-brand-primary" : "text-brand-heading hover:text-brand-primary"
               }`}
             >
@@ -472,18 +474,8 @@ export function Navigation() {
             </Link>
 
             <Link
-              href="/partners"
-              className={`relative py-6 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
-                pathname === "/partners" ? "text-brand-primary" : "text-brand-heading hover:text-brand-primary"
-              }`}
-            >
-              <span>PARTNERS</span>
-              {pathname === "/partners" && <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-primary rounded-full" />}
-            </Link>
-
-            <Link
               href="/wholesale"
-              className={`relative py-6 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
+              className={`relative py-6 font-sans text-xs xl:text-sm font-semibold tracking-wider uppercase whitespace-nowrap transition-colors ${
                 pathname === "/wholesale" ? "text-brand-primary" : "text-brand-heading hover:text-brand-primary"
               }`}
             >
@@ -493,7 +485,7 @@ export function Navigation() {
 
             <Link
               href="/contact"
-              className={`relative py-6 font-sans text-sm font-semibold tracking-wider uppercase transition-colors ${
+              className={`relative py-6 font-sans text-xs xl:text-sm font-semibold tracking-wider uppercase whitespace-nowrap transition-colors ${
                 pathname === "/contact" ? "text-brand-primary" : "text-brand-heading hover:text-brand-primary"
               }`}
             >
@@ -520,7 +512,7 @@ export function Navigation() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search products"
-              className="hidden md:flex items-center gap-2.5 h-10 w-52 lg:w-72 xl:w-80 rounded-btn border border-brand-border bg-white px-3.5 text-xs text-brand-slate shadow-2xs hover:border-brand-primary transition-colors"
+              className="hidden md:flex items-center gap-2 h-10 w-44 lg:w-44 xl:w-64 2xl:w-80 rounded-btn border border-brand-border bg-white px-3 text-xs text-brand-slate shadow-2xs hover:border-brand-primary transition-colors"
             >
               <Search size={15} className="text-brand-primary shrink-0" />
               <span className="truncate">Search for agarbatti, camphor, pooja items...</span>
@@ -954,7 +946,6 @@ export function Navigation() {
                   { label: "Shop All Products", href: "/shop" },
                   { label: "Our Story", href: "/about" },
                   { label: "How We Make It", href: "/craftsmanship" },
-                  { label: "Our Partners (25)", href: "/partners" },
                   { label: "Wholesale Enquiry", href: "/wholesale" },
                   { label: "Contact Us", href: "/contact" },
                   { label: "Wishlist", href: "/wishlist" },

@@ -363,7 +363,7 @@ export function normalizeProductImageUrl(rawUrl?: string | null): string {
   return trimmed;
 }
 
-const PRODUCT_HUMANIZED_OVERRIDES: Record<string, {
+type ProductHumanizedOverride = {
   tagline?: string;
   descriptionParagraphs?: string[];
   quantity?: string;
@@ -373,7 +373,137 @@ const PRODUCT_HUMANIZED_OVERRIDES: Record<string, {
   whatsInside?: string[];
   whyChoose?: string[];
   fragranceNotes?: string[];
-}> = {
+  extraKeyFeatures?: ProductKeyFeature[];
+  keyFeatures?: ProductKeyFeature[];
+};
+
+const coneOverride = (countLabel: string): ProductHumanizedOverride => ({
+  keyFeatures: [
+    { kind: "quantity", value: countLabel },
+    { kind: "detail", value: "Aromatic Cones" },
+    { kind: "dimensions", value: "Height: 1.8 inches" },
+    { kind: "duration", value: "Burning time: 30+ minutes" },
+  ],
+});
+
+const bakhoorOverride = (resinNote: string): ProductHumanizedOverride => ({
+  extraKeyFeatures: [
+    { kind: "detail", value: "Gold Tamper-Evident Seal" },
+    { kind: "material", value: resinNote },
+  ],
+});
+
+const superSeriesOverride = (fragranceNote: string): ProductHumanizedOverride => ({
+  extraKeyFeatures: [{ kind: "fragrance", value: fragranceNote }],
+});
+
+const camphorBurnOverride: ProductHumanizedOverride = {
+  extraKeyFeatures: [{ kind: "duration", value: "Burning time: 3+ minutes" }],
+};
+
+const PRODUCT_HUMANIZED_OVERRIDES: Record<string, ProductHumanizedOverride> = {
+  "glory-cone": coneOverride("45 Nos Jar"),
+  "javadu-cone": coneOverride("40 Nos Jar"),
+  "chandhan-cone": coneOverride("40 Nos Jar"),
+  "amora-cone": coneOverride("45 Nos Jar"),
+  "diy-cup-sambrani": {
+    quantity: "13 Cups · 3 Individual Fillings",
+    burnTime: "40 minutes",
+    keyFeatures: [
+      { kind: "detail", value: "3 Individual Fillings" },
+      { kind: "quantity", value: "13 Cups" },
+      { kind: "duration", value: "Burning time: 40 minutes" },
+      { kind: "material", value: "Pure Resin Blends" },
+    ],
+  },
+  "muligai-sambarani": {
+    keyFeatures: [
+      { kind: "quantity", value: "100g Resealable Kraft Pouch" },
+      { kind: "material", value: "Pure Resin" },
+      { kind: "detail", value: "Fine Granular" },
+      { kind: "fragrance", value: "Herbal Muligai Blend" },
+    ],
+  },
+  "eagle-sambarani": {
+    keyFeatures: [
+      { kind: "quantity", value: "100g Resealable Kraft Pouch" },
+      { kind: "material", value: "Pure Resin" },
+      { kind: "detail", value: "Fine Granular" },
+      { kind: "detail", value: "15–20g per use" },
+    ],
+  },
+  "karpoor-sambarani": {
+    keyFeatures: [
+      { kind: "quantity", value: "100g Resealable Kraft Pouch" },
+      { kind: "material", value: "Pure Resin" },
+      { kind: "fragrance", value: "Camphor-Infused Blend" },
+      { kind: "detail", value: "15–20g per use" },
+    ],
+  },
+  "red-sambarani": {
+    keyFeatures: [
+      { kind: "quantity", value: "100g Resealable Kraft Pouch" },
+      { kind: "material", value: "Pure Resin" },
+      { kind: "detail", value: "Natural Resin Crystals" },
+      { kind: "detail", value: "15–20g per use" },
+    ],
+  },
+  "homa-powder": {
+    keyFeatures: [
+      { kind: "quantity", value: "100g Resealable Kraft Pouch" },
+      { kind: "material", value: "Pure Resin" },
+      { kind: "detail", value: "Fine Granular" },
+      { kind: "detail", value: "Homam & Daily Pooja" },
+    ],
+  },
+  "666-green-loban": {
+    keyFeatures: [
+      { kind: "quantity", value: "100g Resealable Kraft Pouch" },
+      { kind: "material", value: "Pure Resin" },
+      { kind: "detail", value: "Fine Granular" },
+      { kind: "fragrance", value: "Green Loban Resin" },
+    ],
+  },
+  "camphor": camphorBurnOverride,
+  "camphor-0896": camphorBurnOverride,
+  "camphor-2381": camphorBurnOverride,
+  "pacha-karpoor-55": camphorBurnOverride,
+  "mini-homam-kit": {
+    extraKeyFeatures: [{ kind: "detail", value: "Mud Pot & 20-Herb Blend" }],
+  },
+  "karppor-dani-machine": {
+    extraKeyFeatures: [
+      { kind: "duration", value: "Smoke-Free Aroma Diffuser" },
+      { kind: "detail", value: "Plug-In Daily Pooja Use" },
+    ],
+  },
+  "italian-mehak": {
+    extraKeyFeatures: [{ kind: "fragrance", value: "Italian Sweetness & Attar" }],
+  },
+  "indian-bakhoor": {
+    extraKeyFeatures: [{ kind: "fragrance", value: "Royal Bakhoor Powder Blend" }],
+  },
+  "golden-mystique": bakhoorOverride("Pure Aromatic Resin"),
+  "modern-oudh": bakhoorOverride("Rich Woody Oudh Resin"),
+  "zaffron-bakhoor": bakhoorOverride("Royal Saffron Resin Blend"),
+  "persian-bakhoor": bakhoorOverride("Traditional Persian Blend"),
+  "rose": superSeriesOverride("Sweet Floral Rose"),
+  "glory": superSeriesOverride("Warm Signature Aroma"),
+  "lavender": superSeriesOverride("Soothing Floral Lavender"),
+  "sandal-wood": superSeriesOverride("Classic Woody Chandan"),
+  "loban": superSeriesOverride("Rich Resinous Loban"),
+  "guggal": superSeriesOverride("Earthy Resinous Guggal"),
+  "fancy-flora": {
+    quantity: "65 Sticks",
+    burnTime: "50 minutes",
+    dimensions: "9 inches",
+    keyFeatures: [
+      { kind: "quantity", value: "65 Sticks" },
+      { kind: "duration", value: "50 minutes" },
+      { kind: "fragrance", value: "Temple Floral Bouquet" },
+      { kind: "dimensions", value: "9 inches" },
+    ],
+  },
   "cup-sambarani": {
     tagline: "Pure Temple Loban in Ready-to-Light Herbal Havan Cups",
     descriptionParagraphs: [
@@ -544,6 +674,12 @@ export function mapDbProductToProduct(p: any): Product {
     });
   }
   addFeature("dimensions", p.dimensions || parsed.dimensions || shortDimensions.join(" · "));
+  if (override?.keyFeatures?.length) {
+    keyFeatures.length = 0;
+    override.keyFeatures.forEach((feature) => addFeature(feature.kind, feature.value));
+  } else if (override?.extraKeyFeatures?.length) {
+    override.extraKeyFeatures.forEach((feature) => addFeature(feature.kind, feature.value));
+  }
 
   return {
     id: p.id,

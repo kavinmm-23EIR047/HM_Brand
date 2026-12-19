@@ -27,6 +27,10 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.hmagarbattis.com"),
   keywords:
     "HM Agarbattis, incense sticks Coimbatore, pure bhimseni camphor, sambrani cups, kesar loban, daily pooja essentials, pure botanical agarbatti",
+  icons: {
+    icon: "/images/brand_logo_icon_transparent.png",
+    apple: "/images/brand_logo_icon_transparent.png",
+  },
 };
 
 export default function RootLayout({

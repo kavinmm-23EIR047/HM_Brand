@@ -18,6 +18,7 @@ import {
 import { InnerPage } from "@/components/inner-page";
 import { MascotArt } from "@/components/mascot-art";
 import { EnquiryCardForm } from "@/components/enquiry-card-form";
+import { WholesalePartnersMarquee } from "@/components/partners-showcase";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import {
   CONTACT_ADDRESS,
@@ -73,6 +74,9 @@ export default function WholesalePage() {
             );
           })}
         </RevealGroup>
+
+        {/* 1B. SLIDING PARTNER LOGOS MARQUEE (CLICKS REDIRECT TO /partners) */}
+        <WholesalePartnersMarquee />
 
         {/* 2. MAIN SPLIT: UNIFIED DROPDOWN CARD FORM + WORKSHOP BENEFITS */}
         <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">

@@ -42,6 +42,8 @@ const categoryPresets: Record<string, { circleBg: string; arrowBg: string; textC
   "havan-cups": { circleBg: UNIFIED_CIRCLE_BG, arrowBg: UNIFIED_ARROW_BG, textColor: UNIFIED_TEXT_COLOR, art: "chandan-cup" },
   "sambhrani-powder": { circleBg: UNIFIED_CIRCLE_BG, arrowBg: UNIFIED_ARROW_BG, textColor: UNIFIED_TEXT_COLOR, art: "sambrani-powder" },
   "sambrani-powder": { circleBg: UNIFIED_CIRCLE_BG, arrowBg: UNIFIED_ARROW_BG, textColor: UNIFIED_TEXT_COLOR, art: "sambrani-powder" },
+  "bakhoor-powder": { circleBg: UNIFIED_CIRCLE_BG, arrowBg: UNIFIED_ARROW_BG, textColor: UNIFIED_TEXT_COLOR, art: "sambrani-powder" },
+  "bakhoor": { circleBg: UNIFIED_CIRCLE_BG, arrowBg: UNIFIED_ARROW_BG, textColor: UNIFIED_TEXT_COLOR, art: "sambrani-powder" },
   "pooja-essentials": { circleBg: UNIFIED_CIRCLE_BG, arrowBg: UNIFIED_ARROW_BG, textColor: UNIFIED_TEXT_COLOR, art: "diya" },
   "gift-sets": { circleBg: UNIFIED_CIRCLE_BG, arrowBg: UNIFIED_ARROW_BG, textColor: UNIFIED_TEXT_COLOR, art: "gift-set" },
   "family-pack": { circleBg: UNIFIED_CIRCLE_BG, arrowBg: UNIFIED_ARROW_BG, textColor: UNIFIED_TEXT_COLOR, art: "family-pack" },
@@ -118,6 +120,16 @@ const agarbattiSubcategories = [
 ];
 
 export const fallbackCategories: CategoryItem[] = [
+  {
+    name: "Bakhoor Powder",
+    slug: "bakhoor-powder",
+    subtitle: "Aromatic Resin Blends",
+    href: "/shop?category=bakhoor-powder",
+    circleBg: UNIFIED_CIRCLE_BG,
+    arrowBg: UNIFIED_ARROW_BG,
+    textColor: UNIFIED_TEXT_COLOR,
+    art: "sambrani-powder" as const,
+  },
   {
     name: "Agarbatti",
     slug: "agarbatti",
@@ -224,6 +236,59 @@ function getPreset(slug: string, name: string, idx: number) {
   return allPresets[idx % allPresets.length];
 }
 
+export function mergeCategoriesWithDb(dbCategories?: any[]): CategoryItem[] {
+  const topLevelDb = (dbCategories || []).filter(
+    (c) => c && !c.parentId && c.isActive !== false && !c.deletedAt
+  );
+
+  const bySlug = new Map<string, any>();
+  for (const c of topLevelDb) {
+    if (c.slug) bySlug.set(String(c.slug).toLowerCase(), c);
+  }
+
+  const baseItems: CategoryItem[] = fallbackCategories.map((item) => {
+    const dbMatch = bySlug.get(item.slug.toLowerCase());
+    if (dbMatch) {
+      return {
+        ...item,
+        name: dbMatch.name || item.name,
+        subtitle: dbMatch.description || item.subtitle,
+      };
+    }
+    return item;
+  });
+
+  const extraItems: CategoryItem[] = topLevelDb
+    .filter((c) => !fallbackCategories.some((f) => f.slug.toLowerCase() === String(c.slug || "").toLowerCase()))
+    .map((c, idx) => {
+      const preset = getPreset(c.slug || "", c.name || "", idx);
+      return {
+        name: c.name,
+        slug: c.slug,
+        subtitle: c.description || "Sacred Pooja Essentials",
+        href: `/shop?category=${encodeURIComponent(c.slug)}`,
+        circleBg: preset.circleBg,
+        arrowBg: preset.arrowBg,
+        textColor: preset.textColor,
+        art: preset.art,
+      };
+    });
+
+  const combined = [...baseItems, ...extraItems];
+
+  if (topLevelDb.length > 0) {
+    combined.sort((a, b) => {
+      const dbA = bySlug.get(a.slug.toLowerCase());
+      const dbB = bySlug.get(b.slug.toLowerCase());
+      const orderA = typeof dbA?.displayOrder === "number" ? dbA.displayOrder : 999;
+      const orderB = typeof dbB?.displayOrder === "number" ? dbB.displayOrder : 999;
+      return orderA - orderB;
+    });
+  }
+
+  return combined;
+}
+
 export function CategoryStrip() {
   const { dbCategories } = useStore();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -252,18 +317,7 @@ export function CategoryStrip() {
     };
   }, []);
 
-  // Strict canonical 9 categories (eliminates any old legacy database categories)
-  const categories: CategoryItem[] = fallbackCategories.map((item) => {
-    const dbMatch = dbCategories?.find((c) => c.slug === item.slug);
-    if (dbMatch) {
-      return {
-        ...item,
-        name: dbMatch.name || item.name,
-        subtitle: dbMatch.description || item.subtitle,
-      };
-    }
-    return item;
-  });
+  const categories: CategoryItem[] = mergeCategoriesWithDb(dbCategories);
 
   const moveSlider = (targetSlide: number) => {
     const slider = sliderRef.current;

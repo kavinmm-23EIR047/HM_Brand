@@ -38,7 +38,7 @@ function KeyFeatureGrid({ features = [] }: { features?: ProductKeyFeature[] }) {
             className="flex h-12 min-w-0 flex-col items-start justify-center gap-0.5 bg-brand-surface px-2 text-[10px] font-medium leading-tight text-brand-slate transition-colors duration-300 group-hover:bg-brand-surface-warm sm:h-9 sm:flex-row sm:items-center sm:gap-1.5 sm:px-2.5 sm:text-[11px]"
           >
             <Icon aria-hidden="true" className="h-3 w-3 shrink-0 text-brand-primary sm:h-3.5 sm:w-3.5" />
-            <span className="line-clamp-2 w-full [hyphens:auto] sm:line-clamp-1 sm:w-auto sm:min-w-0">{feature.value}</span>
+            <span className="line-clamp-2 w-full [hyphens:auto] sm:w-auto sm:min-w-0 sm:text-[10px] sm:leading-[1.15]">{feature.value}</span>
           </li>
         );
       })}

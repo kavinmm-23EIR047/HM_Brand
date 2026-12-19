@@ -489,19 +489,24 @@ export function DeliveryReachBanner() {
                 >
                   Delivering Across 100+ Districts in <span className="text-brand-primary">South India</span>
                 </h2>
-                <p className="mt-1 font-sans text-xs sm:text-sm leading-snug text-brand-slate font-normal">
-                  Fresh stock packed and dispatched straight from our Coimbatore workshop. Tap a state to view districts.
+                <p className="mt-1.5 font-sans text-xs sm:text-sm leading-relaxed text-brand-slate font-normal">
+                  We have touched 300+ families across South India, bringing pure, soot-free fragrances to daily morning poojas and sacred home rituals. Fresh stock is packed at our Coimbatore workshop and dispatched straight to your doorstep — tap a state to view districts.
                 </p>
               </div>
 
               {/* State Selection Header */}
-              <div className="flex items-center justify-between gap-2 pt-0.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                 <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-brand-ink">
                   COVERED STATES
                 </span>
-                <span className="px-2 py-0.5 rounded-btn bg-brand-primary text-white text-[9px] sm:text-ui-11 font-bold tracking-wide shrink-0 whitespace-nowrap">
-                  6 States &amp; UTs
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="px-2.5 py-0.5 rounded-btn bg-brand-accent/25 border border-brand-accent/50 text-brand-heading text-[9px] sm:text-ui-11 font-bold tracking-wide shrink-0 whitespace-nowrap">
+                    300+ Families Touched
+                  </span>
+                  <span className="px-2 py-0.5 rounded-btn bg-brand-primary text-white text-[9px] sm:text-ui-11 font-bold tracking-wide shrink-0 whitespace-nowrap">
+                    6 States &amp; UTs
+                  </span>
+                </div>
               </div>
             </div>
 

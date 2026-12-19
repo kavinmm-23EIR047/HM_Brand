@@ -8,9 +8,9 @@ const CONE_PRODUCTS = [
     sku: 'HM-CONE-GLORY-45',
     price: 145,
     mrp: 150,
-    shortDescription: '45 Nos Jar · Aromatic Dhoop Cones',
+    shortDescription: '45 Nos Jar · Aromatic Cones',
     description:
-      'HM Brand Glory aromatic dhoop cones (45 pieces / 45 Nos) packaged in a clear plastic jar with a gold tamper-evident seal and green-and-gold label.',
+      'HM Brand Glory aromatic cones (45 pieces / 45 Nos) packaged in a clear plastic jar with a gold tamper-evident seal and green-and-gold label.\n\nCount: 45 Nos Jar\nSize: Height 1.8 inches\nBurning Time: 30+ minutes',
     displayOrder: 1,
   },
   {
@@ -19,9 +19,9 @@ const CONE_PRODUCTS = [
     sku: 'HM-CONE-JAVADU-40',
     price: 145,
     mrp: 150,
-    shortDescription: '40 Nos Jar · Traditional Aromatic Dhoop Cones',
+    shortDescription: '40 Nos Jar · Aromatic Cones',
     description:
-      'HM Brand Javadu traditional aromatic dhoop cones (40 pieces / 40 Nos) packaged in a clear plastic jar with a gold tamper-evident seal and black-and-gold label.',
+      'HM Brand Javadu traditional aromatic cones (40 pieces / 40 Nos) packaged in a clear plastic jar with a gold tamper-evident seal and black-and-gold label.\n\nCount: 40 Nos Jar\nSize: Height 1.8 inches\nBurning Time: 30+ minutes',
     displayOrder: 2,
   },
   {
@@ -30,9 +30,9 @@ const CONE_PRODUCTS = [
     sku: 'HM-CONE-CHANDHAN-40',
     price: 145,
     mrp: 150,
-    shortDescription: '40 Nos Jar · Sandalwood-Scented Dhoop Cones',
+    shortDescription: '40 Nos Jar · Aromatic Cones',
     description:
-      'HM Brand Chandhan sandalwood-scented dhoop cones (40 pieces / 40 Nos) packaged in a clear plastic jar with a gold tamper-evident seal and brown-and-gold label.',
+      'HM Brand Chandhan sandalwood-scented aromatic cones (40 pieces / 40 Nos) packaged in a clear plastic jar with a gold tamper-evident seal and brown-and-gold label.\n\nCount: 40 Nos Jar\nSize: Height 1.8 inches\nBurning Time: 30+ minutes',
     displayOrder: 3,
   },
   {
@@ -41,9 +41,9 @@ const CONE_PRODUCTS = [
     sku: 'HM-CONE-AMORA-45',
     price: 145,
     mrp: 150,
-    shortDescription: '45 Nos Jar · Aromatic Dhoop Cones',
+    shortDescription: '45 Nos Jar · Aromatic Cones',
     description:
-      'HM Brand Amora aromatic dhoop cones (45 pieces / 45 Nos) packaged in a clear plastic jar with a gold tamper-evident seal and purple-and-gold label.',
+      'HM Brand Amora aromatic cones (45 pieces / 45 Nos) packaged in a clear plastic jar with a gold tamper-evident seal and purple-and-gold label.\n\nCount: 45 Nos Jar\nSize: Height 1.8 inches\nBurning Time: 30+ minutes',
     displayOrder: 4,
   },
 ];

@@ -104,11 +104,15 @@ export default function ContactPage() {
                     className="text-brand-slate transition-all duration-300 group-hover:rotate-45 group-hover:text-brand-primary"
                   />
                 </div>
-                <span className="mt-5 block text-[11px] font-bold uppercase tracking-[0.14em] text-brand-accent">
+                <span className="mt-5 block text-xs font-bold uppercase tracking-[0.14em] text-brand-accent sm:text-[13px]">
                   {c.label}
                 </span>
-                <span className="mt-1 block text-base font-bold text-brand-ink">{c.value}</span>
-                <span className="mt-1 block break-all text-xs text-brand-slate">{c.note}</span>
+                <span className="mt-1.5 block text-lg font-bold leading-snug text-brand-ink sm:text-xl">
+                  {c.value}
+                </span>
+                <span className="mt-1.5 block break-all text-sm font-medium leading-snug text-brand-ink/85 sm:text-[15px]">
+                  {c.note}
+                </span>
               </a>
             </RevealItem>
           ))}
