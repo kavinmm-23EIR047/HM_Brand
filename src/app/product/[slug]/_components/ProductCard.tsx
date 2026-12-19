@@ -9,6 +9,7 @@ import { useStore } from "@/components/store";
 import { hasProductRating, type Product } from "@/lib/products";
 import { SacredDiyaSvg } from "@/components/sacred-icons";
 import { ProductKeyFeatures } from "@/components/product-key-features";
+import { ProductImage } from "@/components/product-image";
 
 const FALLBACK_IMAGE = "/images/products/hm_glory_agarbatti.jpg";
 
@@ -67,17 +68,14 @@ export function ProductCard({ product }: { product: Product }) {
           e.currentTarget.style.removeProperty("--zy");
         }}
       >
-        <Link href={`/product/${product.slug}`} className="block h-full w-full" aria-label={`View ${product.name}`}>
+        <Link href={`/product/${product.slug}`} className="relative block h-full w-full" aria-label={`View ${product.name}`}>
           {image ? (
-            <img
+            <ProductImage
               src={image}
               alt={product.name}
-              loading="lazy"
+              sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw"
+              fallbackSrc={FALLBACK_IMAGE}
               className="h-full w-full object-cover [transform-origin:var(--zx,50%)_var(--zy,45%)] [transition:transform_700ms_cubic-bezier(.22,1,.36,1),transform-origin_300ms_ease-out] group-hover:scale-[1.07] [@media(hover:hover)]:group-hover:scale-[1.5]"
-              onError={(e) => {
-                const target = e.currentTarget as HTMLImageElement;
-                if (!target.src.includes("hm_glory_agarbatti")) target.src = FALLBACK_IMAGE;
-              }}
             />
           ) : (
             <div className="flex h-full w-full select-none flex-col items-center justify-center bg-brand-surface-warm p-4 text-center">
@@ -144,18 +142,18 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       {/* Details: every row has a fixed height so all cards in a grid line up evenly */}
-      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
+      <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-4">
         <p className="h-4 truncate text-[10px] font-bold uppercase leading-4 tracking-[0.14em] text-brand-accent sm:text-[11px]">
           {subtitle || " "}
         </p>
 
         <Link href={`/product/${product.slug}`} className="mt-1">
-          <h3 className="line-clamp-2 h-[2.6em] break-words font-sans text-[14px] font-semibold leading-[1.3] text-brand-heading transition-colors group-hover:text-brand-primary sm:text-[15px]">
+          <h3 className="line-clamp-2 break-words font-sans sm:h-[2.6em] text-[14px] font-semibold leading-[1.3] text-brand-heading transition-colors group-hover:text-brand-primary sm:text-[15px]">
             {product.name}
           </h3>
         </Link>
 
-        <div className="mt-1 flex h-4 items-center gap-1 text-xs">
+        <div className={`mt-1 flex h-4 items-center gap-1 text-xs ${hasProductRating(product) || (product.bundleQuantity ?? 0) > 1 ? "" : "max-sm:hidden"}`}>
           {hasProductRating(product) ? (
             <>
               <Star size={12} fill="currentColor" className="text-brand-accent" />
@@ -172,7 +170,7 @@ export function ProductCard({ product }: { product: Product }) {
         <ProductKeyFeatures features={product.keyFeatures} variant="grid" />
 
         {/* Price + action */}
-        <div className="mt-auto flex min-w-0 items-center justify-between gap-2 pt-3">
+        <div className="mt-auto flex min-w-0 items-center justify-between gap-2 pt-2.5 sm:pt-3">
           <div className="min-w-0">
             {effectivePrice > 0 ? (
               <div className="flex flex-wrap items-baseline gap-x-1.5">

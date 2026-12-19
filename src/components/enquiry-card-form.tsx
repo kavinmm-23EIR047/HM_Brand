@@ -64,7 +64,7 @@ function SelectDropdown({
   required?: boolean;
 }) {
   return (
-    <label className="block text-xs font-bold uppercase tracking-wider text-brand-heading">
+    <label className="block min-w-0 text-xs font-bold uppercase tracking-wider text-brand-heading">
       {label}
       {required ? " *" : ""}
       <div className="relative mt-1.5">
@@ -72,7 +72,7 @@ function SelectDropdown({
           required={required}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-11 w-full appearance-none rounded-xl border border-[#DDD3C4] bg-[#FFFEFA] pl-3.5 pr-10 text-sm font-semibold text-brand-ink outline-none transition hover:border-brand-primary/60 focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15 cursor-pointer"
+          className="h-11 w-full min-w-0 appearance-none rounded-xl border border-[#DDD3C4] bg-[#FFFEFA] pl-3.5 pr-10 text-sm font-semibold text-brand-ink outline-none transition hover:border-brand-primary/60 focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/15 cursor-pointer"
         >
           {options.map((opt) => (
             <option key={opt} value={opt}>
@@ -242,7 +242,7 @@ export function EnquiryCardForm({
   const isWholesale = mode === "wholesale";
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#E5DAC8] bg-white shadow-card">
+    <div className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#E5DAC8] bg-white shadow-card">
       {/* Top Differentiating Accent Strip */}
       <div className={`h-1.5 w-full transition-colors ${isWholesale ? "bg-[#C89B3C]" : "bg-brand-primary"}`} />
 
@@ -253,6 +253,7 @@ export function EnquiryCardForm({
             <button
               type="button"
               onClick={() => switchMode("customer")}
+              aria-pressed={!isWholesale}
               className={`flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer sm:text-sm ${
                 !isWholesale
                   ? "bg-brand-primary text-white shadow-2xs"
@@ -260,11 +261,12 @@ export function EnquiryCardForm({
               }`}
             >
               <Headphones size={15} className="shrink-0" />
-              <span className="truncate">Customer Care</span>
+              <span>Customer Care</span>
             </button>
             <button
               type="button"
               onClick={() => switchMode("wholesale")}
+              aria-pressed={isWholesale}
               className={`flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer sm:text-sm ${
                 isWholesale
                   ? "bg-[#C89B3C] text-brand-ink shadow-2xs"
@@ -272,14 +274,14 @@ export function EnquiryCardForm({
               }`}
             >
               <Store size={15} className="shrink-0" />
-              <span className="truncate">Wholesale &amp; Bulk</span>
+              <span>Wholesale &amp; Bulk</span>
             </button>
           </div>
         </div>
       )}
 
       {/* Card Body */}
-      <div className="p-5 sm:p-7">
+      <div className="flex-1 p-4 sm:p-6 lg:p-7">
         {/* Card Header Badge & Title */}
         <div className="mb-4 border-b border-[#F3ECE0] pb-3">
           <span
@@ -538,7 +540,7 @@ export function EnquiryCardForm({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-aval btn-aval-crimson inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-primary px-6 text-xs font-bold uppercase tracking-wider text-white shadow-sm disabled:opacity-60 cursor-pointer"
+                  className="btn-aval btn-aval-crimson inline-flex h-12 min-h-12 w-full shrink-0 items-center sm:w-auto sm:flex-1 justify-center gap-2 rounded-xl bg-brand-primary px-6 text-xs font-bold uppercase tracking-wider text-white shadow-sm disabled:opacity-60 cursor-pointer"
                 >
                   <span>{submitting ? "Submitting..." : "Request Wholesale Rate Card"}</span>
                   <ArrowRight size={15} className="arrow" />
@@ -548,7 +550,7 @@ export function EnquiryCardForm({
                   href={buildWholesaleWhatsAppUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-whatsapp inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm cursor-pointer"
+                  className="btn-whatsapp inline-flex h-12 min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl px-5 sm:w-auto text-xs font-bold uppercase tracking-wider text-white shadow-sm cursor-pointer"
                 >
                   <MessageCircle size={15} />
                   <span>Direct WhatsApp</span>

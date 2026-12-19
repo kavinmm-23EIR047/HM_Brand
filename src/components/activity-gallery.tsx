@@ -55,6 +55,7 @@ export function ActivityGallery({ photos }: { photos: GalleryPhoto[] }) {
                 src={photo.src}
                 alt={photo.alt}
                 fill
+                quality={90}
                 sizes={i === 0 ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 1024px) 50vw, 25vw"}
                 className="object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105"
               />
@@ -116,10 +117,10 @@ export function ActivityGallery({ photos }: { photos: GalleryPhoto[] }) {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl border border-white/20 bg-white"
+              className="w-full max-w-6xl border border-white/20 bg-white"
             >
-              <div className="relative aspect-[4/3] max-h-[72vh] w-full bg-black">
-                <Image src={active.src} alt={active.alt} fill sizes="(max-width: 1024px) 100vw, 900px" className="object-contain" />
+              <div className="relative aspect-[4/3] max-h-[80vh] w-full bg-black">
+                <Image src={active.src} alt={active.alt} fill quality={90} sizes="100vw" className="object-contain" />
               </div>
               <figcaption className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
                 <span>

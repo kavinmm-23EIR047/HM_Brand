@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  ChevronUp,
   MessageCircle,
   PhoneCall,
   Phone,
@@ -407,8 +408,9 @@ function ChatbotWidgetContent() {
   const [callLog, setCallLog] = useState<Array<{ who: 'user' | 'ai'; text: string; products?: any[]; categories?: any[]; contactActions?: any[]; lang?: 'ta-IN' | 'en-IN' }>>([]);
 
   const callTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const logEndRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const chatScrollRef = useRef<HTMLDivElement>(null);
+  const callScrollRef = useRef<HTMLDivElement>(null);
   const historyRef = useRef<Array<{ role: 'user' | 'assistant'; content: string }>>([]);
   // Lets the voice agent add a product the customer named ("add Rose")
   const addToCartRef = useRef<((item: { slug: string; name: string; price: number }) => void) | null>(null);
@@ -465,6 +467,7 @@ function ChatbotWidgetContent() {
       if (data.action === 'add_to_cart' && data.addProduct) {
         addToCartRef.current?.(data.addProduct);
       } else if (data.action === 'open_cart') {
+        setIsOpen(false);
         setIsCartOpen(true);
       } else if (data.action === 'checkout') {
         window.location.href = '/checkout';
@@ -478,8 +481,74 @@ function ChatbotWidgetContent() {
   const voice = useVoiceAgent({ lang: recLang, muted: isMuted, ask: askAgent });
 
   useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [callLog, voice.state]);
+    const openAssistant = () => {
+      setIsOpen(true);
+      setIsMinimized(false);
+      setActiveTab('chat');
+    };
+    window.addEventListener('hm:open-assistant', openAssistant);
+    return () => window.removeEventListener('hm:open-assistant', openAssistant);
+  }, []);
+
+  // Keep the mobile panel within the visible viewport when the keyboard opens.
+  useEffect(() => {
+    if (!isOpen || isMinimized) return;
+    const panel = panelRef.current;
+    const mobile = window.matchMedia('(max-width: 639px)');
+    const viewport = window.visualViewport;
+    let previousOverflow: string | undefined;
+    let previousRootOverflow: string | undefined;
+    let frame = 0;
+    const update = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        if (mobile.matches) {
+          if (previousOverflow === undefined) {
+            previousOverflow = document.body.style.overflow;
+            previousRootOverflow = document.documentElement.style.overflow;
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+          }
+          if (viewport && panel) {
+            panel.style.setProperty('--chat-viewport-height', `${viewport.height}px`);
+            panel.style.setProperty('--chat-viewport-top', `${viewport.offsetTop}px`);
+          }
+        } else {
+          if (previousOverflow !== undefined) {
+            document.body.style.overflow = previousOverflow;
+            document.documentElement.style.overflow = previousRootOverflow ?? '';
+            previousOverflow = undefined;
+            previousRootOverflow = undefined;
+          }
+          panel?.style.removeProperty('--chat-viewport-height');
+          panel?.style.removeProperty('--chat-viewport-top');
+        }
+      });
+    };
+    update();
+    mobile.addEventListener('change', update);
+    window.addEventListener('resize', update);
+    viewport?.addEventListener('resize', update);
+    viewport?.addEventListener('scroll', update);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      mobile.removeEventListener('change', update);
+      window.removeEventListener('resize', update);
+      viewport?.removeEventListener('resize', update);
+      viewport?.removeEventListener('scroll', update);
+      if (previousOverflow !== undefined) document.body.style.overflow = previousOverflow;
+      if (previousRootOverflow !== undefined) document.documentElement.style.overflow = previousRootOverflow;
+      panel?.style.removeProperty('--chat-viewport-height');
+      panel?.style.removeProperty('--chat-viewport-top');
+    };
+  }, [isOpen, isMinimized]);
+
+  useEffect(() => {
+    if (isOpen && !isMinimized && activeTab === 'call' && callState === 'connected') {
+      const scroller = callScrollRef.current;
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    }
+  }, [callLog, voice.state, isOpen, isMinimized, activeTab, callState]);
 
   // ── Soft Incoming Call Ringtone ──
   useEffect(() => {
@@ -495,7 +564,8 @@ function ChatbotWidgetContent() {
   // Auto-scroll chat messages
   useEffect(() => {
     if (isOpen && !isMinimized && activeTab === 'chat') {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      const scroller = chatScrollRef.current;
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
     }
   }, [messages, isOpen, isMinimized, activeTab]);
 
@@ -613,6 +683,7 @@ function ChatbotWidgetContent() {
       if (data.action === 'add_to_cart' && data.addProduct) {
         addToCartRef.current?.(data.addProduct);
       } else if (data.action === 'open_cart') {
+        setIsOpen(false);
         setIsCartOpen(true);
       } else if (data.action === 'checkout') {
         window.location.href = '/checkout';
@@ -672,6 +743,7 @@ function ChatbotWidgetContent() {
 
   const handleUserSelection = async (actionValue: string, labelText?: string) => {
     if (actionValue === 'cart') {
+      setIsOpen(false);
       setIsCartOpen(true);
       return;
     }
@@ -742,70 +814,42 @@ function ChatbotWidgetContent() {
   };
   addToCartRef.current = handleAddToCart;
 
-  // Open Call modal directly from floating trigger
-  const openCallIndividually = () => {
+  const openLauncher = (tab: 'chat' | 'call') => {
     setIsOpen(true);
     setIsMinimized(false);
-    setActiveTab('call');
-    setCallState('incoming');
-  };
-
-  // Open Chat modal directly from floating trigger
-  const openChatIndividually = () => {
-    setIsOpen(true);
-    setIsMinimized(false);
-    setActiveTab('chat');
+    setActiveTab(tab);
+    if (tab === 'call') setCallState('incoming');
   };
 
   return (
     <>
-      {/* ──────────────────────────────────────────────────────────
-          FLOATING DUAL LAUNCHERS: CHAT & CALL INDIVIDUALLY
-      ────────────────────────────────────────────────────────── */}
+      {/* Floating launchers: round icons on phones (sitting above the bottom
+          nav), short labelled pills from tablet width up. */}
       {!isOpen && (
-        <div className="fixed bottom-24 md:bottom-8 right-4 md:right-8 z-40 flex items-center gap-2.5 animate-fade-in">
-          {/* 1. Dedicated AI Voice Call Button */}
+        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-3 z-40 flex flex-col items-end gap-2 sm:flex-row sm:items-center lg:bottom-6 lg:right-6">
           <button
-            onClick={openCallIndividually}
-            className="group relative flex items-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white rounded-btn shadow-2xl border-2 border-emerald-300/60 transition-all transform hover:scale-105 active:scale-95"
-            aria-label="Start AI Voice Call"
-            title="Start voice consultation with HM AI Voice Agent"
+            type="button"
+            onClick={() => openLauncher('call')}
+            aria-label="Start AI voice call"
+            title="Talk to our AI voice assistant"
+            className="relative inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-emerald-700 text-white shadow-lg ring-2 ring-white transition hover:bg-emerald-800 active:scale-95 sm:h-10 sm:w-auto sm:px-4"
           >
-            <div className="w-8 h-8 rounded-btn bg-white text-emerald-700 flex items-center justify-center shrink-0 shadow-md">
-              <PhoneCall className="w-4 h-4 text-emerald-700 animate-phone-ring" />
-            </div>
-            <div className="text-left hidden sm:block">
-              <span className="block text-[9.5px] uppercase tracking-wider font-extrabold text-emerald-200">
-                Voice Assistant
-              </span>
-              <span className="block text-xs font-bold leading-tight">
-                AI Voice Call
-              </span>
-            </div>
-            <span className="absolute -top-1 -right-1 flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-btn bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-btn h-3 w-3 bg-emerald-300"></span>
+            <PhoneCall className="h-4 w-4 shrink-0" />
+            <span className="hidden text-xs font-bold sm:inline">Voice call</span>
+            <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300" />
             </span>
           </button>
-
-          {/* 2. Dedicated Text Chatbot Button */}
           <button
-            onClick={openChatIndividually}
-            className="group relative flex items-center gap-2 px-3.5 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-[#9E1830] to-[#7A1224] hover:from-[#871328] hover:to-[#630E1D] text-white rounded-btn shadow-2xl border-2 border-[#C89B3C]/60 transition-all transform hover:scale-105 active:scale-95"
-            aria-label="Open Text Chatbot"
-            title="Chat with HM Fragrance Assistant"
+            type="button"
+            onClick={() => openLauncher('chat')}
+            aria-label="Chat with HM assistant"
+            title="Chat with our assistant"
+            className="inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-[#9E1830] text-white shadow-lg ring-2 ring-white transition hover:bg-[#7A1224] active:scale-95 sm:h-10 sm:w-auto sm:px-4"
           >
-            <div className="w-8 h-8 rounded-btn bg-[#FFFDF8] text-[#9E1830] flex items-center justify-center shrink-0 shadow-md">
-              <MessageCircle className="w-4 h-4 text-[#9E1830]" />
-            </div>
-            <div className="text-left hidden sm:block">
-              <span className="block text-[9.5px] uppercase tracking-wider font-extrabold text-[#DFB75A]">
-                Customer Help
-              </span>
-              <span className="block text-xs font-bold leading-tight">
-                Chat With Us
-              </span>
-            </div>
+            <MessageCircle className="h-4 w-4 shrink-0" />
+            <span className="hidden text-xs font-bold sm:inline">Chat</span>
           </button>
         </div>
       )}
@@ -815,52 +859,74 @@ function ChatbotWidgetContent() {
       ────────────────────────────────────────────────────────── */}
       {isOpen && (
         <div
-          className={`fixed z-50 transition-all duration-300 ${
+          ref={panelRef}
+          role="dialog"
+          aria-label="HM Fragrance Help"
+          onClick={(event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const link = (event.target as Element).closest('a[href]');
+            if (link?.getAttribute('href')?.startsWith('/')) setIsOpen(false);
+          }}
+          className={`fixed z-50 ${
             isMinimized
-              ? 'bottom-24 md:bottom-8 right-4 md:right-8 w-72 h-14 rounded-3xl border-2 border-[#C89B3C]/50'
+              ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-3 w-[min(17.5rem,calc(100vw-1.5rem))] rounded-full border border-[#C89B3C]/60 lg:bottom-6 lg:right-6'
               : activeTab === 'call'
-                ? 'z-[130] inset-0 h-[100dvh] w-full sm:inset-auto sm:bottom-8 sm:right-8 sm:h-[680px] sm:max-h-[90vh] sm:w-[390px] sm:rounded-[28px] sm:border-4 sm:border-[#302923]'
-                : 'bottom-20 md:bottom-8 right-3 md:right-8 w-[calc(100vw-24px)] sm:w-[430px] h-[640px] max-h-[90vh] rounded-3xl border-2 border-[#C89B3C]/50'
-          } bg-[#FFFDF8] shadow-2xl flex flex-col overflow-hidden`}
+                ? 'z-[130] inset-x-0 top-[var(--chat-viewport-top,0px)] h-[var(--chat-viewport-height,100dvh)] w-full sm:inset-auto sm:bottom-20 sm:right-3 sm:h-[min(680px,calc(100dvh-6rem))] sm:w-[390px] sm:rounded-[28px] sm:border-4 sm:border-[#302923] lg:bottom-8 lg:right-8 lg:max-h-[90vh]'
+                : 'z-[130] inset-x-0 top-[var(--chat-viewport-top,0px)] h-[var(--chat-viewport-height,100dvh)] w-full sm:inset-auto sm:bottom-20 sm:right-3 sm:h-[min(640px,calc(100dvh-6rem))] sm:w-[430px] sm:rounded-3xl sm:border-2 sm:border-[#C89B3C]/50 lg:bottom-8 lg:right-8 lg:max-h-[90vh]'
+          } bg-[#FFFDF8] shadow-2xl flex min-h-0 flex-col overflow-hidden overscroll-none`}
         >
           {/* Header Bar (hidden while the full phone-style call screen is showing) */}
           {(isMinimized || activeTab !== 'call') && (
-          <div className="bg-gradient-to-r from-[#9E1830] via-[#851428] to-[#6E0F20] text-white p-3 sm:p-3.5 flex items-center justify-between shadow-md shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className={`bg-gradient-to-r from-[#9E1830] via-[#851428] to-[#6E0F20] text-white flex items-center justify-between gap-2 shadow-md shrink-0 ${
+            isMinimized ? 'py-2 pl-2 pr-2.5' : 'px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-3.5'
+          }`}>
+            <div
+              className={`flex flex-1 items-center gap-2.5 min-w-0 ${isMinimized ? 'cursor-pointer' : ''}`}
+              onClick={isMinimized ? () => setIsMinimized(false) : undefined}
+            >
               <div className="relative w-8 h-8 rounded-full bg-[#FFFDF8] p-1 border border-[#DFB75A] shrink-0">
                 <Image
                   src="/images/brand_logo_gold_transparent.png"
                   alt="HM Brand"
                   fill
+                  sizes="32px"
                   className="object-contain p-0.5"
                 />
               </div>
               <div className="min-w-0">
-                <h3 className="font-serif text-xs sm:text-sm font-bold tracking-wide flex items-center gap-1.5 text-white truncate">
-                  <span>{activeTab === 'call' ? 'HM AI Voice Agent' : 'HM Fragrance Help'}</span>
+                <h3 className="font-serif text-xs sm:text-sm font-bold tracking-wide flex items-center gap-1.5 text-white min-w-0">
+                  <span className="truncate">
+                    {isMinimized
+                      ? activeTab === 'call' ? 'Voice assistant' : 'HM Help'
+                      : activeTab === 'call' ? 'HM AI Voice Agent' : 'HM Fragrance Help'}
+                  </span>
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 </h3>
                 <p className="text-[10px] text-[#DFB75A] font-medium truncate">
-                  Peelamedu, Coimbatore Workshop
+                  {isMinimized ? 'Tap to continue' : 'Peelamedu, Coimbatore Workshop'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[#FAF7F0] shrink-0">
+            <div className="flex items-center gap-1 text-[#FAF7F0] shrink-0">
               <button
+                type="button"
                 onClick={() => setIsMinimized(!isMinimized)}
-                className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
+                className="p-1.5 rounded-full hover:bg-white/10 transition-colors"
                 title={isMinimized ? 'Expand' : 'Minimize'}
+                aria-label={isMinimized ? 'Expand' : 'Minimize'}
               >
-                <Minus size={16} />
+                {isMinimized ? <ChevronUp size={16} /> : <Minus size={16} />}
               </button>
               <button
                 onClick={() => {
                   handleEndCall();
                   setIsOpen(false);
                 }}
-                className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
+                type="button"
+                className="p-1.5 rounded-full hover:bg-white/10 transition-colors"
                 title="Close"
+                aria-label="Close"
               >
                 <X size={16} />
               </button>
@@ -940,6 +1006,7 @@ function ChatbotWidgetContent() {
                     else if (voice.state === 'speaking') voice.stop();
                     else voice.startRecording();
                   }}
+                  conversationRef={callScrollRef}
                 >
                   <div className="space-y-2.5">
                         {callLog.map((m, i) => (
@@ -975,7 +1042,6 @@ function ChatbotWidgetContent() {
                             </div>
                           </div>
                         )}
-                        <div ref={logEndRef} />
                   </div>
                 </VoiceCallScreen>
               ) : (
@@ -983,7 +1049,7 @@ function ChatbotWidgetContent() {
                     MODE 2: CLEAN TEXT CHATBOT VIEW
                 ────────────────────────────────────────────────────────── */
                 <>
-                  <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs font-sans bg-gradient-to-b from-[#FFFDF8] via-[#FAF7F0] to-[#FFFDF8]">
+                  <div ref={chatScrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 text-xs font-sans bg-gradient-to-b from-[#FFFDF8] via-[#FAF7F0] to-[#FFFDF8]">
                     {/* Direct Contact Bar */}
                     <div className="p-2.5 bg-white rounded-xl border border-[#EAE1D3] shadow-2xs flex items-center justify-between gap-2 text-[11px]">
                       <span className="text-[#4A3F35] font-medium">Prefer voice or WhatsApp?</span>
@@ -1067,20 +1133,19 @@ function ChatbotWidgetContent() {
                       </div>
                     )}
 
-                    <div ref={messagesEndRef} />
                   </div>
 
                   {/* Input Form */}
                   <form
                     onSubmit={handleSendMessage}
-                    className="p-3 bg-white border-t border-[#EAE1D3] flex items-center gap-2 shrink-0"
+                    className="px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 bg-white border-t border-[#EAE1D3] flex items-center gap-2 shrink-0"
                   >
                     <input
                       type="text"
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
                       placeholder="Ask about rose agarbatti, camphor, burn time..."
-                      className="flex-1 px-3.5 py-2.5 bg-[#FAF7F0] border border-[#EAE1D3] rounded-btn text-xs text-[#302923] placeholder:text-[#A8A29E] focus:outline-none focus:border-[#9E1830]"
+                      className="min-w-0 flex-1 px-3.5 py-2.5 bg-[#FAF7F0] border border-[#EAE1D3] rounded-btn text-base sm:text-xs text-[#302923] placeholder:text-[#A8A29E] focus:outline-none focus:border-[#9E1830]"
                     />
                     <button
                       type="submit"

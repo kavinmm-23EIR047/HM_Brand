@@ -3,247 +3,272 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, MessageCircle, X } from "lucide-react";
+import { ArrowRight, PlayCircle } from "lucide-react";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import { RitualArt, type Kind } from "@/components/illustrations/RitualArt";
 import { Reveal, RevealGroup, RevealItem, SplitHeading } from "@/components/motion/reveal";
-import { GALLERY_PHOTOS, PHOTO_HELPING, PHOTO_KHADI, PHOTO_STICKS, PHOTO_TEAM } from "@/lib/workshop-gallery";
-import { ActivityGallery } from "@/components/activity-gallery";
-import { AboutPartnersSection } from "@/components/partners-showcase";
-import { CONTACT_WHATSAPP_NUMBER } from "@/lib/contact-info";
+import { PartnersSlider } from "@/components/partners-showcase";
 
-const MAKES: { name: string; line: string; href: string; art: Kind }[] = [
-  { name: "Agarbatti", line: "Rolled on real bamboo, in the fragrances you grew up with.", href: "/shop?category=agarbatti", art: "incense" },
-  { name: "Camphor", line: "Pure Bhimseni camphor that burns clean for aarti.", href: "/shop?category=camphor", art: "camphor" },
-  { name: "Sambrani", line: "Cup sambrani and powder for that thick, soft temple smoke.", href: "/shop?category=sambrani-powder", art: "sambrani-powder" },
-  { name: "Dhoop Sticks", line: "Bambooless dhoop for a slow, deep fragrance.", href: "/shop?category=dhoop-stick", art: "dhoop-stick" },
+/**
+ * Every photo on this page is used exactly once; near-duplicate shots are left out.
+ * All photos come from the client's "ALL stall photos" Drive folder (factory + stalls),
+ * cleaned up for clarity (local contrast, denoise, sharpen) and served at quality 90.
+ */
+const dir = "/images/about";
+const Q = 90;
+
+type Shot = { src: string; alt: string; title: string; line: string };
+
+/* 1. Inside our factory */
+const FACTORY_LEAD: Shot = {
+  src: `${dir}/factory-drying.webp`,
+  alt: "Worker laying freshly rolled agarbatti sticks out in long rows to dry on the factory floor",
+  title: "Every stick dries in the open",
+  line: "Fresh sticks are laid out in long rows, bundle by bundle, and left to dry slowly. Nobody rushes this part.",
+};
+
+const FACTORY_FLOW: Shot[] = [
+  {
+    src: `${dir}/factory-raw-material.webp`,
+    alt: "Sacks of raw material stacked inside the HM manufacturing unit",
+    title: "It starts with the sack",
+    line: "Raw materials, kept right beside the work.",
+  },
+  {
+    src: `${dir}/factory-rolling.webp`,
+    alt: "Agarbatti drying rows in front with workers at rolling stations behind",
+    title: "Rolled by our team",
+    line: "Many hands, one careful rhythm.",
+  },
+  {
+    src: `${dir}/factory-crates.webp`,
+    alt: "Rows of stacked crates on the factory floor with workers in the background",
+    title: "Stacked and waiting",
+    line: "Next stop: packing, then your home.",
+  },
+  {
+    src: `${dir}/factory-shed.webp`,
+    alt: "Wide view of the HM manufacturing shed with stock stacked along the walls",
+    title: "Our unit",
+    line: "Big, busy and always smelling good.",
+  },
 ];
 
-const IN_THE_PACKET = ["Loban and guggul tree resins", "Dried flower and herb powders", "Natural jigat bark binder", "Real bamboo sticks"];
-const NEVER_IN_IT = ["Charcoal dust to make it burn faster", "Sharp synthetic perfume", "Chemical solvents", "Anything we wouldn't light at home"];
+/* 3. From our stall to your pooja room */
+const PROCESS: Shot[] = [
+  {
+    src: `${dir}/stall-setup.webp`,
+    alt: "Brightly decorated HM Brand stall at an exhibition with the team and visitors",
+    title: "We come to you",
+    line: "Lights on, garlands up. We set up at expos and fairs near you, so you can meet the people behind every packet.",
+  },
+  {
+    src: `${dir}/smell-first.webp`,
+    alt: "HM Brand team member handing an agarbatti stick to a visitor to smell",
+    title: "Smell before you buy",
+    line: "Pick up a stick and take a sniff. Not quite right? We'll happily hand you another.",
+  },
+  {
+    src: `${dir}/help-choose.webp`,
+    alt: "HM Brand team member explaining an agarbatti pack to two visitors at the stall",
+    title: "Let's find your fragrance",
+    line: "Soft floral for mornings, rich loban for Friday pooja? Tell us how you pray and we'll match the pack.",
+  },
+  {
+    src: `${dir}/take-home.webp`,
+    alt: "HM Brand team handing a bag of products to smiling customers beside the Agam mascot",
+    title: "Take it home, come back anytime",
+    line: "Reorder at our next stall, on WhatsApp, or right here online. We're always just a message away.",
+  },
+];
+
+const FOUNDER_REEL = "https://www.instagram.com/dravid_khannaa/reel/DZj2JcgJ_NM/";
+
+const zoom =
+  "object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]";
+
+function PhotoCaption({ shot, large = false }: { shot: Shot; large?: boolean }) {
+  return (
+    <div className="absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-black/80 via-black/40 to-transparent px-3 pb-3 pt-12 text-white sm:px-4 sm:pb-4">
+      <h3 className={`font-brand font-bold uppercase tracking-wide ${large ? "text-base sm:text-xl" : "text-xs sm:text-sm"}`}>
+        {shot.title}
+      </h3>
+      <p className={`mt-0.5 leading-snug text-white/85 ${large ? "text-xs sm:text-sm" : "hidden text-xs sm:block"}`}>
+        {shot.line}
+      </p>
+    </div>
+  );
+}
 
 export default function AboutPage() {
-  const whatsapp = `https://wa.me/${CONTACT_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    "Vanakkam HM Brand, I read your story and have a question."
-  )}`;
-
   return (
     <div className="flex min-h-screen w-full max-w-full flex-col justify-between overflow-x-clip bg-brand-surface font-sans text-brand-ink">
       <Navigation />
 
       <main className="w-full max-w-full overflow-x-clip">
-        {/* 1. HERO */}
+        {/* 1. INSIDE OUR FACTORY */}
         <section className="border-b border-brand-border py-10 sm:py-16 lg:py-20">
-          <div className="page-container grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-            <div>
-              <span className="eyebrow">Our story</span>
-              <SplitHeading
-                as="h1"
-                text="Incense you can sit next to."
-                className="mt-2 font-brand text-2xl font-bold uppercase leading-[1.15] tracking-wide text-brand-heading sm:text-4xl"
-              />
-              <Reveal delay={0.15}>
-                <p className="mt-3 max-w-md text-xs leading-relaxed text-brand-slate sm:text-sm">
-                  Handcrafted in Peelamedu, Coimbatore using pure tree resins and flower powders.
-                </p>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link href="/shop" className="btn-primary min-h-12 gap-2 px-6 text-xs uppercase">
-                    Shop our range <ArrowRight size={15} className="btn-arrow" />
-                  </Link>
-                  <Link href="/craftsmanship" className="btn-box min-h-12 px-6 text-xs">
-                    How we make it
-                  </Link>
-                </div>
+          <div className="page-container">
+            <div className="mb-8 flex flex-col gap-5 sm:mb-12 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <span className="eyebrow">Inside our factory</span>
+                <SplitHeading
+                  as="h1"
+                  text="Made in Coimbatore. Met in person."
+                  className="mt-2 font-brand text-2xl font-bold uppercase leading-[1.15] tracking-wide text-brand-heading sm:text-4xl"
+                />
+                <Reveal delay={0.15}>
+                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-brand-slate sm:text-base">
+                    Before a packet reaches your pooja room, it passes through a lot of caring hands. This is where
+                    that happens: no fancy machines, just real people doing honest work every day.
+                  </p>
+                </Reveal>
+              </div>
+              <Reveal delay={0.2}>
+                <Link href="/shop" className="btn-primary min-h-12 gap-2 px-6 text-xs uppercase">
+                  Shop our range <ArrowRight size={15} className="btn-arrow" />
+                </Link>
               </Reveal>
             </div>
 
-            {/* Photo mosaic: three real activity photos, one framed in gold */}
-            <Reveal
-              direction="left"
-              className="grid h-[380px] grid-cols-5 grid-rows-2 gap-3 pb-3 pr-3 min-[480px]:h-[460px] sm:gap-4 lg:h-[520px]"
-            >
-              <div className="photo-frame group relative col-span-3 row-span-2 overflow-hidden">
-                <Image src={PHOTO_TEAM.src} alt={PHOTO_TEAM.alt} fill priority sizes="(max-width: 1024px) 60vw, 30vw" className="object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
-                <span className="frame-tag">Our team</span>
-              </div>
-              <div className="group relative col-span-2 overflow-hidden border border-brand-ink bg-brand-ink">
-                <Image src={PHOTO_STICKS.src} alt={PHOTO_STICKS.alt} fill sizes="(max-width: 1024px) 40vw, 20vw" className="object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
-                <span className="frame-tag">Lit to smell</span>
-              </div>
-              <div className="group relative col-span-2 overflow-hidden border border-brand-ink bg-brand-ink">
-                <Image src={PHOTO_KHADI.src} alt={PHOTO_KHADI.alt} fill sizes="(max-width: 1024px) 40vw, 20vw" className="object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105" />
-                <span className="frame-tag">Khadi India expo</span>
-              </div>
-            </Reveal>
+            {/* Bento: one large photo + four tiles, short caption on each */}
+            <div className="grid gap-3 sm:gap-4 lg:h-[600px] lg:grid-cols-4 lg:grid-rows-2">
+              <Reveal className="lg:col-span-2 lg:row-span-2">
+                <div className="group relative aspect-[4/3] h-full w-full overflow-hidden border border-brand-ink bg-brand-ink lg:aspect-auto">
+                  <Image
+                    src={FACTORY_LEAD.src}
+                    alt={FACTORY_LEAD.alt}
+                    fill
+                    priority
+                    quality={Q}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className={zoom}
+                  />
+                  <PhotoCaption shot={FACTORY_LEAD} large />
+                </div>
+              </Reveal>
+
+              <RevealGroup stagger={0.08} className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-2 lg:row-span-2 lg:grid-rows-2">
+                {FACTORY_FLOW.map((shot) => (
+                  <RevealItem key={shot.src} className="h-full">
+                    <div className="group relative aspect-[4/3] h-full w-full overflow-hidden border border-brand-ink bg-brand-ink lg:aspect-auto">
+                      <Image src={shot.src} alt={shot.alt} fill quality={Q} sizes="(max-width: 1024px) 50vw, 25vw" className={zoom} />
+                      <PhotoCaption shot={shot} />
+                    </div>
+                  </RevealItem>
+                ))}
+              </RevealGroup>
+            </div>
           </div>
         </section>
 
-        {/* 2. A NOTE FROM US */}
-        <section className="py-14 sm:py-20">
-          <div className="page-container grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <Reveal className="lg:col-span-7">
-              <span className="eyebrow">Why we started</span>
-              <blockquote className="mt-4 border-l-4 border-brand-primary pl-4 font-brand text-lg font-bold leading-snug text-brand-heading sm:pl-6 sm:text-2xl">
-                &ldquo;Gentle agarbatti smoke your family can sit beside.&rdquo;
-              </blockquote>
-              <p className="mt-4 text-xs leading-relaxed text-brand-slate sm:text-sm">
-                Hand-rolled on real bamboo with loban, guggul, and dried flower powders — never sharp synthetic fumes.
-              </p>
-              <p className="mt-5 font-script text-xl text-brand-primary">&mdash; HM Brand, Peelamedu</p>
-            </Reveal>
-
-            {/* Photo: a real moment at our stall */}
-            <Reveal direction="left" delay={0.15} className="pb-3 pr-3 lg:col-span-5">
-              <div className="photo-frame group relative aspect-[4/5] overflow-hidden sm:aspect-[4/3] lg:aspect-[4/5]">
+        {/* 2. FOUNDER & CEO */}
+        <section className="bg-brand-surface-warm py-14 sm:py-20">
+          <div className="page-container grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            <Reveal direction="right" className="mx-auto w-full max-w-[200px] pb-3 pr-3 sm:max-w-[260px] lg:col-span-4 lg:max-w-none">
+              <div className="photo-frame group relative aspect-[4/5] overflow-hidden">
                 <Image
-                  src={PHOTO_HELPING.src}
-                  alt={PHOTO_HELPING.alt}
+                  src="/images/founder/dravid-khannaa.webp"
+                  alt="Dravid Khannaa M, Founder and CEO of HM Agarbattis"
                   fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover transition-transform duration-[1100ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-105"
+                  quality={Q}
+                  sizes="(max-width: 1024px) 80vw, 33vw"
+                  className={`${zoom} object-[50%_30%]`}
                 />
-                <span className="frame-tag">{PHOTO_HELPING.caption}</span>
+                <span className="frame-tag">Founder &amp; CEO</span>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.15} className="lg:col-span-8">
+              <span className="eyebrow">A note from our founder</span>
+              <blockquote className="mt-4 border-l-4 border-brand-primary pl-4 font-brand text-xl font-bold leading-snug text-brand-heading sm:pl-6 sm:text-3xl">
+                &ldquo;Agarbatti should calm a room, not choke it.&rdquo;
+              </blockquote>
+              <div className="mt-6 max-w-2xl space-y-4 text-sm leading-relaxed text-brand-slate sm:text-base">
+                <p>Vanakkam!</p>
+                <p>
+                  In most homes, lighting a lamp and a stick of agarbatti is how the day slows down. But too many
+                  sticks today leave a headache instead of peace. So we make ours the honest way: real resins,
+                  flower powders and real bamboo, and nothing we wouldn&rsquo;t light in our own home.
+                </p>
+                <p>
+                  You&rsquo;ll often find me at our stall, handing someone a stick to smell. That little smile when
+                  they like it is still my favourite part of the job.
+                </p>
+                <p>
+                  We&rsquo;re building India&rsquo;s conscious spiritual FMCG brand, one honest packet at a time.
+                  Thank you for being part of it.
+                </p>
+              </div>
+              <div className="mt-7 flex flex-wrap items-end justify-between gap-4 border-t border-brand-border pt-5">
+                <div>
+                  <p className="font-script text-3xl text-brand-primary">Dravid Khannaa M</p>
+                  <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-brand-slate">
+                    Founder &amp; CEO,{" "}
+                    <a
+                      href="https://www.instagram.com/hmagarbatti5/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-brand-primary underline-offset-2 hover:underline"
+                    >
+                      @hmagarbatti5
+                    </a>
+                  </p>
+                </div>
+                <a href={FOUNDER_REEL} target="_blank" rel="noreferrer" className="btn-box min-h-11 gap-2 px-5 text-xs">
+                  <PlayCircle size={15} /> Watch his story
+                </a>
               </div>
             </Reveal>
           </div>
         </section>
 
-        {/* 3. WHAT WE MAKE */}
-        <section className="border-y border-brand-border bg-brand-surface-warm py-14 sm:py-20">
+        {/* 3. FROM OUR STALL TO YOUR POOJA ROOM */}
+        <section className="border-t border-brand-border py-14 sm:py-20">
           <div className="page-container">
-            <div className="mb-8 flex items-end justify-between gap-4 sm:mb-10">
-              <div>
-                <span className="eyebrow">What we make</span>
-                <SplitHeading
-                  text="Four things, made well"
-                  className="mt-2 font-brand text-2xl font-bold uppercase tracking-wide text-brand-heading sm:text-4xl"
-                />
-              </div>
+            <div className="mb-8 max-w-2xl sm:mb-12">
+              <span className="eyebrow">How it works</span>
+              <SplitHeading
+                text="From our stall to your pooja room"
+                className="mt-2 font-brand text-2xl font-bold uppercase tracking-wide text-brand-heading sm:text-4xl"
+              />
+              <p className="mt-3 text-xs leading-relaxed text-brand-slate sm:text-sm">
+                We&rsquo;d much rather meet you than just sell to you. Here&rsquo;s what that looks like.
+              </p>
             </div>
 
-            <RevealGroup stagger={0.08} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {MAKES.map((item) => (
-                <RevealItem key={item.name} className="h-full">
-                  <Link
-                    href={item.href}
-                    className="tile-sweep group flex h-full flex-col border border-brand-border bg-white p-3 transition-colors hover:border-brand-primary sm:p-5"
-                  >
-                    <div className="relative aspect-[4/3] overflow-hidden bg-brand-primary">
-                      <RitualArt
-                        kind={item.art}
-                        className="h-full w-full p-2 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
+            <RevealGroup stagger={0.12} className="grid grid-cols-2 auto-rows-fr gap-2.5 sm:gap-4">
+              {PROCESS.map((step, i) => (
+                <RevealItem key={step.src} className="h-full min-w-0">
+                  <article className="group flex h-full flex-col border border-brand-border bg-white transition-colors hover:border-brand-primary">
+                    <div className="relative aspect-[4/3] overflow-hidden bg-brand-ink sm:aspect-[2/1] lg:aspect-[5/2]">
+                      <Image
+                        src={step.src}
+                        alt={step.alt}
+                        fill
+                        quality={Q}
+                        sizes="(max-width: 640px) 48vw, 50vw"
+                        className={zoom}
                       />
+                      <span className="absolute left-0 top-0 z-[2] flex h-7 w-7 items-center justify-center bg-brand-primary font-brand text-xs font-bold text-white sm:h-10 sm:w-10 sm:text-base">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
                     </div>
-                    <div className="mt-4 flex items-center justify-between gap-2">
-                      <h3 className="font-brand text-sm font-bold uppercase tracking-wide text-brand-heading transition-colors group-hover:text-white sm:text-lg">
-                        {item.name}
+                    <div className="flex flex-1 flex-col justify-center p-2.5 sm:p-4">
+                      <h3 className="font-brand text-sm font-bold uppercase tracking-wide text-brand-heading sm:text-base">
+                        {step.title}
                       </h3>
-                      <ArrowUpRight
-                        size={18}
-                        className="shrink-0 text-brand-primary transition-all duration-300 group-hover:rotate-45 group-hover:text-brand-accent"
-                      />
+                      <p className="mt-1.5 text-xs leading-relaxed text-brand-slate sm:text-sm">{step.line}</p>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-brand-slate transition-colors group-hover:text-white/80 sm:text-sm">
-                      {item.line}
-                    </p>
-                  </Link>
+                  </article>
                 </RevealItem>
               ))}
             </RevealGroup>
           </div>
         </section>
 
-        {/* 4. IN / OUT */}
-        <section className="py-14 sm:py-20">
-          <div className="page-container">
-            <div className="mb-8 max-w-xl sm:mb-10">
-              <span className="eyebrow">Honest ingredients</span>
-              <SplitHeading
-                text="What goes in. What never does."
-                className="mt-2 font-brand text-2xl font-bold uppercase tracking-wide text-brand-heading sm:text-4xl"
-              />
-            </div>
-
-            <RevealGroup stagger={0.15} className="grid gap-px border border-brand-border bg-brand-border md:grid-cols-2">
-              <RevealItem className="bg-white p-6 sm:p-10">
-                <h3 className="flex items-center gap-3 font-brand text-lg font-bold uppercase tracking-wide text-brand-forest">
-                  <span className="flex h-8 w-8 items-center justify-center bg-brand-forest text-white">
-                    <Check size={16} strokeWidth={3} />
-                  </span>
-                  In every packet
-                </h3>
-                <ul className="mt-6 divide-y divide-brand-border">
-                  {IN_THE_PACKET.map((t) => (
-                    <li key={t} className="py-3 text-sm text-brand-ink sm:text-base">{t}</li>
-                  ))}
-                </ul>
-              </RevealItem>
-              <RevealItem className="bg-white p-6 sm:p-10">
-                <h3 className="flex items-center gap-3 font-brand text-lg font-bold uppercase tracking-wide text-brand-primary">
-                  <span className="flex h-8 w-8 items-center justify-center bg-brand-primary text-white">
-                    <X size={16} strokeWidth={3} />
-                  </span>
-                  Never in it
-                </h3>
-                <ul className="mt-6 divide-y divide-brand-border">
-                  {NEVER_IN_IT.map((t) => (
-                    <li key={t} className="py-3 text-sm text-brand-slate line-through decoration-brand-primary/40 sm:text-base">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </RevealItem>
-            </RevealGroup>
-          </div>
-        </section>
-
-        {/* 4B. TRUSTED PARTNERS & FEATURED IN */}
-        <AboutPartnersSection />
-
-        {/* 5. MEET US */}
-        <section className="border-t border-brand-border bg-brand-surface-warm py-14 sm:py-20">
-          <div className="page-container">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
-              <div>
-                <span className="eyebrow">Come say hello</span>
-                <SplitHeading
-                  text="Our activity: fairs, melas and exhibitions"
-                  className="mt-2 max-w-2xl font-brand text-2xl font-bold uppercase tracking-wide text-brand-heading sm:text-4xl"
-                />
-              </div>
-              <Link href="/craftsmanship" className="btn-box min-h-11 px-5 text-xs">
-                How we make it <ArrowRight size={14} className="btn-arrow" />
-              </Link>
-            </div>
-
-            <ActivityGallery photos={GALLERY_PHOTOS} />
-          </div>
-        </section>
-
-        {/* 6. CTA */}
-        <section className="bg-brand-primary py-12 text-white sm:py-16">
-          <div className="page-container flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-brand text-2xl font-bold uppercase tracking-wide sm:text-3xl">Light one and see.</h2>
-              <p className="mt-2 text-sm text-white/80">Questions first? We&rsquo;re happy to chat.</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/shop" className="btn-box min-h-12 !border-white px-6 text-xs">
-                Shop now <ArrowRight size={14} className="btn-arrow" />
-              </Link>
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-whatsapp min-h-12 gap-2 px-6 text-xs uppercase"
-                style={{ ["--btn-shadow" as string]: "var(--brand-accent)" }}
-              >
-                <MessageCircle size={15} /> WhatsApp us
-              </a>
-            </div>
-          </div>
-        </section>
+        {/* 4. PARTNERS (sliding) */}
+        <PartnersSlider />
       </main>
 
       <Footer />

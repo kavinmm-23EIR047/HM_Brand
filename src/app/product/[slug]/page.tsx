@@ -17,6 +17,8 @@ import {
   Sun,
   Droplets,
   Lock,
+  MapPin,
+  type LucideIcon,
 } from "lucide-react";
 import { InnerPage } from "@/components/inner-page";
 import { ProductCard } from "./_components/ProductCard";
@@ -27,6 +29,39 @@ import { Lotus } from "@/components/illustrations/Lotus";
 import { getProductSpecConfig, hasProductRating, mapDbProductToProduct, type Product } from "@/lib/products";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+
+const BENEFITS = [
+  { icon: Leaf, title: "Natural ingredients", text: "Made from plant extracts and essential oils." },
+  { icon: ShieldCheck, title: "No harsh chemicals", text: "Comfortable to light around kids and elders." },
+  { icon: Sparkles, title: "A calm, fresh smell", text: "Leaves your rooms smelling fresh and welcoming all day." },
+  { icon: MapPin, title: "Made in Coimbatore", text: "From our Peelamedu workshop." },
+];
+
+const CARE_TIPS = [
+  { icon: Sun, title: "Keep it in the shade", text: "Store in a cool place away from direct sunlight." },
+  { icon: Droplets, title: "Keep it dry", text: "Close the pack after each use." },
+  { icon: Lock, title: "Use within a year", text: "Best within 12 months of opening." },
+  { icon: ShieldCheck, title: "Store safely", text: "Keep away from children and pets." },
+];
+
+function ProductFeatureGrid({ items, gold = false }: {
+  items: { icon: LucideIcon; title: string; text: string }[];
+  gold?: boolean;
+}) {
+  return (
+    <div className="relative z-10 grid grid-cols-2 auto-rows-fr gap-2.5 pt-4 sm:gap-3.5">
+      {items.map(({ icon: Icon, title, text }) => (
+        <div key={title} className="group/item min-w-0 rounded-xl border border-[#EAE1D3]/70 bg-brand-surface-warm/30 p-2.5 transition-colors hover:bg-[#F5EFE3]/70 sm:p-3">
+          <span className={`mb-2 flex h-8 w-8 items-center justify-center rounded-lg border border-[#C89B3C]/35 bg-white shadow-2xs transition-transform group-hover/item:scale-105 sm:h-10 sm:w-10 ${gold ? "text-[#C89B3C]" : "text-brand-primary"}`}>
+            <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
+          </span>
+          <h4 className="font-sans text-[11px] font-bold leading-snug text-[#302923] sm:text-[13px]">{title}</h4>
+          <p className="mt-1 font-sans text-[11px] leading-relaxed text-stone-600">{text}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 async function getProduct(slug: string): Promise<Product | null> {
   try {
@@ -409,7 +444,7 @@ export default async function ProductDetailsPage({
         <section className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
           
           {/* Card 1: Sacred Botanical Benefits */}
-          <div className="group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EAE1D3] bg-white p-5 sm:p-7 shadow-2xs hover:shadow-md hover:border-[#C89B3C]/50 transition-all duration-300">
+          <div className="group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EAE1D3] bg-white p-3 sm:p-7 shadow-2xs hover:shadow-md hover:border-[#C89B3C]/50 transition-all duration-300">
             {/* Subtle Golden Lotus Watermark in Background */}
             <div className="pointer-events-none absolute -bottom-10 -right-10 opacity-[0.06] select-none text-[#C89B3C]">
               <Lotus className="h-44 w-44" />
@@ -426,57 +461,11 @@ export default async function ProductDetailsPage({
               </h3>
             </div>
 
-            {/* 3 Benefit Feature Blocks */}
-            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5 pt-4">
-              {/* Item 1 */}
-              <div className="group/item flex flex-col justify-between rounded-xl p-3 bg-brand-surface-warm/30 hover:bg-[#F5EFE3]/70 border border-[#EAE1D3]/70 transition-all duration-200">
-                <div className="h-10 w-10 rounded-xl bg-white border border-[#C89B3C]/35 text-brand-primary flex items-center justify-center shadow-2xs mb-2.5 group-hover/item:scale-105 group-hover/item:border-brand-primary/50 transition-all">
-                  <Leaf size={18} className="text-brand-primary" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    Natural ingredients
-                  </h4>
-                  <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
-                    Made from plant extracts and essential oils.
-                  </p>
-                </div>
-              </div>
-
-              {/* Item 2 */}
-              <div className="group/item flex flex-col justify-between rounded-xl p-3 bg-brand-surface-warm/30 hover:bg-[#F5EFE3]/70 border border-[#EAE1D3]/70 transition-all duration-200">
-                <div className="h-10 w-10 rounded-xl bg-white border border-[#C89B3C]/35 text-brand-primary flex items-center justify-center shadow-2xs mb-2.5 group-hover/item:scale-105 group-hover/item:border-brand-primary/50 transition-all">
-                  <ShieldCheck size={18} className="text-brand-primary" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    No harsh chemicals
-                  </h4>
-                  <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
-                    Comfortable to light around kids and elders.
-                  </p>
-                </div>
-              </div>
-
-              {/* Item 3 */}
-              <div className="group/item flex flex-col justify-between rounded-xl p-3 bg-brand-surface-warm/30 hover:bg-[#F5EFE3]/70 border border-[#EAE1D3]/70 transition-all duration-200">
-                <div className="h-10 w-10 rounded-xl bg-white border border-[#C89B3C]/35 text-brand-primary flex items-center justify-center shadow-2xs mb-2.5 group-hover/item:scale-105 group-hover/item:border-brand-primary/50 transition-all">
-                  <Sparkles size={18} className="text-brand-primary" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    A calm, fresh smell
-                  </h4>
-                  <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
-                    Leaves your rooms smelling fresh and welcoming all day.
-                  </p>
-                </div>
-              </div>
-            </div>
+            <ProductFeatureGrid items={BENEFITS} />
           </div>
 
           {/* Card 2: Preserving Maximum Fragrance */}
-          <div className="group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EAE1D3] bg-white p-5 sm:p-7 shadow-2xs hover:shadow-md hover:border-[#C89B3C]/50 transition-all duration-300">
+          <div className="group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EAE1D3] bg-white p-3 sm:p-7 shadow-2xs hover:shadow-md hover:border-[#C89B3C]/50 transition-all duration-300">
             {/* Subtle Golden Lotus Watermark in Background */}
             <div className="pointer-events-none absolute -bottom-10 -right-10 opacity-[0.06] select-none text-[#C89B3C]">
               <Lotus className="h-44 w-44" />
@@ -493,53 +482,7 @@ export default async function ProductDetailsPage({
               </h3>
             </div>
 
-            {/* 3 Care Feature Blocks */}
-            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5 pt-4">
-              {/* Item 1 */}
-              <div className="group/item flex flex-col justify-between rounded-xl p-3 bg-brand-surface-warm/30 hover:bg-[#F5EFE3]/70 border border-[#EAE1D3]/70 transition-all duration-200">
-                <div className="h-10 w-10 rounded-xl bg-white border border-[#C89B3C]/35 text-[#C89B3C] flex items-center justify-center shadow-2xs mb-2.5 group-hover/item:scale-105 group-hover/item:border-[#C89B3C] transition-all">
-                  <Sun size={18} className="text-[#C89B3C]" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    Keep it in the shade
-                  </h4>
-                  <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
-                    Store in a cool place away from direct sunlight.
-                  </p>
-                </div>
-              </div>
-
-              {/* Item 2 */}
-              <div className="group/item flex flex-col justify-between rounded-xl p-3 bg-brand-surface-warm/30 hover:bg-[#F5EFE3]/70 border border-[#EAE1D3]/70 transition-all duration-200">
-                <div className="h-10 w-10 rounded-xl bg-white border border-[#C89B3C]/35 text-[#C89B3C] flex items-center justify-center shadow-2xs mb-2.5 group-hover/item:scale-105 group-hover/item:border-[#C89B3C] transition-all">
-                  <Droplets size={18} className="text-[#C89B3C]" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    Keep it dry
-                  </h4>
-                  <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
-                    Close the pack after each use.
-                  </p>
-                </div>
-              </div>
-
-              {/* Item 3 */}
-              <div className="group/item flex flex-col justify-between rounded-xl p-3 bg-brand-surface-warm/30 hover:bg-[#F5EFE3]/70 border border-[#EAE1D3]/70 transition-all duration-200">
-                <div className="h-10 w-10 rounded-xl bg-white border border-[#C89B3C]/35 text-[#C89B3C] flex items-center justify-center shadow-2xs mb-2.5 group-hover/item:scale-105 group-hover/item:border-[#C89B3C] transition-all">
-                  <Lock size={18} className="text-[#C89B3C]" />
-                </div>
-                <div>
-                  <h4 className="text-xs sm:text-[13px] font-sans font-bold text-[#302923] leading-snug">
-                    Use within a year
-                  </h4>
-                  <p className="mt-1 text-[11px] font-sans text-stone-600 leading-relaxed">
-                    Best within 12 months of opening.
-                  </p>
-                </div>
-              </div>
-            </div>
+            <ProductFeatureGrid items={CARE_TIPS} gold />
           </div>
 
         </section>

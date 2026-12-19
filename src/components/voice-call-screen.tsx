@@ -26,6 +26,7 @@ interface Props {
   onToggleMute: () => void;
   onVoiceMode: (m: "en" | "ta") => void;
   onMic: () => void;
+  conversationRef?: React.RefObject<HTMLDivElement | null>;
   /** Rendered conversation (bubbles, product cards) */
   children: React.ReactNode;
 }
@@ -219,7 +220,7 @@ export function VoiceCallScreen(p: Props) {
             </div>
 
             {/* Conversation (light card so product buttons stay readable) */}
-            <div className="mx-3 min-h-0 flex-1 overflow-y-auto rounded-2xl bg-[#FFFDF8] p-3 text-[#302923]">{p.children}</div>
+            <div ref={p.conversationRef} className="mx-3 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-2xl bg-[#FFFDF8] p-3 text-[#302923]">{p.children}</div>
 
             {p.notice && (
               <p className="mx-3 mt-2 rounded-lg bg-rose-500/20 px-3 py-1.5 text-center text-[11px] font-semibold text-rose-100">{p.notice}</p>
@@ -241,7 +242,7 @@ export function VoiceCallScreen(p: Props) {
                     readOnly={p.voiceState === "recording"}
                     onChange={(e) => p.onInputChange(e.target.value)}
                     placeholder="Type your question…"
-                    className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#C89B3C]"
+                    className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-2.5 text-base sm:text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#C89B3C]"
                   />
                   <button
                     type="submit"

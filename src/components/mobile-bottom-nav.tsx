@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Info, Search, Store, Phone } from "lucide-react";
+import { Home, MessageCircle, Search, Store, Phone } from "lucide-react";
 import { useStore } from "@/components/store";
 
 export function MobileBottomNav() {
@@ -48,7 +48,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile primary"
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-brand-border bg-brand-surface/95 backdrop-blur-md md:hidden transition-all duration-300 ease-in-out ${
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-brand-border bg-brand-surface/95 backdrop-blur-md lg:hidden transition-all duration-300 ease-in-out ${
         isFooterVisible
           ? "translate-y-full opacity-0 pointer-events-none"
           : "translate-y-0 opacity-100 pointer-events-auto"
@@ -60,10 +60,10 @@ export function MobileBottomNav() {
           <Home size={20} />
           Home
         </Link>
-        <Link href="/about" className={itemClass(pathname === "/about")}>
-          <Info size={20} />
-          About
-        </Link>
+        <button type="button" className={itemClass(false)} onClick={() => window.dispatchEvent(new Event("hm:open-assistant"))} aria-label="Open help and chat">
+          <MessageCircle size={20} />
+          Help
+        </button>
         <Link href="/shop" className={itemClass(pathname === "/shop")}>
           <Store size={20} />
           Shop

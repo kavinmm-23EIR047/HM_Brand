@@ -11,6 +11,22 @@ import { CheckoutPageSkeleton } from "@/components/loading-skeletons";
 import { SacredDiyaSvg } from "@/components/sacred-icons";
 import { OrderSuccessView, ConfirmedOrderData } from "@/components/order-success-view";
 
+const ADDRESS_FIELDS = ["fullName", "phone", "email", "address", "city", "pincode"] as const;
+type AddressField = (typeof ADDRESS_FIELDS)[number];
+type AddressErrors = Partial<Record<AddressField, string>>;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateCheckoutAddress(data: Record<AddressField, string>): AddressErrors {
+  const errors: AddressErrors = {};
+  if (!data.fullName.trim()) errors.fullName = "Enter your full name.";
+  if (data.phone.replace(/\D/g, "").length < 5) errors.phone = "Enter a valid mobile number.";
+  if (!EMAIL_REGEX.test(data.email.trim())) errors.email = "Enter a valid email address.";
+  if (!data.address.trim()) errors.address = "Enter your street address.";
+  if (!data.city.trim()) errors.city = "Enter your city or town.";
+  if (!data.pincode.trim()) errors.pincode = "Enter your postal code.";
+  return errors;
+}
+
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
     if (typeof window === "undefined") {
@@ -98,7 +114,7 @@ export default function CheckoutPage() {
     cartCouponCodes,
     applyCoupon,
     removeCoupon,
-    isInitialDataLoading,
+    isStoreHydrated,
   } = useStore();
 
   const [checkoutCouponInput, setCheckoutCouponInput] = useState("");
@@ -106,12 +122,12 @@ export default function CheckoutPage() {
   const [checkoutCouponError, setCheckoutCouponError] = useState("");
 
   const CHECKOUT_DRAFT_KEY = "hm_checkout_draft";
-  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const [completedOrderId, setCompletedOrderId] = useState<string | null>(null);
   const [orderSuccessData, setOrderSuccessData] = useState<ConfirmedOrderData | null>(null);
   const [paymentNotice, setPaymentNotice] = useState<{ type: "error" | "warning" | "info"; message: string } | null>(null);
-  const [step1Error, setStep1Error] = useState<string | null>(null);
+  const [addressValidationAttempted, setAddressValidationAttempted] = useState(false);
+  const addressFieldsRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState<string | "custom">("default");
@@ -132,6 +148,37 @@ export default function CheckoutPage() {
     deliveryOption: "standard",
     paymentMethod: "online",
   });
+
+  const addressErrors = addressValidationAttempted ? validateCheckoutAddress(formData) : {} as AddressErrors;
+  const addressFieldProps = (field: AddressField) => ({
+    "aria-invalid": Boolean(addressErrors[field]),
+    "aria-describedby": addressErrors[field] ? `checkout-${field}-error` : undefined,
+    className: `w-full rounded-lg border p-3 text-xs text-brand-charcoal outline-none transition-all focus:ring-1 ${
+      addressErrors[field]
+        ? "border-rose-600 bg-rose-50 focus:border-rose-600 focus:ring-rose-600"
+        : "border-[#302923]/25 bg-white focus:border-[#302923] focus:ring-[#302923]"
+    }`,
+  });
+  const renderAddressError = (field: AddressField) => addressErrors[field] ? (
+    <span id={`checkout-${field}-error`} className="mt-1 block text-xs font-semibold text-rose-700">
+      {addressErrors[field]}
+    </span>
+  ) : null;
+
+  const showAddressErrors = (errors: AddressErrors) => {
+    setAddressValidationAttempted(true);
+    setStep(1);
+    // Vibration is optional and only requested for an invalid user submission.
+    try { navigator.vibrate?.([70, 40, 70]); } catch { /* Unsupported browser */ }
+    const first = ADDRESS_FIELDS.find((field) => errors[field]);
+    if (first) {
+      window.requestAnimationFrame(() => {
+        const input = addressFieldsRef.current?.querySelector<HTMLElement>(`[name="${first}"]`);
+        input?.focus({ preventScroll: true });
+        input?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      });
+    }
+  };
 
   // Restore confirmed order ONLY when ?orderId= is explicitly in URL;
   // otherwise keep active checkout draft (step + form details) across page refreshes.
@@ -292,6 +339,7 @@ export default function CheckoutPage() {
   }, [draftHydrated, defaultAddress, user]);
 
   const handleSelectSavedAddress = (addr: UserAddress) => {
+    setAddressValidationAttempted(false);
     setSelectedAddressId(addr.id);
     setFormData((prev) => ({
       ...prev,
@@ -340,8 +388,8 @@ export default function CheckoutPage() {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    if (step1Error) setStep1Error(null);
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData((previous) => ({ ...previous, [name]: value }));
   };
 
   const handleProceedToDelivery = async () => {
@@ -352,22 +400,13 @@ export default function CheckoutPage() {
     const cleanCity = formData.city.trim();
     const cleanPincode = formData.pincode.trim();
 
-    if (!cleanName || !cleanPhone || !cleanEmail || !cleanAddress || !cleanCity || !cleanPincode) {
-      setStep1Error("Please fill in your name, phone number, email address, street address, city, and pincode.");
+    const errors = validateCheckoutAddress(formData);
+    if (Object.keys(errors).length) {
+      showAddressErrors(errors);
       return;
     }
 
-    if (cleanPhone.length < 5) {
-      setStep1Error("Please enter a valid mobile number (at least 5 digits).");
-      return;
-    }
-
-    if (!EMAIL_REGEX.test(cleanEmail)) {
-      setStep1Error("Please enter a valid email address (for your GST Tax Invoice and order confirmation).");
-      return;
-    }
-
-    setStep1Error(null);
+    setAddressValidationAttempted(false);
 
     // If user asked to save newly typed address to account
     if (user && saveToAccount && selectedAddressId === "custom") {
@@ -398,19 +437,14 @@ export default function CheckoutPage() {
       return;
     }
 
-    const cleanEmail = formData.email.trim();
-    const cleanPhone = formData.phone.trim();
-    if (!EMAIL_REGEX.test(cleanEmail)) {
-      setStep1Error("Please enter a valid email address before proceeding to payment.");
-      setStep(1);
-      return;
-    }
-    if (cleanPhone.length < 5) {
-      setStep1Error("Please enter a valid mobile number before proceeding to payment.");
-      setStep(1);
+    const errors = validateCheckoutAddress(formData);
+    if (Object.keys(errors).length) {
+      showAddressErrors(errors);
       return;
     }
 
+    const cleanEmail = formData.email.trim();
+    const cleanPhone = formData.phone.trim();
     setLoading(true);
     let rzpOpened = false;
 
@@ -696,7 +730,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (isInitialDataLoading) return <CheckoutPageSkeleton />;
+  if (!isStoreHydrated) return <CheckoutPageSkeleton />;
 
   return (
     <InnerPage
@@ -776,7 +810,11 @@ export default function CheckoutPage() {
 
               {/* Step 1: Address Details */}
               {step === 1 && (
-                <div className="surface-card space-y-6 p-6 sm:p-8">
+                <form
+                  noValidate
+                  onSubmit={(event) => { event.preventDefault(); void handleProceedToDelivery(); }}
+                  className="surface-card space-y-6 p-6 sm:p-8"
+                >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#302923]/15 pb-3">
                     <div>
                       <h3 className="font-brand text-base sm:text-lg text-brand-heading font-bold uppercase tracking-wider">
@@ -898,7 +936,7 @@ export default function CheckoutPage() {
                       )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-semibold">
+                    <div ref={addressFieldsRef} className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-semibold">
                       <label className="sm:col-span-2">
                         <span className="mb-1 block text-brand-brown">Full Recipient Name *</span>
                         <input
@@ -908,8 +946,9 @@ export default function CheckoutPage() {
                           value={formData.fullName}
                           onChange={handleChange}
                           placeholder="e.g. Anand Sharma"
-                          className="w-full bg-white border border-[#302923]/25 focus:border-[#302923] focus:ring-1 focus:ring-[#302923] rounded-lg p-3 text-xs text-brand-charcoal outline-none transition-all"
+                          {...addressFieldProps("fullName")}
                         />
+                        {renderAddressError("fullName")}
                       </label>
 
                       <label>
@@ -921,8 +960,9 @@ export default function CheckoutPage() {
                           value={formData.phone}
                           onChange={handleChange}
                           placeholder="+91 98765 43210"
-                          className="w-full bg-white border border-[#302923]/25 focus:border-[#302923] focus:ring-1 focus:ring-[#302923] rounded-lg p-3 text-xs text-brand-charcoal outline-none transition-all"
+                          {...addressFieldProps("phone")}
                         />
+                        {renderAddressError("phone")}
                       </label>
 
                       <label>
@@ -934,8 +974,9 @@ export default function CheckoutPage() {
                           value={formData.email}
                           onChange={handleChange}
                           placeholder="anand@example.com"
-                          className="w-full bg-white border border-[#302923]/25 focus:border-[#302923] focus:ring-1 focus:ring-[#302923] rounded-lg p-3 text-xs text-brand-charcoal outline-none transition-all"
+                          {...addressFieldProps("email")}
                         />
+                        {renderAddressError("email")}
                       </label>
 
                       <label className="sm:col-span-2">
@@ -947,8 +988,9 @@ export default function CheckoutPage() {
                           value={formData.address}
                           onChange={handleChange}
                           placeholder="Apartment, temple street, landmark..."
-                          className="w-full bg-white border border-[#302923]/25 focus:border-[#302923] focus:ring-1 focus:ring-[#302923] rounded-lg p-3 text-xs text-brand-charcoal outline-none transition-all"
+                          {...addressFieldProps("address")}
                         />
+                        {renderAddressError("address")}
                       </label>
 
                       <label>
@@ -960,8 +1002,9 @@ export default function CheckoutPage() {
                           value={formData.city}
                           onChange={handleChange}
                           placeholder="e.g. Coimbatore"
-                          className="w-full bg-white border border-[#302923]/25 focus:border-[#302923] focus:ring-1 focus:ring-[#302923] rounded-lg p-3 text-xs text-brand-charcoal outline-none transition-all"
+                          {...addressFieldProps("city")}
                         />
+                        {renderAddressError("city")}
                       </label>
 
                       <label>
@@ -993,8 +1036,9 @@ export default function CheckoutPage() {
                           value={formData.pincode}
                           onChange={handleChange}
                           placeholder="641028"
-                          className="w-full bg-white border border-[#302923]/25 focus:border-[#302923] focus:ring-1 focus:ring-[#302923] rounded-lg p-3 text-xs text-brand-charcoal outline-none transition-all"
+                          {...addressFieldProps("pincode")}
                         />
+                        {renderAddressError("pincode")}
                       </label>
                     </div>
 
@@ -1025,22 +1069,21 @@ export default function CheckoutPage() {
                     )}
                   </div>
 
-                  {step1Error && (
-                    <div className="p-3.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs flex items-start gap-2.5">
+                  {Object.keys(addressErrors).length > 0 && (
+                    <div role="alert" className="p-3.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs flex items-start gap-2.5">
                       <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-700" />
-                      <span className="font-semibold">{step1Error}</span>
+                      <span className="font-semibold">Please check the highlighted fields to continue.</span>
                     </div>
                   )}
 
                   <button
-                    type="button"
-                    onClick={handleProceedToDelivery}
+                    type="submit"
                     className="btn-primary w-full py-3.5 text-center text-xs font-bold uppercase tracking-wider rounded-md mt-4 flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                   >
                     <span>Continue to Delivery Option</span>
                     <ArrowRight size={14} />
                   </button>
-                </div>
+                </form>
               )}
 
               {/* Step 2: Delivery Method */}

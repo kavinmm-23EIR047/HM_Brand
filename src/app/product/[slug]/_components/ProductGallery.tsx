@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Star, ShieldCheck, Sparkles, Leaf } from "lu
 import { Lotus } from "@/components/illustrations/Lotus";
 import { SacredDiyaSvg } from "@/components/sacred-icons";
 import type { ProductImageItem } from "@/lib/products";
+import { ProductImage } from "@/components/product-image";
 
 interface ProductGalleryProps {
   images?: ProductImageItem[];
@@ -111,10 +112,13 @@ export function ProductGallery({
         {/* Main Image Display */}
         {activeImage?.url ? (
           <div className="relative h-full w-full overflow-hidden flex items-center justify-center">
-            <img
+            <ProductImage
               key={activeImage.url}
               src={activeImage.url}
               alt={activeImage.altText || productName}
+              sizes="(max-width: 767px) 100vw, 50vw"
+              loading="eager"
+              fetchPriority="high"
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           </div>
@@ -167,9 +171,10 @@ export function ProductGallery({
                     : "border-[#EADBBD] opacity-80 hover:opacity-100 hover:border-[#9E1830]/60"
                 }`}
               >
-                <img
+                <ProductImage
                   src={img.url}
                   alt={img.altText || `${productName} thumbnail ${idx + 1}`}
+                  sizes="(max-width: 640px) 56px, 80px"
                   className="h-full w-full object-cover aspect-square pointer-events-none"
                 />
               </button>

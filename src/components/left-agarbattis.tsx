@@ -242,7 +242,8 @@ export function LeftAgarbattis() {
   }, [standDims, pathname]);
 
   // On the shop page the stand would sit on top of the filters and product cards
-  if (pathname?.startsWith("/shop")) return null;
+  // Hidden where it would sit over forms and buttons (shop grid, cart, checkout).
+  if (pathname?.startsWith("/shop") || pathname?.startsWith("/cart") || pathname?.startsWith("/checkout")) return null;
 
   return (
     <div

@@ -28,22 +28,22 @@ function KeyFeatureGrid({ features = [] }: { features?: ProductKeyFeature[] }) {
   const empty = GRID_SLOTS - shown.length;
 
   return (
-    <ul aria-label="Key product features" className="mt-3 grid grid-cols-2 gap-px border border-brand-border bg-brand-border">
+    <ul aria-label="Key product features" className="mt-2 grid grid-cols-2 grid-rows-2 gap-px border border-brand-border bg-brand-border sm:mt-3">
       {shown.map((feature, index) => {
         const Icon = FEATURE_ICONS[feature.kind];
         return (
           <li
             key={`${feature.kind}-${feature.value}-${index}`}
             title={feature.value}
-            className="flex h-12 min-w-0 flex-col items-start justify-center gap-0.5 bg-brand-surface px-2 text-[10px] font-medium leading-tight text-brand-slate transition-colors duration-300 group-hover:bg-brand-surface-warm sm:h-9 sm:flex-row sm:items-center sm:gap-1.5 sm:px-2.5 sm:text-[11px]"
+            className="grid h-8 min-w-0 grid-cols-[12px_minmax(0,1fr)] content-center items-center gap-1 bg-brand-surface px-1.5 text-left text-[10px] font-medium leading-tight text-brand-slate transition-colors duration-300 group-hover:bg-brand-surface-warm sm:h-9 sm:grid-cols-[14px_minmax(0,1fr)] sm:gap-1.5 sm:px-2.5"
           >
             <Icon aria-hidden="true" className="h-3 w-3 shrink-0 text-brand-primary sm:h-3.5 sm:w-3.5" />
-            <span className="line-clamp-2 w-full [hyphens:auto] sm:w-auto sm:min-w-0 sm:text-[10px] sm:leading-[1.15]">{feature.value}</span>
+            <span className="min-w-0 truncate sm:line-clamp-2 sm:whitespace-normal sm:break-words sm:leading-[1.15] sm:[hyphens:auto]">{feature.value}</span>
           </li>
         );
       })}
       {Array.from({ length: empty }, (_, i) => (
-        <li key={`empty-${i}`} aria-hidden="true" className="h-12 bg-brand-surface sm:h-9" />
+        <li key={`empty-${i}`} aria-hidden="true" className="h-8 bg-brand-surface sm:h-9" />
       ))}
     </ul>
   );

@@ -56,8 +56,7 @@ export function TrustStrip() {
           </p>
         </Reveal>
 
-        {/* Pillars: 2x2 on mobile/tablet, 4 columns on desktop */}
-        <RevealGroup className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <RevealGroup className="grid grid-cols-2 auto-rows-fr gap-2.5 sm:gap-4">
           {PILLARS.map((item) => {
             const Icon = item.icon;
             return (

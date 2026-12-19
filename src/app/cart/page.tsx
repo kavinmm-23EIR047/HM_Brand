@@ -24,7 +24,7 @@ export default function CartPage() {
     cartCouponCodes,
     applyCoupon,
     removeCoupon,
-    isInitialDataLoading,
+    isStoreHydrated,
   } = useStore();
 
   const [couponInput, setCouponInput] = useState("");
@@ -52,7 +52,7 @@ export default function CartPage() {
     }
   };
 
-  if (isInitialDataLoading) return <CartPageSkeleton />;
+  if (!isStoreHydrated) return <CartPageSkeleton />;
 
   return (
     <InnerPage
@@ -314,7 +314,7 @@ export default function CartPage() {
                 {/* Checkout CTA */}
                 <Link
                   href="/checkout"
-                  className="btn-primary w-full gap-2 text-xs uppercase tracking-wider max-md:sticky max-md:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] max-md:z-30"
+                  className="btn-primary min-h-12 w-full gap-2 text-xs uppercase tracking-wider"
                 >
                   <span>Proceed to Checkout</span>
                   <ArrowRight size={15} />

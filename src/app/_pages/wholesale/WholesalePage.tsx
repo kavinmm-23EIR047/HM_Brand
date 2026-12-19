@@ -52,20 +52,20 @@ export default function WholesalePage() {
     >
       <div className="page-container space-y-8 pt-6 pb-24 sm:space-y-10 sm:py-10">
         {/* 1. COMPACT 4 PARTNER TYPES STRIP */}
-        <RevealGroup stagger={0.05} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <RevealGroup stagger={0.05} className="grid grid-cols-2 auto-rows-fr gap-2.5 sm:gap-3">
           {PARTNER_CATEGORIES.map((item) => {
             const Icon = item.icon;
             return (
               <RevealItem key={item.title} className="h-full">
-                <div className="flex h-full items-center gap-3 rounded-2xl border border-[#EAE1D3] bg-white p-3.5 shadow-2xs sm:p-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-primary text-white">
-                    <Icon size={18} />
+                <div className="flex h-full items-center gap-2.5 rounded-2xl border border-[#EAE1D3] bg-white p-3 shadow-2xs sm:gap-3 sm:p-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-primary text-white sm:h-10 sm:w-10 sm:rounded-xl">
+                    <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="font-brand text-xs font-bold uppercase tracking-wide text-brand-heading sm:text-sm leading-tight">
+                    <h2 className="break-words font-brand text-[11px] font-bold uppercase leading-tight tracking-normal text-brand-heading sm:text-sm sm:tracking-wide">
                       {item.title}
                     </h2>
-                    <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wider text-brand-primary">
+                    <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-wide text-brand-primary sm:text-[10px] sm:tracking-wider">
                       {item.badge}
                     </span>
                   </div>

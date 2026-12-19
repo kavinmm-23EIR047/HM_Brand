@@ -375,18 +375,18 @@ export function Navigation() {
         <div className="page-container flex h-[64px] sm:h-[76px] items-center justify-between gap-2 sm:gap-4">
           
           {/* Left: Tablet/Mobile Drawer Trigger + Brand Logo */}
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:flex-initial lg:shrink-0">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 xl:flex-initial xl:shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-btn border border-brand-border bg-white text-brand-ink transition hover:border-brand-primary hover:text-brand-primary lg:hidden"
+              className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-btn border border-brand-border bg-white text-brand-ink transition hover:border-brand-primary hover:text-brand-primary xl:hidden"
             >
               <Menu size={19} strokeWidth={2} />
             </button>
 
-            <Link href="/" className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3 lg:flex-initial lg:shrink-0 group" aria-label="HM Brand Home">
+            <Link href="/" className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3 xl:flex-initial xl:shrink-0 group" aria-label="HM Brand Home">
               <div className="relative h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 sm:h-12 sm:w-12 shrink-0 transition-transform duration-300 group-hover:scale-105">
                 <Image
                   src="/images/brand_logo_icon_transparent.png"
@@ -409,7 +409,7 @@ export function Navigation() {
           </div>
 
           {/* Center: Navigation Links in Manrope */}
-          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5 2xl:gap-7 h-full" aria-label="Main Navigation">
+          <nav className="hidden xl:flex items-center gap-3.5 2xl:gap-7 h-full" aria-label="Main Navigation">
             <Link
               href="/"
               className={`relative py-6 font-sans text-xs xl:text-sm font-semibold tracking-wider uppercase whitespace-nowrap transition-colors ${
@@ -512,7 +512,7 @@ export function Navigation() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search products"
-              className="hidden md:flex items-center gap-2 h-10 w-44 lg:w-44 xl:w-64 2xl:w-80 rounded-btn border border-brand-border bg-white px-3 text-xs text-brand-slate shadow-2xs hover:border-brand-primary transition-colors"
+              className="hidden md:flex items-center gap-2 h-10 w-44 xl:w-48 min-[1400px]:w-64 2xl:w-80 rounded-btn border border-brand-border bg-white px-3 text-xs text-brand-slate shadow-2xs hover:border-brand-primary transition-colors"
             >
               <Search size={15} className="text-brand-primary shrink-0" />
               <span className="truncate">Search for agarbatti, camphor, pooja items...</span>
@@ -531,6 +531,14 @@ export function Navigation() {
             )}
 
             {/* Profile / Account */}
+            <button
+              type="button"
+              aria-label="Open help and chat"
+              onClick={() => window.dispatchEvent(new Event("hm:open-assistant"))}
+              className="hidden lg:flex h-11 w-11 items-center justify-center rounded-full text-brand-ink hover:text-brand-primary hover:bg-brand-surface-soft transition"
+            >
+              <HelpCircle size={20} strokeWidth={1.8} />
+            </button>
             <Link
               href={user ? "/account" : "/login"}
               aria-label="Account"
@@ -901,7 +909,7 @@ export function Navigation() {
 
       {/* MOBILE & TABLET SLIDE-OVER DRAWER (< 1024px) */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[100] flex lg:hidden" role="dialog" aria-modal="true" aria-label="Site navigation">
+        <div className="fixed inset-0 z-[100] flex xl:hidden" role="dialog" aria-modal="true" aria-label="Site navigation">
           <button
             type="button"
             aria-label="Close navigation menu"
@@ -927,6 +935,16 @@ export function Navigation() {
             </div>
 
             <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  window.dispatchEvent(new Event("hm:open-assistant"));
+                }}
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-brand-ink hover:bg-brand-surface-soft"
+              >
+                <HelpCircle size={18} /> Help and chat
+              </button>
               {user?.role === "ADMIN" && (
                 <Link
                   href="/admin"

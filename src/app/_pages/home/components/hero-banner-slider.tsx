@@ -124,28 +124,17 @@ export function HeroBannerSlider() {
               const content = (
                 <div className="relative isolate w-full overflow-hidden bg-brand-surface-alt">
                   {/* Keep the full banner artwork visible edge to edge at its natural ratio. */}
-                  <img
-                    src={slide.desktopImage}
-                    alt={slide.title || "HM Brand Banner"}
-                    draggable={false}
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    className={`block h-auto w-full min-w-full object-cover object-center transition-transform duration-[6000ms] ease-out motion-reduce:transition-none ${current === index ? "scale-[1.04]" : "scale-100"} ${slide.mobileImage
-                        ? "hidden sm:block"
-                        : "block"
-                      }`}
-                  />
-
-                  {/* Mobile banner */}
-                  {slide.mobileImage && (
+                  <picture>
+                    {slide.mobileImage && <source media="(max-width: 639px)" srcSet={slide.mobileImage} />}
                     <img
-                      src={slide.mobileImage}
+                      src={slide.desktopImage}
                       alt={slide.title || "HM Brand Banner"}
                       draggable={false}
+                      fetchPriority={index === 0 ? "high" : "auto"}
                       loading={index === 0 ? "eager" : "lazy"}
-                      className={`block h-auto w-full min-w-full object-cover object-center transition-transform duration-[6000ms] ease-out motion-reduce:transition-none sm:hidden ${current === index ? "scale-[1.04]" : "scale-100"}`}
+                      className={`block h-auto w-full min-w-full object-cover object-center transition-transform duration-[6000ms] ease-out motion-reduce:transition-none ${current === index ? "scale-[1.04]" : "scale-100"}`}
                     />
-                  )}
+                  </picture>
                 </div>
               );
 

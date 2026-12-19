@@ -29,11 +29,12 @@ import {
 import { useStore } from "@/components/store";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
-import { hasProductRating, mapDbProductToProduct } from "@/lib/products";
+import { hasProductRating, mapDbProductToProduct, type Product } from "@/lib/products";
 import { ShopPageSkeleton } from "@/components/loading-skeletons";
 import { SacredDiyaSvg } from "@/components/sacred-icons";
 import { ProductKeyFeatures } from "@/components/product-key-features";
 import { ProductCard } from "@/app/product/[slug]/_components/ProductCard";
+import { ProductImage } from "@/components/product-image";
 
 const CATEGORY_IMAGE_SEARCH_TERMS: Record<string, string[]> = {
   "incense-cones": ["guggal", "incense"],
@@ -159,7 +160,10 @@ function ShopContent() {
   const initialCategory = searchParams.get("category") || "All";
   const initialSubcategory = searchParams.get("subcategory") || "All";
 
-  const { add, toggleWishlist, isInWishlist } = useStore();
+  const {
+    add, toggleWishlist, isInWishlist, dbProducts, dbCategories,
+    hasLoadedProducts, catalogHasNextPage, isInitialDataLoading, refreshDbData,
+  } = useStore();
 
   const addToCartAndReview = (product: any) => {
     if (!product.inStock) return;
@@ -167,80 +171,54 @@ function ShopContent() {
     router.push("/cart");
   };
 
-  const [productsList, setProductsList] = useState<any[]>([]);
-  const [backendCategories, setBackendCategories] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  const [extraProducts, setExtraProducts] = useState<Product[]>([]);
+  const backendCategories = dbCategories;
+  const loading = !hasLoadedProducts && isInitialDataLoading;
+  const loadError = !hasLoadedProducts && !isInitialDataLoading
+    ? "The product catalogue is temporarily unavailable."
+    : "";
 
+  // The store already loads the first 500 products. Fetch only subsequent pages.
   useEffect(() => {
-    let active = true;
-    let retryTimer: ReturnType<typeof setTimeout> | undefined;
-    const loadProducts = async () => {
-      setLoading(true);
-      let firstPageLoaded = false;
-      const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
-      const uniqueProducts = new Map<string, any>();
-      const categoriesRequest = fetch(`${api}/categories`, { cache: "no-store", signal: AbortSignal.timeout(10000) })
-        .then(async (response) => {
-          if (!response.ok) return [];
-          const json = await response.json();
-          return json.success && Array.isArray(json.data) ? json.data : [];
-        })
-        .catch(() => [])
-        .then((categories) => {
-          if (active) setBackendCategories(categories);
-          return categories;
-        });
+    setExtraProducts([]);
+    if (!hasLoadedProducts || !catalogHasNextPage) return;
 
+    const controller = new AbortController();
+    const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+    const loadRemainingProducts = async () => {
+      const remaining = new Map<string, Product>();
       try {
-        for (let page = 1; page <= 100; page += 1) {
-          const response = await fetch(`${api}/products?page=${page}&limit=100`, { cache: "no-store", signal: AbortSignal.timeout(10000) });
-          if (!response.ok) throw new Error("Product catalogue is unavailable.");
-          const json = await response.json();
-          if (!json.success || !Array.isArray(json.data)) throw new Error("Product catalogue response is invalid.");
-          json.data.forEach((record: any) => {
-            const key = record.slug || record.id;
-            if (key) uniqueProducts.set(String(key), mapDbProductToProduct(record));
-          });
-          if (active) {
-            setProductsList(Array.from(uniqueProducts.values()));
-            setLoadError("");
-            if (!firstPageLoaded) {
-              firstPageLoaded = true;
-              setLoading(false);
-            }
+        for (let page = 2; page <= 100 && !controller.signal.aborted; page += 1) {
+          const timeout = setTimeout(() => controller.abort(), 10000);
+          try {
+            const response = await fetch(`${api}/products?page=${page}&limit=500`, {
+              cache: "no-store", signal: controller.signal,
+            });
+            const json = response.ok ? await response.json() : null;
+            if (!json?.success || !Array.isArray(json.data)) throw new Error("Product catalogue is unavailable.");
+            json.data.forEach((record: any) => {
+              const key = record.slug || record.id;
+              if (key) remaining.set(String(key), mapDbProductToProduct(record));
+            });
+            if (!controller.signal.aborted) setExtraProducts(Array.from(remaining.values()));
+            if (!json.meta?.hasNextPage) break;
+          } finally {
+            clearTimeout(timeout);
           }
-          if (!json.meta?.hasNextPage) break;
         }
-        await categoriesRequest;
-      } catch (error) {
-        console.error("Error fetching backend products:", error);
-        if (active && !firstPageLoaded) {
-          setProductsList([]);
-          setLoadError("The product catalogue is loading. Retrying connection…");
-        } else if (active) {
-          console.warn("Additional product pages could not be loaded; the available catalogue remains visible.");
-        }
-      } finally {
-        if (!active) return;
-        if (firstPageLoaded) {
-          setLoading(false);
-        } else {
-          retryTimer = setTimeout(() => {
-            void loadProducts();
-          }, 5000);
-        }
+      } catch {
+        if (!controller.signal.aborted) console.warn("Additional product pages could not be loaded.");
       }
     };
+    void loadRemainingProducts();
+    return () => controller.abort();
+  }, [hasLoadedProducts, catalogHasNextPage, dbProducts]);
 
-    void loadProducts();
-    return () => {
-      active = false;
-      if (retryTimer) clearTimeout(retryTimer);
-    };
-  }, []);
-
-  const allProducts = productsList;
+  const allProducts = useMemo(() => {
+    const products = new Map(dbProducts.map((product) => [product.slug || product.id, product]));
+    extraProducts.forEach((product) => products.set(product.slug || product.id, product));
+    return Array.from(products.values());
+  }, [dbProducts, extraProducts]);
   const categoryOptions = useMemo(() => {
     const productCategoryNames = new Set<string>();
     allProducts.forEach((product) => {
@@ -845,7 +823,7 @@ function ShopContent() {
             {/* Compact Category Chips Track */}
             <div
               ref={categoryScrollRef}
-              className="-mx-4 flex items-center gap-2 overflow-x-auto scroll-smooth px-4 py-1 scrollbar-none snap-x sm:mx-0 sm:px-0"
+              className="-mx-4 flex items-center gap-2 overflow-x-auto scroll-smooth scroll-px-4 px-4 py-2 scrollbar-none snap-x sm:-mx-1 sm:scroll-px-1 sm:px-1"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
               {/* All Products Pill */}
@@ -854,7 +832,7 @@ function ShopContent() {
                 aria-pressed={allProductsSelected}
                 onClick={() => handleSelectCategory("All")}
                 className={`group inline-flex h-10 shrink-0 snap-start items-center gap-2 rounded-btn px-3 transition-all duration-200 cursor-pointer shadow-2xs ${allProductsSelected
-                    ? "bg-brand-primary text-white border border-brand-accent/50 shadow-xs scale-[1.02]"
+                    ? "bg-brand-primary text-white border border-brand-primary shadow-xs"
                     : "bg-white text-brand-heading border border-brand-border hover:border-brand-primary/50 hover:bg-brand-surface-warm/40"
                   }`}
               >
@@ -891,7 +869,7 @@ function ShopContent() {
                       }
                     }}
                     className={`group inline-flex h-10 shrink-0 snap-start items-center gap-2 rounded-btn px-3 transition-all duration-200 cursor-pointer shadow-2xs ${isSelected
-                        ? "bg-brand-primary text-white border border-brand-accent/50 shadow-xs scale-[1.02]"
+                        ? "bg-brand-primary text-white border border-brand-primary shadow-xs"
                         : "bg-white text-brand-heading border border-brand-border hover:border-brand-primary/50 hover:bg-brand-surface-warm/40"
                       }`}
                   >
@@ -1009,7 +987,12 @@ function ShopContent() {
 
               {/* Product Grid / List */}
               {loadError ? (
-                <div className="rounded-2xl border border-brand-border bg-white p-12 text-center text-sm text-brand-muted">{loadError}</div>
+                <div className="rounded-2xl border border-brand-border bg-white p-12 text-center text-sm text-brand-muted">
+                  <p>{loadError}</p>
+                  <button type="button" onClick={() => void refreshDbData()} className="mt-3 font-semibold text-brand-primary underline">
+                    Retry
+                  </button>
+                </div>
               ) : filteredProducts.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-stone-200 p-12 text-center space-y-3">
                   <Flame size={44} className="mx-auto text-brand-primary/50" />
@@ -1058,7 +1041,7 @@ function ShopContent() {
                             className="absolute inset-0 flex items-center justify-center"
                           >
                             {product.image ? (
-                              <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                              <ProductImage src={product.image} alt={product.name} sizes="(max-width: 640px) 96px, 112px" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                             ) : (
                               <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#F5EFE3] to-[#FFFDF8] p-2 text-center select-none">
                                 <SacredDiyaSvg className="h-7 w-7 text-brand-primary/80" />

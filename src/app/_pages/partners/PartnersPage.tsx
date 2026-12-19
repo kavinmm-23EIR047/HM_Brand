@@ -31,9 +31,9 @@ function PartnerDetailCard({
   return (
     <article
       id={partner.id}
-      className={`group flex h-full flex-col justify-between scroll-mt-28 rounded-2xl border p-3.5 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:p-4 ${frameAccent}`}
+      className={`group flex h-full flex-col justify-between scroll-mt-28 rounded-xl border p-2 shadow-2xs sm:rounded-2xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:p-4 ${frameAccent}`}
     >
-      <div className="flex h-24 w-full items-center justify-center rounded-xl bg-white p-2 sm:h-28">
+      <div className="flex h-14 w-full items-center justify-center rounded-xl bg-white p-1 sm:h-28 sm:p-2">
         <img
           src={partner.logo}
           alt={partner.name}
@@ -42,8 +42,8 @@ function PartnerDetailCard({
         />
       </div>
 
-      <div className="mt-3 border-t border-[#F4EFE6] pt-2.5 text-center">
-        <h3 className="font-sans text-xs font-bold leading-snug text-brand-heading transition-colors group-hover:text-brand-primary sm:text-sm line-clamp-2">
+      <div className="mt-2 border-t border-[#F4EFE6] pt-1.5 text-center sm:mt-3 sm:pt-2.5">
+        <h3 className="font-sans text-[10px] font-bold leading-snug text-brand-heading transition-colors group-hover:text-brand-primary sm:text-sm line-clamp-2">
           {partner.name}
         </h3>
       </div>
@@ -156,7 +156,7 @@ export default function PartnersPage() {
               </span>
             </div>
 
-            <RevealGroup stagger={0.03} className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-4">
+            <RevealGroup stagger={0.03} className="grid grid-cols-3 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-4">
               {retailFiltered.map((partner) => (
                 <RevealItem key={partner.id} className="h-full">
                   <PartnerDetailCard partner={partner} accentTone="default" />
@@ -181,7 +181,7 @@ export default function PartnersPage() {
               </span>
             </div>
 
-            <RevealGroup stagger={0.05} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+            <RevealGroup stagger={0.05} className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-4">
               {templeFiltered.map((partner) => (
                 <RevealItem key={partner.id} className="h-full">
                   <PartnerDetailCard partner={partner} accentTone="temple" />
@@ -206,7 +206,7 @@ export default function PartnersPage() {
               </span>
             </div>
 
-            <RevealGroup stagger={0.03} className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-4">
+            <RevealGroup stagger={0.03} className="grid grid-cols-3 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-4">
               {featuredFiltered.map((partner) => (
                 <RevealItem key={partner.id} className="h-full">
                   <PartnerDetailCard partner={partner} accentTone="featured" />

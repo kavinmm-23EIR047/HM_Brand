@@ -82,7 +82,7 @@ export class ProductsRepository {
         where,
         skip,
         take: limit,
-        orderBy,
+        orderBy: [orderBy, { id: 'asc' }],
         include: {
           images: { orderBy: { displayOrder: 'asc' } },
           categories: {

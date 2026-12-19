@@ -47,10 +47,13 @@ interface StoreContextType {
 
   // Dynamic Database States
   dbProducts: Product[];
+  hasLoadedProducts: boolean;
+  catalogHasNextPage: boolean;
   dbCategories: any[];
   dbBanners: any[];
   isBannersLoading: boolean;
   isInitialDataLoading: boolean;
+  isStoreHydrated: boolean;
   refreshDbData: () => Promise<void>;
 
   // Modals & Drawers
@@ -103,6 +106,8 @@ const AUTH_USER_KEY = "hm_agarbattis_user";
 const COUPON_STORAGE_KEY = "hm_agarbattis_coupon";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+const CATALOG_BATCH_SIZE = 100;
+const SHARED_CATALOG_LIMIT = 500;
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -113,11 +118,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
 
   const [dbProducts, setDbProducts] = useState<Product[]>([]);
+  const [hasLoadedProducts, setHasLoadedProducts] = useState(false);
+  const [catalogHasNextPage, setCatalogHasNextPage] = useState(false);
   const [dbCategories, setDbCategories] = useState<any[]>([]);
   const [dbBanners, setDbBanners] = useState<any[]>([]);
   const [isBannersLoading, setIsBannersLoading] = useState(true);
   const [isInitialDataLoading, setIsInitialDataLoading] = useState(true);
   const initialDataResolved = useRef(false);
+  const catalogRequestInFlight = useRef<Promise<void> | null>(null);
   const initialDataAttempts = useRef(0);
   const initialDataRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bannerRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -154,51 +162,76 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const refreshDbData = async () => {
-    initialDataAttempts.current += 1;
-    let requiredDataLoaded = false;
-    try {
-      const [prodResult, catResult] = await Promise.allSettled([
-        fetch(`${API_BASE_URL}/products?limit=500`, { cache: "no-store", signal: AbortSignal.timeout(10000) }),
-        fetch(`${API_BASE_URL}/categories`, { cache: "no-store", signal: AbortSignal.timeout(10000) }),
-      ]);
-      const responseFrom = (result: PromiseSettledResult<Response>) =>
-        result.status === "fulfilled" && result.value.ok ? result.value : null;
-      const [prodRes, catRes] = [prodResult, catResult].map(responseFrom);
-      const parseResponse = (response: Response | null) => response?.json().catch(() => null) ?? Promise.resolve(null);
-      const [prodJson, catJson] = await Promise.all([
-        parseResponse(prodRes),
-        parseResponse(catRes),
-      ]);
-
-      if (prodJson?.success && Array.isArray(prodJson.data)) {
-        const mapped = prodJson.data.map((item: any) => mapDbProductToProduct(item));
-        setDbProducts(mapped);
-      }
-      if (catJson?.success && Array.isArray(catJson.data)) {
-        setDbCategories(catJson.data);
-      }
-      requiredDataLoaded = Boolean(
-        prodJson?.success && Array.isArray(prodJson.data) &&
-        catJson?.success && Array.isArray(catJson.data),
-      );
-    } catch {
-      console.warn("Catalog unavailable from backend, retrying shortly.");
-    } finally {
-      if (!initialDataResolved.current) {
-        if (requiredDataLoaded) {
-          initialDataResolved.current = true;
-          setIsInitialDataLoading(false);
-        } else if (initialDataAttempts.current < 3) {
-          initialDataRetryTimer.current = setTimeout(() => {
-            void refreshDbData();
-          }, 5000);
-        } else {
-          console.warn("Backend catalog unreachable after 3 attempts; continuing without live catalog.");
-          setIsInitialDataLoading(false);
+  const refreshDbData = (): Promise<void> => {
+    if (catalogRequestInFlight.current) return catalogRequestInFlight.current;
+    if (initialDataRetryTimer.current) {
+      clearTimeout(initialDataRetryTimer.current);
+      initialDataRetryTimer.current = null;
+    }
+    const loadCatalog = async () => {
+      initialDataAttempts.current += 1;
+      let requiredDataLoaded = false;
+      try {
+        const categoriesLoaded = fetch(`${API_BASE_URL}/categories`, {
+          cache: "no-store", signal: AbortSignal.timeout(10000),
+        }).then(async (response) => {
+          const json = response.ok ? await response.json() : null;
+          if (!json?.success || !Array.isArray(json.data)) return false;
+          setDbCategories(json.data);
+          return true;
+        }).catch(() => false);
+        const response = await fetch(`${API_BASE_URL}/products?limit=${CATALOG_BATCH_SIZE}`, {
+          cache: "no-store", signal: AbortSignal.timeout(10000),
+        });
+        const prodJson = response.ok ? await response.json() : null;
+        if (prodJson?.success && Array.isArray(prodJson.data)) {
+          const mapped: Product[] = prodJson.data.map((item: any) => mapDbProductToProduct(item));
+          let hasNextPage = Boolean(prodJson.meta?.hasNextPage);
+          setCatalogHasNextPage(false);
+          setDbProducts([...mapped]);
+          setHasLoadedProducts(true);
+          // Show the first batch immediately and preserve the shared catalog of up to 500 products.
+          for (let page = 2; hasNextPage && page * CATALOG_BATCH_SIZE <= SHARED_CATALOG_LIMIT; page += 1) {
+            const response = await fetch(`${API_BASE_URL}/products?page=${page}&limit=${CATALOG_BATCH_SIZE}`, {
+              cache: "no-store", signal: AbortSignal.timeout(10000),
+            });
+            const json = response.ok ? await response.json() : null;
+            if (!json?.success || !Array.isArray(json.data)) throw new Error("Catalog page unavailable");
+            mapped.push(...json.data.map((item: any) => mapDbProductToProduct(item)));
+            hasNextPage = Boolean(json.meta?.hasNextPage);
+            setDbProducts([...mapped]);
+          }
+          setCatalogHasNextPage(hasNextPage);
+        }
+        requiredDataLoaded = Boolean(
+          prodJson?.success && Array.isArray(prodJson.data) &&
+          await categoriesLoaded,
+        );
+      } catch {
+        console.warn("Catalog unavailable from backend, retrying shortly.");
+      } finally {
+        if (!initialDataResolved.current) {
+          if (requiredDataLoaded) {
+            initialDataResolved.current = true;
+            setIsInitialDataLoading(false);
+          } else if (initialDataAttempts.current < 3) {
+            initialDataRetryTimer.current = setTimeout(() => {
+              void refreshDbData();
+            }, 5000);
+          } else {
+            console.warn("Backend catalog unreachable after 3 attempts; continuing without live catalog.");
+            setIsInitialDataLoading(false);
+          }
         }
       }
-    }
+    };
+    const request = loadCatalog();
+    catalogRequestInFlight.current = request;
+    const clearRequest = () => {
+      if (catalogRequestInFlight.current === request) catalogRequestInFlight.current = null;
+    };
+    void request.then(clearRequest, clearRequest);
+    return request;
   };
 
   // Hydrate from localStorage & fetch DB data
@@ -695,10 +728,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         isInWishlist,
         refreshWishlist,
         dbProducts,
+        hasLoadedProducts,
+        catalogHasNextPage,
         dbCategories,
         dbBanners,
         isBannersLoading,
         isInitialDataLoading,
+        isStoreHydrated: mounted,
         refreshDbData,
         isCartOpen,
         setIsCartOpen,
