@@ -8,9 +8,7 @@ import { HeroBannerSlider } from "./components/hero-banner-slider";
 import { TickerBand } from "./components/ticker-band";
 import { CategoryGrid } from "./components/category-grid";
 import { BestsellerShowcase } from "./components/bestseller-showcase";
-import { BentoPromos } from "./components/bento-promos";
 import { DeliveryReachBanner } from "./components/delivery-reach-banner";
-import { TrustStrip } from "./components/trust-strip";
 import { Testimonials } from "./components/testimonials";
 import { PartnersSlider } from "@/components/partners-showcase";
 import { CONTACT_WHATSAPP_NUMBER } from "@/lib/contact-info";
@@ -34,7 +32,7 @@ const whatsappLink = (text: string) =>
 
 /**
  * Home page: a short, shop-first flow.
- * Hero → ticker → categories → bestsellers → map → partners → offers → promise → reviews → help.
+ * Hero → ticker → categories → bestsellers → map → partners → reviews → help.
  */
 export default function HomePage() {
   return (
@@ -56,10 +54,6 @@ export default function HomePage() {
         </Reveal>
 
         <PartnersSlider />
-
-        <BentoPromos />
-
-        <TrustStrip />
 
         <Reveal amount={0.1}>
           <Testimonials />
