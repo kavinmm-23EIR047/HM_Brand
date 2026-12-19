@@ -23,6 +23,8 @@ const LEGACY_SLUG_MAP: Record<string, string> = {
   'chandan-pure-dhoop': 'hm-dhoop-stick-6-flavours',
 };
 
+const roundInr = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
+
 export class OrdersService {
   constructor(private repo: OrdersRepository = ordersRepository) {}
 
@@ -34,6 +36,9 @@ export class OrdersService {
     items: Array<{ productId: string; quantity: number }>;
     paymentMethod: string;
     couponCode?: string;
+    shippingCost?: number;
+    extraCharges?: Array<{ label: string; amount: number }>;
+    expectedTotalAmount?: number;
   }) {
     // 1. Validate all products and calculate line items & subtotal
     let subtotal = 0;
@@ -141,10 +146,31 @@ export class OrdersService {
       }
     }
 
-    // 3. Dynamic shipping calculation using central configuration (calibrated after coupon discount)
-    const discountedSubtotal = Math.max(0, subtotal - discountAmount);
-    const shippingCost = shippingConfig.calculate(discountedSubtotal);
-    const totalAmount = Math.max(0, discountedSubtotal + shippingCost);
+    // 3. Dynamic shipping & extensible checkout charges (convenience fee, delivery fee, etc.)
+    const discountedSubtotal = roundInr(Math.max(0, subtotal - discountAmount));
+    const baseShippingCost =
+      data.shippingCost !== undefined
+        ? roundInr(Math.max(0, Number(data.shippingCost) || 0))
+        : shippingConfig.calculate(discountedSubtotal);
+    const validExtraCharges = (data.extraCharges || [])
+      .map((charge) => ({
+        label: String(charge.label || '').trim(),
+        amount: roundInr(Math.max(0, Number(charge.amount) || 0)),
+      }))
+      .filter((charge) => charge.label && charge.amount > 0);
+    const extraChargesTotal = roundInr(validExtraCharges.reduce((sum, charge) => sum + charge.amount, 0));
+    const shippingCost = roundInr(baseShippingCost + extraChargesTotal);
+    const totalAmount = roundInr(Math.max(0, discountedSubtotal + shippingCost));
+
+    if (
+      data.expectedTotalAmount !== undefined &&
+      Math.round(Number(data.expectedTotalAmount) * 100) !== Math.round(totalAmount * 100)
+    ) {
+      throw new BadRequestError(
+        `Checkout total changed (checkout ₹${roundInr(Number(data.expectedTotalAmount))}, server ₹${totalAmount}). Please refresh your order summary before paying.`
+      );
+    }
+
     const orderNumber = `HM-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     // 4. Check if online payment via Razorpay is requested (External API call done before DB lock)
@@ -153,14 +179,29 @@ export class OrdersService {
     let razorpayOrderData: any = null;
     let razorpayOrderId: string | null = null;
 
-    if (isOnlinePayment && razorpayService.isConfigured() && totalAmount > 0) {
+    if (isOnlinePayment) {
+      if (!razorpayService.isConfigured()) {
+        throw new BadRequestError('Online payment gateway is not configured on the server.');
+      }
+      if (totalAmount < 1) {
+        throw new BadRequestError('Payable order total must be at least ₹1 for online payment.');
+      }
       try {
+        const extraNote = validExtraCharges
+          .map((c) => `${c.label}:₹${c.amount}`)
+          .join(', ')
+          .slice(0, 200);
         razorpayOrderData = await razorpayService.createOrder({
           amount: totalAmount,
           receipt: orderNumber,
           notes: {
             customerEmail: data.customerEmail,
             customerPhone: data.customerPhone,
+            subtotal: `₹${roundInr(subtotal)}`,
+            discount: `₹${roundInr(discountAmount)}`,
+            deliveryAndFees: `₹${shippingCost}`,
+            ...(extraNote ? { extraCharges: extraNote } : {}),
+            finalTotal: `₹${totalAmount}`,
           },
         });
         razorpayOrderId = razorpayOrderData.id;
@@ -264,6 +305,10 @@ export class OrdersService {
       throw new NotFoundError('Order not found');
     }
 
+    if (order.razorpayOrderId && order.razorpayOrderId !== data.razorpayOrderId) {
+      throw new BadRequestError('Razorpay order ID does not match this order.');
+    }
+
     const isValid = razorpayService.verifySignature({
       razorpayOrderId: data.razorpayOrderId,
       razorpayPaymentId: data.razorpayPaymentId,
@@ -272,6 +317,31 @@ export class OrdersService {
 
     if (!isValid) {
       throw new BadRequestError('Payment signature verification failed');
+    }
+
+    const expectedAmountInPaise = Math.round(Number(order.totalAmount) * 100);
+    try {
+      const payment = await razorpayService.fetchPayment(data.razorpayPaymentId);
+      if (payment.order_id && payment.order_id !== data.razorpayOrderId) {
+        throw new BadRequestError('Payment belongs to a different Razorpay order.');
+      }
+      if (Number(payment.amount) !== expectedAmountInPaise) {
+        throw new BadRequestError(
+          `Paid amount mismatch (expected ${expectedAmountInPaise} paise, paid ${payment.amount} paise).`
+        );
+      }
+      if (payment.status === 'failed') {
+        throw new BadRequestError('Payment failed according to Razorpay.');
+      }
+    } catch (fetchErr: any) {
+      if (fetchErr instanceof BadRequestError) {
+        throw fetchErr;
+      }
+      console.warn('[OrdersService] Non-fatal Razorpay fetchPayment check skipped:', fetchErr?.message);
+    }
+
+    if (order.paymentStatus === 'COMPLETED' && order.razorpayPaymentId === data.razorpayPaymentId) {
+      return order;
     }
 
     const updatedOrder = await prisma.order.update({
@@ -328,6 +398,9 @@ export class OrdersService {
     }
 
     if (event === 'payment.captured' || event === 'order.paid') {
+      if (order.paymentStatus === 'COMPLETED') {
+        return { status: 'already_confirmed', orderId: order.id, orderNumber: order.orderNumber };
+      }
       const updatedOrder = await prisma.order.update({
         where: { id: order.id },
         data: {

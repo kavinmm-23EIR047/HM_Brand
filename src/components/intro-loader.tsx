@@ -6,10 +6,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
 /**
- * Module-scoped flag: false on first load / refresh (matching SSR), then true once
- * played or skipped so in-app <Link> navigation doesn't replay the intro.
+ * Tracks intro playback across the current browser session:
+ * - Persisted in sessionStorage so browser refreshes (F5) do NOT replay the splash screen.
+ * - Module-scoped state preserves StrictMode double-mounts during the initial visit and skips on in-app navigation.
  */
-let introPlayedThisBoot = false;
+const INTRO_SEEN_STORAGE_KEY = "hm_intro_seen";
+let introStateThisBoot: "uninitialized" | "playing" | "done" = "uninitialized";
 
 /** One image, cut into layers: the mascot and each agarbatti box it presents. */
 const SHOWCASE_SRC = "/images/hm_intro_showcase.webp";
@@ -119,18 +121,38 @@ function SmokeWisp({ delay, flip }: { delay: number; flip: boolean }) {
 export function IntroLoader() {
   const pathname = usePathname();
   const isAdminRoute = Boolean(pathname?.startsWith("/admin"));
-  const [show, setShow] = useState(() => !isAdminRoute && !introPlayedThisBoot);
+  const [show, setShow] = useState(false);
 
   const dismiss = useCallback(() => {
-    introPlayedThisBoot = true;
+    introStateThisBoot = "done";
+    try {
+      sessionStorage.setItem(INTRO_SEEN_STORAGE_KEY, "1");
+    } catch {}
     setShow(false);
   }, []);
 
   useEffect(() => {
-    if (isAdminRoute || introPlayedThisBoot) {
+    if (isAdminRoute) {
       setShow(false);
       return;
     }
+
+    if (introStateThisBoot === "uninitialized") {
+      let alreadySeen = false;
+      try {
+        alreadySeen = sessionStorage.getItem(INTRO_SEEN_STORAGE_KEY) === "1";
+        if (!alreadySeen) {
+          sessionStorage.setItem(INTRO_SEEN_STORAGE_KEY, "1");
+        }
+      } catch {}
+      introStateThisBoot = alreadySeen ? "done" : "playing";
+    }
+
+    if (introStateThisBoot !== "playing") {
+      setShow(false);
+      return;
+    }
+
     setShow(true);
     document.documentElement.style.overflow = "hidden";
     const timer = window.setTimeout(dismiss, TOTAL_MS);

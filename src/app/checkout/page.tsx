@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ShieldCheck, Lock, CreditCard, Truck, Check, ArrowLeft, ArrowRight, Sparkles, MapPin, CheckCircle2, Plus, Home, Phone, Tag, AlertCircle } from "lucide-react";
@@ -105,94 +105,20 @@ export default function CheckoutPage() {
   const [checkoutCouponLoading, setCheckoutCouponLoading] = useState(false);
   const [checkoutCouponError, setCheckoutCouponError] = useState("");
 
+  const CHECKOUT_DRAFT_KEY = "hm_checkout_draft";
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
   const [completedOrderId, setCompletedOrderId] = useState<string | null>(null);
   const [orderSuccessData, setOrderSuccessData] = useState<ConfirmedOrderData | null>(null);
   const [paymentNotice, setPaymentNotice] = useState<{ type: "error" | "warning" | "info"; message: string } | null>(null);
+  const [step1Error, setStep1Error] = useState<string | null>(null);
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [selectedAddressId, setSelectedAddressId] = useState<string | "custom">("default");
   const [saveToAccount, setSaveToAccount] = useState(false);
   const [makeAsDefault, setMakeAsDefault] = useState(false);
-
-  // Restore confirmed order on mount / refresh so it never disappears on F5
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    try {
-      const searchParams = new URLSearchParams(window.location.search);
-      const urlOrderId = searchParams.get("orderId");
-      const sessionOrderId = sessionStorage.getItem("hm_active_order_id");
-      const lastOrderId = localStorage.getItem("hm_last_order_id");
-
-      // Don't auto-restore previous order if cart has fresh active items and no ?orderId in URL
-      if (!urlOrderId && lines.length > 0) {
-        return;
-      }
-
-      const targetId = urlOrderId || sessionOrderId || lastOrderId;
-
-      if (targetId) {
-        const storedOrder =
-          localStorage.getItem(`hm_order_${targetId}`) ||
-          localStorage.getItem("hm_recent_confirmed_order");
-
-        if (storedOrder) {
-          const parsed = JSON.parse(storedOrder);
-          if (parsed && (parsed.id === targetId || parsed.orderNumber === targetId || !urlOrderId)) {
-            setOrderSuccessData(parsed);
-            setCompletedOrderId(parsed.orderNumber || parsed.id || targetId);
-            return;
-          }
-        }
-
-        // Fallback: If URL has orderId, fetch directly from backend API
-        if (urlOrderId) {
-          const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
-          fetch(`${API_URL}/orders/${urlOrderId}`)
-            .then((res) => res.json())
-            .then((resData) => {
-              if (resData?.success && resData?.data) {
-                const d = resData.data;
-                const mapped: ConfirmedOrderData = {
-                  id: d.id,
-                  orderNumber: d.orderNumber || d.id,
-                  date: new Date(d.createdAt || Date.now()).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  }),
-                  items: (d.items || []).map((it: any) => ({
-                    product: {
-                      name: it.productName || it.name,
-                      slug: it.productSlug || it.slug || "",
-                      price: it.unitPrice || it.price,
-                      image: it.imageUrlSnapshot || it.image,
-                      quantity: it.quantitySnapshot || "Standard Pack",
-                    },
-                    qty: it.quantity,
-                  })),
-                  subtotal: d.subtotal,
-                  discountAmount: d.discountAmount,
-                  shippingCost: d.shippingCost,
-                  total: d.totalAmount,
-                  customer: typeof d.shippingAddress === "string" ? JSON.parse(d.shippingAddress) : d.shippingAddress,
-                  status: d.status,
-                  paymentStatus: d.paymentStatus,
-                  paymentMethod: d.paymentMethod,
-                  razorpayPaymentId: d.razorpayPaymentId,
-                  razorpayOrderId: d.razorpayOrderId,
-                };
-                setOrderSuccessData(mapped);
-                setCompletedOrderId(d.orderNumber || d.id);
-              }
-            })
-            .catch((err) => console.warn("Failed to fetch order on reload", err));
-        }
-      }
-    } catch (e) {
-      console.warn("Order restoration error", e);
-    }
-  }, [lines.length]);
+  const [draftHydrated, setDraftHydrated] = useState(false);
+  const hasSavedDraftRef = useRef(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -207,10 +133,144 @@ export default function CheckoutPage() {
     paymentMethod: "online",
   });
 
-  // Automatically pre-fill default address or user profile when available
+  // Restore confirmed order ONLY when ?orderId= is explicitly in URL;
+  // otherwise keep active checkout draft (step + form details) across page refreshes.
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const urlOrderId = searchParams.get("orderId");
+
+      if (urlOrderId) {
+        const storedOrder = localStorage.getItem(`hm_order_${urlOrderId}`);
+
+        if (storedOrder) {
+          const parsed = JSON.parse(storedOrder);
+          if (parsed && (parsed.id === urlOrderId || parsed.orderNumber === urlOrderId)) {
+            setOrderSuccessData(parsed);
+            setCompletedOrderId(parsed.orderNumber || parsed.id || urlOrderId);
+            setDraftHydrated(true);
+            return;
+          }
+        }
+
+        // Fallback: If URL has orderId, fetch directly from backend API
+        const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+        fetch(`${API_URL}/orders/${encodeURIComponent(urlOrderId)}`)
+          .then((res) => res.json())
+          .then((resData) => {
+            if (resData?.success && resData?.data) {
+              const d = resData.data;
+              const mapped: ConfirmedOrderData = {
+                id: d.id,
+                orderNumber: d.orderNumber || d.id,
+                date: new Date(d.createdAt || Date.now()).toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                }),
+                items: (d.items || []).map((it: any) => ({
+                  product: {
+                    name: it.productName || it.name,
+                    slug: it.productSlug || it.slug || "",
+                    price: it.unitPrice || it.price,
+                    image: it.imageUrlSnapshot || it.image,
+                    quantity: it.quantitySnapshot || "Standard Pack",
+                  },
+                  qty: it.quantity,
+                })),
+                subtotal: d.subtotal,
+                discountAmount: d.discountAmount,
+                shippingCost: d.shippingCost,
+                total: d.totalAmount,
+                customer: typeof d.shippingAddress === "string" ? JSON.parse(d.shippingAddress) : d.shippingAddress,
+                status: d.status,
+                paymentStatus: d.paymentStatus,
+                paymentMethod: d.paymentMethod,
+                razorpayPaymentId: d.razorpayPaymentId,
+                razorpayOrderId: d.razorpayOrderId,
+              };
+              setOrderSuccessData(mapped);
+              setCompletedOrderId(d.orderNumber || d.id);
+            }
+          })
+          .catch((err) => console.warn("Failed to fetch order on reload", err));
+        setDraftHydrated(true);
+        return;
+      }
+
+      // Active checkout (no ?orderId=): clear any stale order state and restore current checkout draft
+      setOrderSuccessData(null);
+      setCompletedOrderId(null);
+
+      const savedDraftRaw = sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
+      if (savedDraftRaw) {
+        const draft = JSON.parse(savedDraftRaw);
+        if (draft && typeof draft === "object") {
+          hasSavedDraftRef.current = true;
+          if (draft.formData && typeof draft.formData === "object") {
+            setFormData((prev) => ({ ...prev, ...draft.formData }));
+          }
+          if (typeof draft.step === "number" && draft.step >= 1 && draft.step <= 3) {
+            setStep(draft.step);
+          }
+          if (typeof draft.selectedAddressId === "string") {
+            setSelectedAddressId(draft.selectedAddressId);
+          }
+          if (typeof draft.saveToAccount === "boolean") {
+            setSaveToAccount(draft.saveToAccount);
+          }
+          if (typeof draft.makeAsDefault === "boolean") {
+            setMakeAsDefault(draft.makeAsDefault);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("Checkout restoration error", e);
+    } finally {
+      setDraftHydrated(true);
+    }
+  }, []);
+
+  // Ensure navigating to /checkout without ?orderId= never stays stuck on a previous order success screen
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hasUrlOrderId = Boolean(new URLSearchParams(window.location.search).get("orderId"));
+    if (!hasUrlOrderId && completedOrderId) {
+      setCompletedOrderId(null);
+      setOrderSuccessData(null);
+    }
+  }, [lines.length, completedOrderId]);
+
+  // Persist active checkout progress & details so refreshing /checkout keeps the user on the same step with current details
+  useEffect(() => {
+    if (typeof window === "undefined" || !draftHydrated) return;
+    try {
+      if (completedOrderId) {
+        sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+        return;
+      }
+      sessionStorage.setItem(
+        CHECKOUT_DRAFT_KEY,
+        JSON.stringify({
+          step,
+          formData,
+          selectedAddressId,
+          saveToAccount,
+          makeAsDefault,
+        })
+      );
+    } catch (e) {
+      console.warn("Failed to persist checkout draft", e);
+    }
+  }, [draftHydrated, completedOrderId, step, formData, selectedAddressId, saveToAccount, makeAsDefault]);
+
+  // Automatically pre-fill default address or user profile when available (without overwriting restored draft fields)
+  useEffect(() => {
+    if (!draftHydrated) return;
     if (defaultAddress) {
-      setSelectedAddressId(defaultAddress.id);
+      setSelectedAddressId((prev) => (prev === "default" && !hasSavedDraftRef.current ? defaultAddress.id : prev));
       setFormData((prev) => ({
         ...prev,
         fullName: prev.fullName || defaultAddress.recipientName || user?.fullName || "",
@@ -229,7 +289,7 @@ export default function CheckoutPage() {
         email: prev.email || user.email || "",
       }));
     }
-  }, [defaultAddress, user]);
+  }, [draftHydrated, defaultAddress, user]);
 
   const handleSelectSavedAddress = (addr: UserAddress) => {
     setSelectedAddressId(addr.id);
@@ -253,10 +313,17 @@ export default function CheckoutPage() {
     loadRazorpayScript();
   }, []);
 
-  // Dynamic calibrated totals with coupon discount
-  const effectiveDiscount = couponDiscount;
-  const shippingFee = SHIPPING_CONFIG.calculate(subtotal - effectiveDiscount);
-  const finalTotal = Math.max(0, subtotal - effectiveDiscount + shippingFee);
+  // Dynamic calibrated totals with coupon discount, delivery & extensible future charges
+  const roundInr = (val: number) => Math.round((val + Number.EPSILON) * 100) / 100;
+  const effectiveDiscount = roundInr(couponDiscount);
+  const shippingFee = roundInr(SHIPPING_CONFIG.calculate(subtotal - effectiveDiscount));
+  // Add any future checkout fees here (e.g. convenience fee, packaging, handling)
+  // and they automatically flow into finalTotal, Order Summary, backend validation, and Razorpay.
+  const extraCharges: Array<{ label: string; amount: number }> = [].filter(
+    (c: { label: string; amount: number }) => c.amount > 0
+  );
+  const extraChargesTotal = roundInr(extraCharges.reduce((sum, c) => sum + c.amount, 0));
+  const finalTotal = roundInr(Math.max(0, subtotal - effectiveDiscount + shippingFee + extraChargesTotal));
 
   const handleApplyCoupon = async (explicitCode?: string) => {
     const code = explicitCode || checkoutCouponInput;
@@ -273,29 +340,49 @@ export default function CheckoutPage() {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    if (step1Error) setStep1Error(null);
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleProceedToDelivery = async () => {
-    if (!formData.fullName || !formData.phone || !formData.address || !formData.city || !formData.pincode) {
-      alert("Please fill in all required shipping details.");
+    const cleanName = formData.fullName.trim();
+    const cleanPhone = formData.phone.trim();
+    const cleanEmail = formData.email.trim();
+    const cleanAddress = formData.address.trim();
+    const cleanCity = formData.city.trim();
+    const cleanPincode = formData.pincode.trim();
+
+    if (!cleanName || !cleanPhone || !cleanEmail || !cleanAddress || !cleanCity || !cleanPincode) {
+      setStep1Error("Please fill in your name, phone number, email address, street address, city, and pincode.");
       return;
     }
+
+    if (cleanPhone.length < 5) {
+      setStep1Error("Please enter a valid mobile number (at least 5 digits).");
+      return;
+    }
+
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      setStep1Error("Please enter a valid email address (for your GST Tax Invoice and order confirmation).");
+      return;
+    }
+
+    setStep1Error(null);
 
     // If user asked to save newly typed address to account
     if (user && saveToAccount && selectedAddressId === "custom") {
       try {
         await createAddress({
-          recipientName: formData.fullName,
-          phone: formData.phone,
-          street: formData.address,
-          city: formData.city,
-          state: formData.state,
-          postalCode: formData.pincode,
+          recipientName: cleanName,
+          phone: cleanPhone,
+          street: cleanAddress,
+          city: cleanCity,
+          state: formData.state.trim() || "Tamil Nadu",
+          postalCode: cleanPincode,
           isDefault: makeAsDefault,
         });
       } catch (err) {
-        console.error("Failed to save address during checkout", err);
+        console.warn("Failed to save address during checkout", err);
       }
     }
 
@@ -304,7 +391,28 @@ export default function CheckoutPage() {
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPaymentNotice(null);
+
+    if (lines.length === 0) {
+      setPaymentNotice({ type: "error", message: "Your cart is empty. Please add an item before placing an order." });
+      return;
+    }
+
+    const cleanEmail = formData.email.trim();
+    const cleanPhone = formData.phone.trim();
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      setStep1Error("Please enter a valid email address before proceeding to payment.");
+      setStep(1);
+      return;
+    }
+    if (cleanPhone.length < 5) {
+      setStep1Error("Please enter a valid mobile number before proceeding to payment.");
+      setStep(1);
+      return;
+    }
+
     setLoading(true);
+    let rzpOpened = false;
 
     try {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
@@ -316,26 +424,30 @@ export default function CheckoutPage() {
       }
 
       const isOnline = formData.paymentMethod !== "cod";
-      const couponCodeToSend = appliedCoupon?.code || (cartCouponCodes.length > 0 ? cartCouponCodes[0] : undefined);
+      const rawCouponCode = appliedCoupon?.code || (cartCouponCodes.length > 0 ? cartCouponCodes[0] : undefined);
+      const couponCodeToSend = rawCouponCode && rawCouponCode.trim() ? rawCouponCode.trim() : undefined;
 
       const payload = {
         userId: user?.id || undefined,
-        customerEmail: formData.email.trim(),
-        customerPhone: formData.phone.trim(),
+        customerEmail: cleanEmail,
+        customerPhone: cleanPhone,
         shippingAddress: {
           recipientName: formData.fullName.trim(),
-          phone: formData.phone.trim(),
+          phone: cleanPhone,
           street: formData.address.trim(),
           city: formData.city.trim(),
-          state: formData.state.trim(),
+          state: formData.state.trim() || "Tamil Nadu",
           postalCode: formData.pincode.trim(),
         },
         items: lines.map((l) => ({
-          productId: (l.product as any).id || l.product.slug,
-          quantity: l.qty,
+          productId: String((l.product as any).id || l.product.slug || "").trim(),
+          quantity: Math.max(1, Math.round(Number(l.qty) || 1)),
         })),
         paymentMethod: isOnline ? "RAZORPAY" : "COD",
-        couponCode: couponCodeToSend,
+        ...(couponCodeToSend ? { couponCode: couponCodeToSend } : {}),
+        shippingCost: shippingFee,
+        extraCharges,
+        expectedTotalAmount: finalTotal,
       };
 
       const res = await fetch(`${API_URL}/orders`, {
@@ -344,23 +456,52 @@ export default function CheckoutPage() {
         body: JSON.stringify(payload),
       });
 
-      const resData = await res.json();
-      if (!res.ok || !resData.success) {
-        throw new Error(resData.message || "Failed to create order");
+      const resData = await res.json().catch(() => null);
+      if (!res.ok || !resData?.success) {
+        const validationDetails =
+          Array.isArray(resData?.errors) && resData.errors.length > 0
+            ? resData.errors
+                .map((er: any) => er?.message || er?.field)
+                .filter(Boolean)
+                .join(" • ")
+            : "";
+        const errMessage = validationDetails || resData?.message || "Failed to create order. Please verify your details and try again.";
+        console.warn("Order creation rejected:", errMessage, resData);
+        setPaymentNotice({
+          type: "error",
+          message: errMessage,
+        });
+        return;
       }
 
       const orderData = resData.data;
       const orderId = orderData?.orderNumber || orderData?.id || `HM-${Date.now()}`;
 
       // Razorpay Online Payment Flow
-      if (isOnline && orderData?.razorpay) {
+      if (isOnline) {
+        if (!orderData?.razorpay?.orderId || !orderData?.razorpay?.amount) {
+          throw new Error("Payment gateway did not initialize for this order. Please try again.");
+        }
+
+        const expectedPaise = Math.round(finalTotal * 100);
+        if (Number(orderData.razorpay.amount) !== expectedPaise) {
+          throw new Error(
+            `Checkout total (₹${finalTotal}) did not match gateway amount (₹${Number(orderData.razorpay.amount) / 100}). Please refresh and try again.`
+          );
+        }
+
+        const rzpKey = orderData.razorpay.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+        if (!rzpKey) {
+          throw new Error("Razorpay API key is missing. Please check environment configuration.");
+        }
+
         const loaded = await loadRazorpayScript();
         if (!loaded) {
           throw new Error("We couldn’t open the payment options. Please check your connection and try again.");
         }
 
         const rzpOptions = {
-          key: orderData.razorpay.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+          key: rzpKey,
           amount: orderData.razorpay.amount,
           currency: orderData.razorpay.currency || "INR",
           name: "HM Agarbattis",
@@ -376,73 +517,8 @@ export default function CheckoutPage() {
             color: "#9E1830",
           },
           handler: async function (response: any) {
-            // IMMEDIATE INSTANT TRANSITION — zero delay, zero waiting in checkout!
-            const confirmedRecord: ConfirmedOrderData = {
-              id: orderId,
-              orderNumber: orderId,
-              date: new Date().toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              }),
-              items: lines.map((l) => ({
-                product: {
-                  name: l.product.name,
-                  slug: l.product.slug,
-                  price: l.product.price,
-                  image: l.product.image,
-                  quantity: l.product.quantity,
-                  bundleQuantity: l.product.bundleQuantity,
-                },
-                qty: l.qty,
-              })),
-              subtotal,
-              discountAmount: couponDiscount,
-              couponCode: appliedCoupon?.code,
-              shippingCost: shippingFee,
-              total: orderData?.totalAmount || finalTotal,
-              customer: {
-                fullName: formData.fullName,
-                phone: formData.phone,
-                email: formData.email,
-                address: formData.address,
-                city: formData.city,
-                state: formData.state,
-                pincode: formData.pincode,
-              },
-              status: "CONFIRMED",
-              paymentStatus: "COMPLETED",
-              paymentMethod: "RAZORPAY",
-              razorpayPaymentId: response.razorpay_payment_id,
-              razorpayOrderId: response.razorpay_order_id,
-            };
-
-            // Save to localStorage immediately so no state or refresh can lose it
             try {
-              localStorage.setItem(`hm_order_${orderId}`, JSON.stringify(confirmedRecord));
-              localStorage.setItem("hm_last_order_id", orderId);
-              localStorage.setItem("hm_recent_confirmed_order", JSON.stringify(confirmedRecord));
-            } catch (sErr) {
-              console.warn("Storage write error", sErr);
-            }
-
-            // Update browser URL without full reload so F5 refresh preserves order screen
-            if (typeof window !== "undefined" && window.history) {
-              const newUrl = `${window.location.pathname}?orderId=${encodeURIComponent(orderId)}`;
-              window.history.replaceState({ orderId }, "", newUrl);
-              sessionStorage.setItem("hm_active_order_id", orderId);
-            }
-
-            // Instantly clear cart and switch to the rich animated confirmation screen
-            clear();
-            setOrderSuccessData(confirmedRecord);
-            setCompletedOrderId(orderId);
-            setLoading(false);
-            setPaymentNotice(null);
-
-            // In background, verify signature with the backend
-            try {
-              fetch(`${API_URL}/orders/verify-payment`, {
+              const verifyRes = await fetch(`${API_URL}/orders/verify-payment`, {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
@@ -454,9 +530,79 @@ export default function CheckoutPage() {
                   razorpayPaymentId: response.razorpay_payment_id,
                   razorpaySignature: response.razorpay_signature,
                 }),
-              }).catch((vErr) => console.warn("Background verification logged:", vErr));
-            } catch (bErr) {
-              console.warn("Background verification dispatch error:", bErr);
+              });
+              const verifyData = await verifyRes.json().catch(() => null);
+              if (!verifyRes.ok || !verifyData?.success) {
+                throw new Error(verifyData?.message || "Payment verification failed on server.");
+              }
+
+              const verifiedOrder = verifyData.data;
+              const confirmedRecord: ConfirmedOrderData = {
+                id: orderId,
+                orderNumber: orderId,
+                date: new Date().toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                }),
+                items: lines.map((l) => ({
+                  product: {
+                    name: l.product.name,
+                    slug: l.product.slug,
+                    price: l.product.price,
+                    image: l.product.image,
+                    quantity: l.product.quantity,
+                    bundleQuantity: l.product.bundleQuantity,
+                  },
+                  qty: l.qty,
+                })),
+                subtotal,
+                discountAmount: couponDiscount,
+                couponCode: appliedCoupon?.code,
+                shippingCost: roundInr(shippingFee + extraChargesTotal),
+                total: Number(verifiedOrder?.totalAmount ?? orderData?.totalAmount ?? finalTotal),
+                customer: {
+                  fullName: formData.fullName,
+                  phone: formData.phone,
+                  email: formData.email,
+                  address: formData.address,
+                  city: formData.city,
+                  state: formData.state,
+                  pincode: formData.pincode,
+                },
+                status: verifiedOrder?.status || "CONFIRMED",
+                paymentStatus: verifiedOrder?.paymentStatus || "COMPLETED",
+                paymentMethod: "RAZORPAY",
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpayOrderId: response.razorpay_order_id,
+              };
+
+              try {
+                localStorage.setItem(`hm_order_${orderId}`, JSON.stringify(confirmedRecord));
+                localStorage.setItem("hm_last_order_id", orderId);
+                localStorage.setItem("hm_recent_confirmed_order", JSON.stringify(confirmedRecord));
+              } catch (sErr) {
+                console.warn("Storage write error", sErr);
+              }
+
+              if (typeof window !== "undefined" && window.history) {
+                const newUrl = `${window.location.pathname}?orderId=${encodeURIComponent(orderId)}`;
+                window.history.replaceState({ orderId }, "", newUrl);
+                sessionStorage.setItem("hm_active_order_id", orderId);
+              }
+
+              clear();
+              sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+              setOrderSuccessData(confirmedRecord);
+              setCompletedOrderId(orderId);
+              setPaymentNotice(null);
+            } catch (vErr: any) {
+              setPaymentNotice({
+                type: "error",
+                message: `${vErr?.message || "Could not verify payment."} Reference ID: ${response?.razorpay_payment_id || orderId}`,
+              });
+            } finally {
+              setLoading(false);
             }
           },
           modal: {
@@ -480,6 +626,7 @@ export default function CheckoutPage() {
           });
         });
         rzp.open();
+        rzpOpened = true;
         return;
       }
 
@@ -506,7 +653,7 @@ export default function CheckoutPage() {
         subtotal,
         discountAmount: couponDiscount,
         couponCode: appliedCoupon?.code,
-        shippingCost: shippingFee,
+        shippingCost: roundInr(shippingFee + extraChargesTotal),
         total: orderData?.totalAmount || finalTotal,
         customer: {
           fullName: formData.fullName,
@@ -525,24 +672,27 @@ export default function CheckoutPage() {
       localStorage.setItem("hm_last_order_id", orderId);
       localStorage.setItem("hm_recent_confirmed_order", JSON.stringify(orderRecord));
 
-      // Update browser URL without full reload so F5 refresh preserves order screen
-      if (typeof window !== "undefined" && window.history) {
-        const newUrl = `${window.location.pathname}?orderId=${encodeURIComponent(orderId)}`;
-        window.history.replaceState({ orderId }, "", newUrl);
-        sessionStorage.setItem("hm_active_order_id", orderId);
-      }
+              // Update browser URL without full reload so F5 refresh preserves order screen
+              if (typeof window !== "undefined" && window.history) {
+                const newUrl = `${window.location.pathname}?orderId=${encodeURIComponent(orderId)}`;
+                window.history.replaceState({ orderId }, "", newUrl);
+                sessionStorage.setItem("hm_active_order_id", orderId);
+              }
 
-      clear();
-      setOrderSuccessData(orderRecord);
+              clear();
+              sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+              setOrderSuccessData(orderRecord);
       setCompletedOrderId(orderId);
     } catch (err: any) {
-      console.error("Order creation failed", err);
+      console.warn("Order creation failed:", err?.message || err);
       setPaymentNotice({
         type: "error",
-        message: err.message || "Failed to process order. Please try again.",
+        message: err?.message || "Failed to process order. Please try again.",
       });
     } finally {
-      setLoading(false);
+      if (!rzpOpened) {
+        setLoading(false);
+      }
     }
   };
 
@@ -875,9 +1025,17 @@ export default function CheckoutPage() {
                     )}
                   </div>
 
+                  {step1Error && (
+                    <div className="p-3.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs flex items-start gap-2.5">
+                      <AlertCircle size={16} className="shrink-0 mt-0.5 text-rose-700" />
+                      <span className="font-semibold">{step1Error}</span>
+                    </div>
+                  )}
+
                   <button
+                    type="button"
                     onClick={handleProceedToDelivery}
-                    className="btn-primary w-full py-3.5 text-center text-xs font-bold uppercase tracking-wider rounded-md mt-4 flex items-center justify-center gap-2 shadow-sm"
+                    className="btn-primary w-full py-3.5 text-center text-xs font-bold uppercase tracking-wider rounded-md mt-4 flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                   >
                     <span>Continue to Delivery Option</span>
                     <ArrowRight size={14} />
@@ -1179,6 +1337,12 @@ export default function CheckoutPage() {
                       {shippingFee === 0 ? "FREE" : `₹${shippingFee}`}
                     </span>
                   </div>
+                  {extraCharges.map((charge) => (
+                    <div key={charge.label} className="flex justify-between">
+                      <span className="text-brand-charcoal/70">{charge.label}</span>
+                      <span className="font-bold text-brand-brown">₹{charge.amount}</span>
+                    </div>
+                  ))}
                   <div className="flex justify-between items-baseline pt-3 border-t border-[#302923]/15 text-base font-bold">
                     <span className="font-display text-lg text-brand-brown">Total Amount</span>
                     <span className="text-xl text-brand-primary font-bold">₹{finalTotal}</span>

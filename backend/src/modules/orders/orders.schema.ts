@@ -2,26 +2,37 @@ import { z } from 'zod';
 
 export const createOrderSchema = z.object({
   body: z.object({
-    customerEmail: z.string().email('Invalid email address'),
-    customerPhone: z.string().min(5, 'Valid phone number required'),
+    userId: z.string().nullish(),
+    customerEmail: z.string().trim().email('Please enter a valid email address'),
+    customerPhone: z.string().trim().min(5, 'Please enter a valid phone number'),
     shippingAddress: z.union([
       z.object({
-        recipientName: z.string().optional(),
-        phone: z.string().optional(),
-        street: z.string().optional(),
-        city: z.string().optional(),
-        state: z.string().optional(),
-        postalCode: z.string().optional(),
+        recipientName: z.string().nullish(),
+        phone: z.string().nullish(),
+        street: z.string().nullish(),
+        city: z.string().nullish(),
+        state: z.string().nullish(),
+        postalCode: z.string().nullish(),
       }),
       z.string(),
       z.record(z.any()),
     ]),
     items: z.array(z.object({
-      productId: z.string().min(1, 'Invalid product ID or slug'),
+      productId: z.string().trim().min(1, 'Invalid product ID or slug'),
       quantity: z.number().int().positive('Quantity must be at least 1'),
     })).min(1, 'Cart cannot be empty'),
     paymentMethod: z.string().default('COD'),
-    couponCode: z.string().optional(),
+    couponCode: z.string().trim().nullish(),
+    shippingCost: z.number().min(0).finite().optional(),
+    extraCharges: z
+      .array(
+        z.object({
+          label: z.string().min(1).max(80),
+          amount: z.number().min(0).finite(),
+        })
+      )
+      .optional(),
+    expectedTotalAmount: z.number().min(0).finite().optional(),
   }),
 });
 

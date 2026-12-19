@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   User, Package, Heart, MapPin, Bell, LogOut, ArrowRight, ShieldCheck,
   Lock, Edit2, Plus, Trash2, CheckCircle2, AlertCircle, X, Save,
-  Home, Phone, Mail, Check, RefreshCw, FileText, Printer, Sparkles, ExternalLink,
+  Home, Phone, Mail, Check, RefreshCw, FileText, Printer, Sparkles, ExternalLink, Star,
 } from "lucide-react";
 import { InnerPage } from "@/components/inner-page";
 import { useStore, UserAddress } from "@/components/store";
@@ -13,6 +13,7 @@ import { AccountPageSkeleton } from "@/components/loading-skeletons";
 import { SacredDiyaSvg, SacredLotusSvg } from "@/components/sacred-icons";
 import { InvoiceModal } from "@/components/invoice-modal";
 import { useWebPush } from "@/components/web-push-manager";
+import { GOOGLE_REVIEW_URL } from "@/lib/contact-info";
 
 export default function AccountPage() {
   const {
@@ -528,14 +529,26 @@ export default function AccountPage() {
                       See what you ordered and where it is.
                     </p>
                   </div>
-                  <button
-                    onClick={fetchUserOrders}
-                    disabled={loadingOrders}
-                    className="p-2 rounded-xl border border-[#C89B3C]/40 text-[#6B4226] hover:bg-[#F4D35E]/30 transition disabled:opacity-50"
-                    title="Refresh orders"
-                  >
-                    <RefreshCw size={14} className={loadingOrders ? "animate-spin" : ""} />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={GOOGLE_REVIEW_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#C89B3C] bg-[#FAF7F0] hover:bg-[#F4D35E]/30 text-[#302923] text-xs font-bold transition shadow-2xs"
+                    >
+                      <Star size={13} className="text-[#F59E0B] fill-[#F59E0B]" />
+                      <span>Google Review</span>
+                      <ExternalLink size={11} className="text-[#9E1830]" />
+                    </a>
+                    <button
+                      onClick={fetchUserOrders}
+                      disabled={loadingOrders}
+                      className="p-2 rounded-xl border border-[#C89B3C]/40 text-[#6B4226] hover:bg-[#F4D35E]/30 transition disabled:opacity-50"
+                      title="Refresh orders"
+                    >
+                      <RefreshCw size={14} className={loadingOrders ? "animate-spin" : ""} />
+                    </button>
+                  </div>
                 </div>
 
                 {loadingOrders ? (
@@ -720,14 +733,27 @@ export default function AccountPage() {
                               )}
                             </div>
 
-                            <button
-                              type="button"
-                              onClick={() => setSelectedInvoiceOrder(ord)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#9E1830]/40 bg-white hover:bg-[#9E1830] text-[#9E1830] hover:text-white text-xs font-bold transition-all shadow-xs"
-                            >
-                              <FileText size={13} />
-                              <span>View / Print Invoice</span>
-                            </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <a
+                                href={GOOGLE_REVIEW_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#C89B3C] bg-[#FAF7F0] hover:bg-[#F4D35E]/30 text-[#302923] text-xs font-bold transition-all shadow-xs"
+                              >
+                                <Star size={13} className="text-[#F59E0B] fill-[#F59E0B]" />
+                                <span>Leave a Google Review</span>
+                                <ExternalLink size={11} className="text-[#9E1830]" />
+                              </a>
+
+                              <button
+                                type="button"
+                                onClick={() => setSelectedInvoiceOrder(ord)}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#9E1830]/40 bg-white hover:bg-[#9E1830] text-[#9E1830] hover:text-white text-xs font-bold transition-all shadow-xs"
+                              >
+                                <FileText size={13} />
+                                <span>View / Print Invoice</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
                       );

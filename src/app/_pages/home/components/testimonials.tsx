@@ -16,11 +16,12 @@ import {
   Quote,
 } from "lucide-react";
 
+import { GOOGLE_REVIEW_URL } from "@/lib/contact-info";
+
 const GOOGLE_REVIEWS_URL =
   "https://www.google.com/search?q=hm+brand+agarbatti+coimbatore#lrd=0x3ba85943940a4a09:0x4047f1c565b08b5b,1,,,,";
 
-const GOOGLE_WRITE_REVIEW_URL =
-  "https://www.google.com/search?q=hm+brand+agarbatti+coimbatore#lrd=0x3ba85943940a4a09:0x4047f1c565b08b5b,3,,,,";
+const GOOGLE_WRITE_REVIEW_URL = GOOGLE_REVIEW_URL;
 
 const REVIEWS = [
   {

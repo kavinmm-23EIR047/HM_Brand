@@ -9,6 +9,10 @@ import {
   Check,
   ArrowRight,
   Printer,
+  Download,
+  Eye,
+  Star,
+  ExternalLink,
   ShieldCheck,
   MapPin,
   Calendar,
@@ -20,6 +24,13 @@ import {
 } from "lucide-react";
 import { SolidSuccessTick, SacredDispatchTracker } from "./sacred-delivery-animation";
 import { SacredDiyaSvg } from "./sacred-icons";
+import { InvoiceModal } from "./invoice-modal";
+import {
+  downloadGstInvoicePdf,
+  printGstInvoice,
+  toInvoiceOrder,
+} from "@/lib/gst-invoice";
+import { GOOGLE_REVIEW_URL } from "@/lib/contact-info";
 
 export interface ConfirmedOrderData {
   id: string;
@@ -64,7 +75,10 @@ interface OrderSuccessViewProps {
 
 export function OrderSuccessView({ order }: OrderSuccessViewProps) {
   const [copied, setCopied] = useState(false);
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
+  const [downloadingInvoice, setDownloadingInvoice] = useState(false);
   const displayId = order.orderNumber || order.id;
+  const invoiceOrder = toInvoiceOrder(order);
 
   const handleCopy = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -75,8 +89,15 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
   };
 
   const handlePrint = () => {
-    if (typeof window !== "undefined") {
-      window.print();
+    printGstInvoice(invoiceOrder);
+  };
+
+  const handleDownloadInvoice = async () => {
+    setDownloadingInvoice(true);
+    try {
+      await downloadGstInvoicePdf(invoiceOrder);
+    } finally {
+      setDownloadingInvoice(false);
     }
   };
 
@@ -375,7 +396,9 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
               ) : null}
               <div className="flex justify-between text-[#4A3F35]">
                 <span>Delivery</span>
-                <span className="font-bold text-emerald-700 uppercase">FREE</span>
+                <span className="font-bold text-emerald-700 uppercase">
+                  {Number(order.shippingCost || 0) > 0 ? `₹${order.shippingCost}` : "FREE"}
+                </span>
               </div>
               <div className="flex justify-between items-baseline pt-2 border-t border-[#302923]/15 text-sm font-bold">
                 <span className="font-brand uppercase tracking-wider text-[#302923]">
@@ -390,25 +413,38 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
           <div className="surface-card p-5 sm:p-6 space-y-4 border border-[#302923]/15 flex-1 flex flex-col justify-between">
             <div className="space-y-3">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#4A3F35] block">
-                What’s next
+                GST Tax Invoice &amp; Next Steps
               </span>
 
-              <Link
-                href="/account"
-                className="btn-primary w-full py-3.5 text-center text-xs font-bold uppercase tracking-wider rounded-md flex items-center justify-center gap-2 shadow-xs transition hover:brightness-105"
-              >
-                <span>View in Account &amp; Orders</span>
-                <ArrowRight size={14} />
-              </Link>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setInvoiceOpen(true)}
+                  className="btn-outline-earth py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-md inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#302923]/5"
+                >
+                  <Eye size={13} className="text-[#9E1830]" />
+                  <span>Preview Invoice</span>
+                </button>
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleDownloadInvoice}
+                  disabled={downloadingInvoice}
+                  className="btn-primary py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-md inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  <Download size={13} />
+                  <span>{downloadingInvoice ? "Saving PDF..." : "Download Invoice"}</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={handlePrint}
                   className="btn-outline-earth py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-md inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#302923]/5"
                 >
                   <Printer size={13} />
-                  <span>Print Receipt</span>
+                  <span>Print Invoice</span>
                 </button>
 
                 <Link
@@ -419,18 +455,43 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
                   <span>Shop More</span>
                 </Link>
               </div>
+
+              <a
+                href={GOOGLE_REVIEW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 px-4 rounded-md border border-[#C89B3C] bg-[#FAF7F0] hover:bg-[#F4D35E]/30 text-[#302923] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition shadow-2xs"
+              >
+                <Star size={14} className="text-[#F59E0B] fill-[#F59E0B]" />
+                <span>Leave a Google Review</span>
+                <ExternalLink size={12} className="text-[#9E1830]" />
+              </a>
+
+              <Link
+                href="/account"
+                className="btn-outline-earth w-full py-3 text-center text-xs font-bold uppercase tracking-wider rounded-md flex items-center justify-center gap-2 transition hover:bg-[#302923]/5"
+              >
+                <span>View in Account &amp; Orders</span>
+                <ArrowRight size={14} />
+              </Link>
             </div>
 
             <div className="pt-4 border-t border-[#302923]/10 flex items-center justify-between text-[11px] text-[#4A3F35]">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck size={14} className="text-emerald-700 shrink-0" />
-                <span>Invoice sent to your email &amp; phone</span>
+                <span>GST Tax Invoice ready to preview &amp; download</span>
               </span>
               <span className="font-semibold text-emerald-800">Verified</span>
             </div>
           </div>
         </div>
       </div>
+
+      <InvoiceModal
+        isOpen={invoiceOpen}
+        order={invoiceOrder}
+        onClose={() => setInvoiceOpen(false)}
+      />
     </div>
   );
 }
