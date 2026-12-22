@@ -135,6 +135,26 @@ export default function CheckoutPage() {
   const [makeAsDefault, setMakeAsDefault] = useState(false);
   const [draftHydrated, setDraftHydrated] = useState(false);
   const hasSavedDraftRef = useRef(false);
+  const checkoutStepRef = useRef<HTMLElement>(null);
+  const setCheckoutStepRef = (node: HTMLElement | null) => {
+    checkoutStepRef.current = node;
+  };
+  const hasVisitedStepRef = useRef(false);
+
+  useEffect(() => {
+    if (!draftHydrated) return;
+    if (!hasVisitedStepRef.current) {
+      hasVisitedStepRef.current = true;
+      return;
+    }
+
+    window.requestAnimationFrame(() => {
+      checkoutStepRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }, [draftHydrated, step]);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -771,7 +791,7 @@ export default function CheckoutPage() {
             </p>
             <Link
               href="/shop"
-              className="btn-primary mt-6 px-6 py-3 rounded-md text-xs font-bold uppercase tracking-wider inline-block"
+              className="btn-primary mt-5 inline-block rounded-md px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider"
             >
               Explore Products
             </Link>
@@ -781,31 +801,49 @@ export default function CheckoutPage() {
             {/* Left Checkout Steps & Forms */}
             <div className="lg:col-span-7 space-y-8">
               {/* Stepper Header */}
-              <div className="flex items-center justify-between border-b border-[#302923]/15 pb-4">
+              <div className="relative border-b border-brand-border pb-4">
+                <div className="absolute left-[16%] right-[16%] top-4 h-px bg-brand-border" aria-hidden="true">
+                  <span
+                    className="block h-full bg-brand-primary transition-all duration-300"
+                    style={{ width: `${((step - 1) / 2) * 100}%` }}
+                  />
+                </div>
+                <div className="relative grid grid-cols-3">
                 {[
                   { n: 1, label: "Address" },
                   { n: 2, label: "Delivery" },
                   { n: 3, label: "Payment" },
                 ].map((s) => (
-                  <div key={s.n} className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    key={s.n}
+                    onClick={() => s.n < step && setStep(s.n)}
+                    disabled={s.n > step}
+                    className={`group flex flex-col items-center gap-1 text-center ${s.n < step ? "cursor-pointer" : "cursor-default"}`}
+                    aria-current={step === s.n ? "step" : undefined}
+                  >
                     <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                      className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold shadow-2xs transition ${
                         step >= s.n
-                          ? "bg-[#302923] text-white"
-                          : "bg-brand-surface border border-[#302923]/30 text-brand-brown"
+                          ? "bg-brand-primary text-white"
+                          : "border border-brand-border bg-brand-surface text-brand-slate"
                       }`}
                     >
                       {step > s.n ? <Check size={14} strokeWidth={3} /> : s.n}
                     </span>
                     <span
-                      className={`text-xs font-bold uppercase tracking-wider ${
-                        step === s.n ? "text-[#302923]" : "text-brand-brown/70"
+                      className={`text-[10px] font-bold uppercase tracking-[0.12em] sm:text-xs ${
+                        step === s.n ? "text-brand-primary" : "text-brand-slate"
                       }`}
                     >
                       {s.label}
                     </span>
-                  </div>
+                    <span className="hidden text-[10px] text-brand-slate/70 sm:block">
+                      {s.n === 1 ? "Your details" : s.n === 2 ? "Shipping speed" : "Secure payment"}
+                    </span>
+                  </button>
                 ))}
+                </div>
               </div>
 
               {/* Step 1: Address Details */}
@@ -813,7 +851,8 @@ export default function CheckoutPage() {
                 <form
                   noValidate
                   onSubmit={(event) => { event.preventDefault(); void handleProceedToDelivery(); }}
-                  className="surface-card space-y-6 p-6 sm:p-8"
+                  ref={setCheckoutStepRef}
+                  className="scroll-mt-24 surface-card space-y-6 p-5 sm:p-8"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#302923]/15 pb-3">
                     <div>
@@ -1078,7 +1117,7 @@ export default function CheckoutPage() {
 
                   <button
                     type="submit"
-                    className="btn-primary w-full py-3.5 text-center text-xs font-bold uppercase tracking-wider rounded-md mt-4 flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                    className="btn-primary mt-3 flex w-full items-center justify-center gap-2 rounded-md py-2.5 text-center text-[11px] font-bold uppercase tracking-wider shadow-sm cursor-pointer sm:mt-4 sm:py-3"
                   >
                     <span>Continue to Delivery Option</span>
                     <ArrowRight size={14} />
@@ -1088,7 +1127,7 @@ export default function CheckoutPage() {
 
               {/* Step 2: Delivery Method */}
               {step === 2 && (
-                <div className="surface-card space-y-5 p-8">
+                <div ref={setCheckoutStepRef} className="scroll-mt-24 surface-card space-y-5 p-5 sm:p-8">
                   <h3 className="font-brand text-base sm:text-lg text-brand-heading font-bold uppercase tracking-wider">
                     2. Select Delivery Option
                   </h3>
@@ -1122,13 +1161,13 @@ export default function CheckoutPage() {
                   <div className="flex gap-3 pt-4">
                     <button
                       onClick={() => setStep(1)}
-                      className="btn-outline-earth py-3 px-5 text-xs font-bold uppercase rounded-md"
+                      className="btn-outline-earth rounded-md px-4 py-2.5 text-[11px] font-bold uppercase"
                     >
                       Back
                     </button>
                     <button
                       onClick={() => setStep(3)}
-                      className="btn-primary flex-1 py-3 text-center text-xs font-bold uppercase rounded-md flex items-center justify-center gap-2"
+                      className="btn-primary flex-1 rounded-md py-2.5 text-center text-[11px] font-bold uppercase flex items-center justify-center gap-2 sm:py-3"
                     >
                       <span>Continue to Payment</span>
                       <ArrowRight size={14} />
@@ -1139,7 +1178,7 @@ export default function CheckoutPage() {
 
               {/* Step 3: Online Payment (No Radio Selection - 100% Secure Online Payment) */}
               {step === 3 && (
-                <form onSubmit={handleSubmitOrder} className="surface-card space-y-6 p-6 sm:p-8">
+                <form ref={setCheckoutStepRef} onSubmit={handleSubmitOrder} className="scroll-mt-24 surface-card space-y-6 p-5 sm:p-8">
                   <div>
                     <span className="font-sans text-[11px] font-bold uppercase tracking-wider text-brand-primary block mb-1">
                       STEP 3 OF 3
@@ -1237,14 +1276,14 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => setStep(2)}
-                      className="btn-outline-earth py-3 px-5 text-xs font-bold uppercase rounded-md cursor-pointer hover:bg-brand-surface-warm transition"
+                      className="btn-outline-earth rounded-md px-4 py-2.5 text-[11px] font-bold uppercase cursor-pointer transition hover:bg-brand-surface-warm"
                     >
                       Back
                     </button>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="btn-primary flex-1 py-3.5 gap-2 text-xs uppercase tracking-wider disabled:opacity-50 flex items-center justify-center cursor-pointer shadow-sm hover:scale-[1.01] active:scale-[0.99] transition-all"
+                      className="btn-primary flex-1 gap-2 py-2.5 text-[11px] uppercase tracking-wider disabled:opacity-50 flex items-center justify-center cursor-pointer shadow-sm transition-all hover:scale-[1.01] active:scale-[0.99] sm:py-3"
                     >
                       {loading ? (
                         <span>Opening payment options...</span>

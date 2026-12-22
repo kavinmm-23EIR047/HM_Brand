@@ -33,16 +33,16 @@ const whatsappLink = (text: string) =>
 
 /**
  * Home page: a short, shop-first flow.
- * Hero → ticker → categories → bestsellers → map → partners → gallery → reviews → help.
+ * Navbar → ticker → hero → categories → bestsellers → map → partners → gallery → reviews → help.
  */
 export default function HomePage() {
   return (
     <div className="flex min-h-screen w-full max-w-full flex-col justify-between overflow-x-clip bg-brand-surface font-sans text-brand-ink">
       <Navigation />
+      <TickerBand />
 
       <main className="w-full max-w-full overflow-x-clip">
         <HeroBannerSlider />
-        <TickerBand />
 
         <CategoryGrid />
 

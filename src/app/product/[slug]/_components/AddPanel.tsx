@@ -257,7 +257,7 @@ export function AddPanel({ product }: { product: Product }) {
 
       {/* ── MOBILE FLOATING ACTION BAR (Hides smoothly when footer enters viewport) ── */}
       <div
-        className={`fixed bottom-0 left-0 right-0 z-50 border-t border-[#EADBBD] bg-white/95 px-3 py-2 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-md md:hidden pb-[calc(0.5rem+env(safe-area-inset-bottom))] transition-all duration-300 ease-in-out ${
+        className={`fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-2 right-2 z-[60] min-h-[60px] rounded-2xl border border-[#EADBBD] bg-white/95 px-3 py-2 shadow-[0_-4px_20px_rgba(0,0,0,0.12)] backdrop-blur-md md:hidden transition-all duration-300 ease-in-out ${
           isFooterVisible
             ? "translate-y-full opacity-0 pointer-events-none"
             : "translate-y-0 opacity-100 pointer-events-auto"

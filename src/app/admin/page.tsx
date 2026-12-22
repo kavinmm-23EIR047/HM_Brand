@@ -1343,9 +1343,16 @@ function AdminWorkspace() {
   const [cForm, setCForm] = useState(emptyCategory);
   const [cImageFile, setCImageFile] = useState<File | null>(null);
 
-  const emptyBanner = { title: "", subtitle: "", desktopImage: "", ctaText: "Explore Collection", ctaLink: "/shop", position: "HERO_MAIN", isActive: true };
+  const emptyBanner = { title: "", subtitle: "", desktopImage: "", mobileImage: "", ctaText: "Explore Collection", ctaLink: "/shop", position: "HERO_MAIN", isActive: true };
   const [bForm, setBForm] = useState(emptyBanner);
   const [bImageFile, setBImageFile] = useState<File | null>(null);
+  const [bMobileImageFile, setBMobileImageFile] = useState<File | null>(null);
+
+  const bannerModeLabel = (position?: string) => {
+    if (position === "PROMO_STRIP") return "Top offer · Fixed";
+    if (position === "HERO_MAIN") return "Hero · Rotating slide";
+    return position || "Other placement";
+  };
 
   const emptyCoupon = { code: "", discountPercent: "10", minOrderAmount: "499", expiryDate: "2027-12-31" };
   const [qForm, setQForm] = useState(emptyCoupon);
@@ -1363,7 +1370,8 @@ function AdminWorkspace() {
     type: "PRODUCT" | "CATEGORY" | "BANNER",
     entityId: string,
     imageId?: string,
-    isPrimary?: boolean
+    isPrimary?: boolean,
+    variant?: "mobile"
   ) => {
     if (!token) throw new Error("Administrator session expired.");
     const formData = new FormData();
@@ -1372,6 +1380,7 @@ function AdminWorkspace() {
     formData.append("entityId", entityId);
     if (imageId) formData.append("imageId", imageId);
     if (typeof isPrimary === "boolean") formData.append("isPrimary", String(isPrimary));
+    if (variant) formData.append("variant", variant);
     const response = await fetch(`${API}/media/admin/upload`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
@@ -1783,9 +1792,10 @@ function AdminWorkspace() {
   const openBannerModal = (item?: any) => {
     setModalError(null);
     setBImageFile(null);
+    setBMobileImageFile(null);
     if (item) {
       setBannerModal(item);
-      setBForm({ title: item.title, subtitle: item.subtitle || "", desktopImage: normalizeProductImageUrl(item.desktopImage || ""), ctaText: item.ctaText || "Explore Collection", ctaLink: item.ctaLink || "/shop", position: item.position || "HERO_MAIN", isActive: item.isActive !== false });
+      setBForm({ title: item.title, subtitle: item.subtitle || "", desktopImage: normalizeProductImageUrl(item.desktopImage || ""), mobileImage: normalizeProductImageUrl(item.mobileImage || ""), ctaText: item.ctaText || "Explore Collection", ctaLink: item.ctaLink || "/shop", position: item.position || "HERO_MAIN", isActive: item.isActive !== false });
     } else { setBannerModal("add"); setBForm(emptyBanner); }
   };
 
@@ -1800,6 +1810,7 @@ function AdminWorkspace() {
       if (!checkUnauthorized(r, j) && j.success) {
         savedBanner = j.data;
         if (bImageFile) await uploadImage(bImageFile, "BANNER", savedBanner.id);
+        if (bMobileImageFile) await uploadImage(bMobileImageFile, "BANNER", savedBanner.id, undefined, undefined, "mobile");
         showStatus("success", `Banner "${bForm.title}" ${isEdit ? "updated" : "added"}!`);
         setBannerModal(null); await Promise.all([fetchTab(), refreshDbData()]);
       } else if (!j.success) {
@@ -2874,7 +2885,7 @@ function AdminWorkspace() {
                     )}
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="inline-block rounded bg-[#122629] px-2.5 py-0.5 text-xs font-bold uppercase text-white">{ban.position}</span>
+                        <span className="inline-block rounded bg-[#122629] px-2.5 py-0.5 text-xs font-bold uppercase text-white">{bannerModeLabel(ban.position)}</span>
                         <h4 className="mt-1.5 text-[15px] font-bold text-[#111827]">{ban.title}</h4>
                         <p className="text-[13px] text-[#475569]">{ban.subtitle}</p>
                       </div>
@@ -4486,6 +4497,16 @@ function AdminWorkspace() {
                 }}
               />
             </FieldRow>
+            <FieldRow label="Mobile Image (optional)">
+              <ImageUploadControl
+                currentUrl={bForm.mobileImage}
+                disabled={saving}
+                onFileChange={setBMobileImageFile}
+              />
+              <p className="mt-1 text-xs text-[#64748B]">
+                Use a phone-shaped crop for the cleanest mobile banner. Desktop artwork is used automatically when this is empty.
+              </p>
+            </FieldRow>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <FieldRow label="CTA Button Text">
                 <input type="text" value={bForm.ctaText} onChange={e => setBForm({ ...bForm, ctaText: e.target.value })} className={inp} />
@@ -4494,10 +4515,10 @@ function AdminWorkspace() {
                 <input type="text" value={bForm.ctaLink} onChange={e => setBForm({ ...bForm, ctaLink: e.target.value })} className={inp} />
               </FieldRow>
             </div>
-            <FieldRow label="Position">
+            <FieldRow label="Display mode">
               <select value={bForm.position} onChange={e => setBForm({ ...bForm, position: e.target.value })} className={inp}>
-                <option value="HERO_MAIN">Hero Main</option>
-                <option value="PROMO_STRIP">Promo Strip</option>
+                <option value="HERO_MAIN">Hero slider · rotating</option>
+                <option value="PROMO_STRIP">Top offer banner · fixed</option>
                 <option value="SIDEBAR">Sidebar</option>
               </select>
             </FieldRow>

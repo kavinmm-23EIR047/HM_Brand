@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,7 +9,6 @@ import {
   ChevronRight,
   Heart,
   HelpCircle,
-  Menu,
   Search,
   ShoppingBag,
   Truck,
@@ -23,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { useStore } from "@/components/store";
+import { BrandLockup } from "@/components/brand-wordmark";
 import { CONTACT_PHONE_DISPLAY } from "@/lib/contact-info";
 import {
   EditorialStarSvg,
@@ -372,44 +371,31 @@ export function Navigation() {
         className="sticky top-0 z-50 font-sans bg-brand-surface/95 backdrop-blur-md border-b border-brand-border shadow-xs"
         onMouseLeave={() => setOpenMega(null)}
       >
-        <div className="page-container flex h-[64px] sm:h-[76px] items-center justify-between gap-2 sm:gap-4">
+        <div className="page-container flex h-[64px] sm:h-[72px] xl:h-[76px] items-center justify-between gap-1 max-[360px]:gap-1 sm:gap-3 xl:gap-5">
           
           {/* Left: Tablet/Mobile Drawer Trigger + Brand Logo */}
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 xl:flex-initial xl:shrink-0">
+          <div className="flex min-w-0 flex-none items-center gap-1.5 max-[360px]:gap-1 sm:gap-2.5 xl:shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-btn border border-brand-border bg-white text-brand-ink transition hover:border-brand-primary hover:text-brand-primary xl:hidden"
+              className="flex h-10 w-10 max-[360px]:h-9 max-[360px]:w-9 sm:h-11 sm:w-11 shrink-0 translate-y-[2px] items-center justify-center bg-transparent text-brand-ink transition hover:text-brand-primary xl:hidden"
             >
-              <Menu size={19} strokeWidth={2} />
+              <span aria-hidden="true" className="flex h-[18px] w-6 flex-col justify-between py-px">
+                <span className="h-[2px] w-full rounded-full bg-current" />
+                <span className="h-[2px] w-[18px] rounded-full bg-current" />
+                <span className="h-[2px] w-full rounded-full bg-current" />
+              </span>
             </button>
 
-            <Link href="/" className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3 xl:flex-initial xl:shrink-0 group" aria-label="HM Brand Home">
-              <div className="relative h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 sm:h-12 sm:w-12 shrink-0 transition-transform duration-300 group-hover:scale-105">
-                <Image
-                  src="/images/hm-brand-logo.png"
-                  alt="HM Brand Logo"
-                  fill
-                  sizes="(max-width: 640px) 36px, 48px"
-                  priority
-                  className="object-contain"
-                />
-              </div>
-              <div className="flex min-w-0 flex-col justify-center leading-tight lg:shrink-0">
-                <span className="font-logo truncate lg:overflow-visible lg:whitespace-nowrap text-[14px] min-[400px]:text-base sm:text-2xl font-semibold tracking-[0.03em] uppercase text-brand-heading">
-                  HM{' '}<span className="text-brand-primary">BRAND</span>
-                </span>
-                <span className="font-logo-tagline truncate lg:overflow-visible lg:whitespace-nowrap text-[8px] min-[400px]:text-[9.5px] sm:text-xs text-brand-primary tracking-[0.03em] font-normal -mt-0.5">
-                  Discover the Divine Within
-                </span>
-              </div>
+            <Link href="/" className="flex min-w-0 flex-none items-center gap-1.5 sm:gap-3 xl:shrink-0 group" aria-label="HM Brand Home">
+              <BrandLockup className="max-[639px]:-translate-y-[3px] transition-transform duration-300 group-hover:scale-105" />
             </Link>
           </div>
 
           {/* Center: Navigation Links in Manrope */}
-          <nav className="hidden xl:flex items-center gap-3.5 2xl:gap-7 h-full" aria-label="Main Navigation">
+          <nav className="hidden xl:flex items-center gap-2 xl:gap-4 2xl:gap-7 h-full" aria-label="Main Navigation">
             <Link
               href="/"
               className={`relative py-6 font-sans text-xs xl:text-sm font-semibold tracking-wider uppercase whitespace-nowrap transition-colors ${
@@ -495,14 +481,14 @@ export function Navigation() {
           </nav>
 
           {/* Right Actions: Search Pill, Account, Wishlist, Cart */}
-          <div className="flex items-center gap-0.5 sm:gap-2.5 shrink-0">
+          <div className="ml-auto flex shrink-0 items-center justify-end gap-0.5 sm:gap-2.5">
             
             {/* Mobile Compact Search Trigger */}
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search products"
-              className="flex h-10 w-10 items-center justify-center rounded-btn text-brand-ink hover:text-brand-primary hover:bg-brand-surface-warm transition md:hidden"
+              className="flex h-10 w-10 max-[360px]:h-9 max-[360px]:w-9 translate-y-[2px] items-center justify-center rounded-btn text-brand-ink hover:text-brand-primary hover:bg-brand-surface-warm transition md:hidden"
             >
               <Search size={19} strokeWidth={1.8} />
             </button>
@@ -512,7 +498,7 @@ export function Navigation() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search products"
-              className="hidden md:flex items-center gap-2 h-10 w-44 xl:w-48 min-[1400px]:w-64 2xl:w-80 rounded-btn border border-brand-border bg-white px-3 text-xs text-brand-slate shadow-2xs hover:border-brand-primary transition-colors"
+              className="hidden md:flex h-11 items-center gap-2 w-44 xl:w-52 min-[1400px]:w-64 2xl:w-[360px] rounded-btn border border-brand-border bg-white px-3 text-xs text-brand-slate shadow-2xs transition-colors hover:bg-brand-surface-warm/60 hover:shadow-xs"
             >
               <Search size={15} className="text-brand-primary shrink-0" />
               <span className="truncate">Search for agarbatti, camphor, pooja items...</span>
@@ -542,7 +528,7 @@ export function Navigation() {
             <Link
               href={user ? "/account" : "/login"}
               aria-label="Account"
-              className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full text-brand-ink hover:text-brand-primary hover:bg-brand-surface-soft transition"
+              className="flex h-10 w-10 max-[360px]:h-9 max-[360px]:w-9 sm:h-11 sm:w-11 translate-y-[2px] items-center justify-center rounded-full text-brand-ink hover:text-brand-primary hover:bg-brand-surface-soft transition"
             >
               <User size={19} strokeWidth={1.8} />
             </Link>
@@ -565,7 +551,7 @@ export function Navigation() {
             <Link
               href="/cart"
               aria-label="Cart"
-              className="relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full text-brand-ink hover:text-brand-primary hover:bg-brand-surface-soft transition"
+              className="relative flex h-10 w-10 max-[360px]:h-9 max-[360px]:w-9 sm:h-11 sm:w-11 translate-y-[2px] items-center justify-center rounded-full text-brand-ink hover:text-brand-primary hover:bg-brand-surface-soft transition"
             >
               <ShoppingBag size={19} strokeWidth={1.8} />
               {totalItems > 0 && (
@@ -918,19 +904,14 @@ export function Navigation() {
           />
           <div className="relative z-10 flex h-full w-full max-w-xs sm:max-w-sm flex-col bg-brand-surface-bright border-r border-brand-border shadow-2xl">
             <div className="flex items-center justify-between border-b border-brand-border px-5 py-4 bg-white">
-              <div className="leading-tight">
-                <span className="font-logo text-base font-semibold uppercase tracking-[0.03em] text-brand-heading">
-                  HM{' '}<span className="text-brand-primary">BRAND</span>
-                </span>
-                <span className="font-logo-tagline block text-[11px] font-normal text-brand-primary tracking-[0.02em]">
-                  Discover the Divine Within
-                </span>
+              <div className="flex items-center gap-2">
+                <BrandLockup compact />
               </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-brand-ink hover:border-brand-primary hover:text-brand-primary transition"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-surface-soft text-brand-ink hover:bg-brand-surface-warm hover:text-brand-primary transition"
               >
                 <X size={18} />
               </button>
@@ -1000,7 +981,7 @@ export function Navigation() {
                       key={item.id}
                       href={`/shop?category=${encodeURIComponent(item.queryParam)}`}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold text-brand-ink hover:bg-white hover:text-brand-primary border border-transparent hover:border-brand-border transition"
+                      className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold text-brand-ink hover:bg-white hover:text-brand-primary transition"
                     >
                       <span className="text-brand-primary">
                         <CategoryIcon id={item.id} className="h-4 w-4" />

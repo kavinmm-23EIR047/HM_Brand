@@ -202,26 +202,26 @@ export default function AccountPage() {
         title="My account"
         subtitle="Sign in to see your orders and saved items."
       >
-        <div className="mx-auto max-w-md px-4 sm:px-6 py-16 text-center">
-          <div className="bg-[#FFF8E7] p-8 rounded-3xl border-2 border-[#C89B3C]/40 shadow-xl space-y-6">
-            <div className="w-16 h-16 rounded-full bg-[#FFF4D6] border-2 border-[#F5C84C] flex items-center justify-center text-[#A90C35] mx-auto shadow-inner">
+        <div className="mx-auto max-w-md px-4 py-14 text-center sm:px-6 sm:py-16">
+          <div className="space-y-6 rounded-3xl border border-brand-border bg-brand-surface-warm/60 p-8 shadow-sm">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-brand-accent/60 bg-brand-surface text-brand-primary shadow-xs">
               <Lock size={28} />
             </div>
             <div className="space-y-2">
-              <h3 className="font-display text-2xl font-extrabold text-[#6B4226]">Please sign in</h3>
-              <p className="text-xs text-[#292524]/70">Sign in or create an account to see your orders and addresses.</p>
+              <h3 className="font-display text-2xl font-extrabold text-brand-heading">Please sign in</h3>
+              <p className="text-xs text-brand-slate">Sign in or create an account to see your orders and addresses.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <Link
                 href="/login"
-                className="py-3 bg-[#A90C35] hover:bg-[#870B2B] text-white text-xs font-extrabold uppercase tracking-wider rounded-xl shadow transition flex items-center justify-center gap-2"
+                className="flex items-center justify-center gap-2 rounded-xl bg-brand-primary py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-xs transition hover:bg-brand-primary-hover"
               >
                 <span>Sign In</span>
                 <ArrowRight size={15} />
               </Link>
               <Link
                 href="/register"
-                className="py-3 bg-white hover:bg-[#F4D35E]/30 text-[#6B4226] border border-[#C89B3C]/50 text-xs font-extrabold uppercase tracking-wider rounded-xl transition flex items-center justify-center gap-2"
+                className="flex items-center justify-center gap-2 rounded-xl border border-brand-border bg-brand-surface py-3 text-xs font-extrabold uppercase tracking-wider text-brand-heading transition hover:bg-brand-surface-soft"
               >
                 <span>Create Account</span>
               </Link>
@@ -238,18 +238,18 @@ export default function AccountPage() {
       title={`Hi, ${user.fullName}`}
       subtitle="Your orders, addresses and saved items, all in one place."
     >
-      <div className="page-container py-10 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="page-container py-8 sm:py-12">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
           
           {/* Sidebar Menu */}
-          <aside className="lg:col-span-4 bg-[#FFF8E7] p-6 rounded-3xl border border-[#C89B3C]/40 space-y-2 shadow-sm">
-            <div className="p-4 bg-[#F4D35E]/20 rounded-2xl border border-[#C89B3C]/30 mb-4 flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-white border border-[#C89B3C]/50 flex items-center justify-center shadow-2xs shrink-0">
+          <aside className="space-y-1.5 rounded-3xl border border-brand-border bg-brand-surface-warm/60 p-4 shadow-sm sm:p-5 lg:sticky lg:top-24 lg:col-span-4">
+            <div className="mb-4 flex items-center gap-3 rounded-2xl bg-brand-surface p-3.5 ring-1 ring-brand-border/70">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-brand-accent/50 bg-brand-surface-warm shadow-2xs">
                 <SacredLotusSvg className="h-7 w-7" />
               </div>
               <div className="min-w-0">
-                <h3 className="font-display text-lg text-[#6B4226] font-bold truncate">{user.fullName}</h3>
-                <span className="inline-block bg-[#A90C35] text-white text-ui-11 font-extrabold uppercase px-2.5 py-0.5 rounded-btn shadow-xs">
+                <h3 className="truncate font-display text-lg font-bold text-brand-heading">{user.fullName}</h3>
+                <span className="inline-block rounded-btn bg-brand-primary px-2.5 py-0.5 text-ui-11 font-extrabold uppercase text-white shadow-xs">
                   {user.role} MEMBER
                 </span>
               </div>
@@ -258,7 +258,7 @@ export default function AccountPage() {
             {user.role === "ADMIN" && (
               <Link
                 href="/admin"
-                className="w-full text-left p-3.5 rounded-2xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-between bg-[#A90C35] text-white hover:bg-[#870B2B] shadow-md transition my-3"
+                className="my-3 flex w-full items-center justify-between rounded-2xl bg-brand-primary p-3.5 text-left text-xs font-extrabold uppercase tracking-wider text-white shadow-xs transition hover:bg-brand-primary-hover"
               >
                 <div className="flex items-center gap-3">
                   <ShieldCheck size={18} />
@@ -280,10 +280,10 @@ export default function AccountPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-full text-left p-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider flex items-center justify-between transition ${
+                    className={`flex w-full items-center justify-between rounded-2xl p-3 text-left text-xs font-bold transition ${
                     activeTab === tab.id
-                      ? "bg-[#6B4226] text-[#FFF8E7] shadow-sm"
-                      : "text-[#6B4226] hover:bg-[#F4D35E]/30"
+                      ? "bg-brand-primary text-white shadow-xs"
+                      : "text-brand-heading hover:bg-brand-surface hover:text-brand-primary"
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -291,7 +291,7 @@ export default function AccountPage() {
                     <span>{tab.label}</span>
                   </div>
                   {tab.count !== undefined && tab.count > 0 && (
-                    <span className={`text-[10px] px-2 py-0.5 rounded-btn font-extrabold ${activeTab === tab.id ? "bg-white/20 text-white" : "bg-[#F4D35E]/50 text-[#6B4226]"}`}>
+                    <span className={`rounded-btn px-2 py-0.5 text-[10px] font-extrabold ${activeTab === tab.id ? "bg-white/20 text-white" : "bg-brand-surface-soft text-brand-slate"}`}>
                       {tab.count}
                     </span>
                   )}
@@ -301,7 +301,7 @@ export default function AccountPage() {
 
             <button
               onClick={logoutUser}
-              className="w-full text-left p-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider flex items-center gap-3 text-[#991B1B] hover:bg-[#FDF2F2] transition mt-4 border-t border-[#C89B3C]/30 pt-4"
+              className="mt-4 flex w-full items-center gap-3 border-t border-brand-border pt-4 p-3 text-left text-xs font-bold text-brand-danger transition hover:bg-brand-surface hover:text-brand-primary"
             >
               <LogOut size={16} />
               <span>Log Out</span>
@@ -309,7 +309,7 @@ export default function AccountPage() {
           </aside>
 
           {/* Tab Content (Right) */}
-          <div className="lg:col-span-8 bg-[#FFF8E7] p-6 sm:p-8 rounded-3xl border-2 border-[#C89B3C]/40 shadow-sm space-y-6">
+          <div className="space-y-6 rounded-3xl border border-brand-border bg-brand-surface p-5 shadow-sm sm:p-7 lg:col-span-8">
             
             {/* 1. MY PROFILE TAB */}
             {activeTab === "profile" && (

@@ -14,9 +14,7 @@ import {
   Ruler,
   CheckCircle2,
   Leaf,
-  Sun,
   Droplets,
-  Lock,
   MapPin,
   type LucideIcon,
 } from "lucide-react";
@@ -25,7 +23,6 @@ import { ProductCard } from "./_components/ProductCard";
 import { ProductGallery } from "./_components/ProductGallery";
 import { RelatedProductsSlider } from "./_components/RelatedProductsSlider";
 import { AddPanel } from "./_components/AddPanel";
-import { Lotus } from "@/components/illustrations/Lotus";
 import { getProductSpecConfig, hasProductRating, mapDbProductToProduct, type Product } from "@/lib/products";
 import { buildBreadcrumbJsonLd, buildPageMetadata, buildProductJsonLd } from "@/lib/seo";
 
@@ -38,26 +35,15 @@ const BENEFITS = [
   { icon: MapPin, title: "Made in Coimbatore", text: "From our Peelamedu workshop." },
 ];
 
-const CARE_TIPS = [
-  { icon: Sun, title: "Keep it in the shade", text: "Store in a cool place away from direct sunlight." },
-  { icon: Droplets, title: "Keep it dry", text: "Close the pack after each use." },
-  { icon: Lock, title: "Use within a year", text: "Best within 12 months of opening." },
-  { icon: ShieldCheck, title: "Store safely", text: "Keep away from children and pets." },
-];
-
-function ProductFeatureGrid({ items, gold = false }: {
+function ProductFeatureRow({ items }: {
   items: { icon: LucideIcon; title: string; text: string }[];
-  gold?: boolean;
 }) {
   return (
-    <div className="relative z-10 grid grid-cols-2 auto-rows-fr gap-2.5 pt-4 sm:gap-3.5">
+    <div className="hide-scrollbar flex items-center gap-4 overflow-x-auto border-y border-brand-border/70 py-2.5 sm:justify-between sm:gap-6">
       {items.map(({ icon: Icon, title, text }) => (
-        <div key={title} className="group/item min-w-0 rounded-xl border border-[#EAE1D3]/70 bg-brand-surface-warm/30 p-2.5 transition-colors hover:bg-[#F5EFE3]/70 sm:p-3">
-          <span className={`mb-2 flex h-8 w-8 items-center justify-center rounded-lg border border-[#C89B3C]/35 bg-white shadow-2xs transition-transform group-hover/item:scale-105 sm:h-10 sm:w-10 ${gold ? "text-[#C89B3C]" : "text-brand-primary"}`}>
-            <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
-          </span>
-          <h4 className="font-sans text-[11px] font-bold leading-snug text-[#302923] sm:text-[13px]">{title}</h4>
-          <p className="mt-1 font-sans text-[11px] leading-relaxed text-stone-600">{text}</p>
+        <div key={title} title={text} className="flex min-w-max items-center gap-1.5 text-xs font-semibold text-brand-heading">
+          <Icon className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
+          <span>{title}</span>
         </div>
       ))}
     </div>
@@ -77,23 +63,60 @@ async function getProduct(slug: string): Promise<Product | null> {
   return null;
 }
 
+function getConciseProductDescription(product: Product) {
+  const source = product.note || product.descriptionParagraphs?.[0] || product.description || "Handcrafted with natural ingredients for a clean, soothing fragrance.";
+  const clean = source.replace(/\s+/g, " ").trim();
+  if (clean.length <= 150) return clean;
+  return `${clean.slice(0, 147).replace(/\s+\S*$/, "").trim()}…`;
+}
+
 async function getRelatedProducts(product: Product): Promise<Product[]> {
   try {
-    const catQuery = encodeURIComponent(product.category.toLowerCase().replace(/\s+&\s+/g, "-").replace(/\s+/g, "-"));
-    const res = await fetch(`${API}/products?category=${catQuery}&limit=8`, { cache: "no-store" });
-    if (res.ok) {
-      const json = await res.json();
-      if (json.success && Array.isArray(json.data)) {
-        return json.data
-          .filter((p: any) => p.slug !== product.slug)
-          .slice(0, 8)
-          .map(mapDbProductToProduct);
-      }
-    }
+    const res = await fetch(`${API}/products?limit=100`, { cache: "no-store" });
+    if (!res.ok) return [];
+
+    const json = await res.json();
+    if (!json.success || !Array.isArray(json.data)) return [];
+
+    const targetLabels = new Set(
+      [product.category, product.subCategory, ...(product.categoryLabels || []), ...(product.fragranceNotes || [])]
+        .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+        .map((value) => value.toLowerCase().trim())
+    );
+    const targetFeatures = new Set((product.keyFeatures || []).map((feature) => feature.value.toLowerCase().trim()));
+
+    return json.data
+      .filter((item: any) => item.slug !== product.slug)
+      .map((item: any) => {
+        const candidate = mapDbProductToProduct(item);
+        const candidateLabels = [candidate.category, candidate.subCategory, ...(candidate.categoryLabels || []), ...(candidate.fragranceNotes || [])]
+          .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+          .map((value) => value.toLowerCase().trim());
+        const candidateFeatures = (candidate.keyFeatures || []).map((feature) => feature.value.toLowerCase().trim());
+        const sharedLabels = candidateLabels.filter((label) => targetLabels.has(label)).length;
+        const sharedFeatures = candidateFeatures.filter((feature) => targetFeatures.has(feature)).length;
+        const priceDistance = product.price > 0 && candidate.price > 0
+          ? Math.abs(product.price - candidate.price) / Math.max(product.price, candidate.price)
+          : 1;
+
+        return {
+          candidate,
+          score:
+            (candidate.category.toLowerCase() === product.category.toLowerCase() ? 50 : 0) +
+            (candidate.subCategory && candidate.subCategory.toLowerCase() === product.subCategory?.toLowerCase() ? 35 : 0) +
+            sharedLabels * 15 +
+            sharedFeatures * 8 +
+            (candidate.bundleQuantity === product.bundleQuantity ? 5 : 0) +
+            (candidate.featured ? 4 : 0) +
+            Math.round((1 - priceDistance) * 10),
+        };
+      })
+      .sort((a: { score: number }, b: { score: number }) => b.score - a.score)
+      .slice(0, 8)
+      .map((entry: { candidate: Product }) => entry.candidate);
   } catch {
     return [];
   }
-  return [];
 }
 
 export async function generateMetadata({
@@ -253,15 +276,8 @@ export default async function ProductDetailsPage({
                   </p>
                 )}
 
-                <div className="space-y-2 font-sans text-sm sm:text-[15px] text-[#4A433E] leading-relaxed font-normal">
-                  {(product.descriptionParagraphs && product.descriptionParagraphs.length > 0
-                    ? product.descriptionParagraphs
-                    : product.description
-                      ? [product.description]
-                      : ["Handcrafted with natural ingredients for a clean, soothing fragrance without smoke irritation."]
-                  ).map((para, idx) => (
-                    <p key={idx}>{para}</p>
-                  ))}
+                <div className="font-sans text-sm leading-relaxed text-[#4A433E] sm:text-[15px]">
+                  <p>{getConciseProductDescription(product)}</p>
                 </div>
 
                 {/* Complete Bundle Info Badge (Rendered ONLY when bundleQuantity > 1) */}
@@ -269,13 +285,14 @@ export default async function ProductDetailsPage({
                   <div className="inline-flex items-start sm:items-center gap-2 rounded-xl bg-[#FFF5F5] border border-[#9E1830]/30 px-3.5 py-2 text-xs text-[#9E1830] font-semibold shadow-2xs">
                     <Package size={14} className="text-[#9E1830] shrink-0 mt-0.5 sm:mt-0" />
                     <span>
-                      Sold exclusively as a {product.bundleQuantity}-box bundle
-                      {product.unitPrice
-                        ? ` (₹${Math.round(product.price / (product.bundleQuantity || 1))}/box bundle rate · ₹${product.unitPrice} MRP/box)`
-                        : ""}. Individual boxes are not sold separately.
+                      Complete collection · {product.bundleQuantity} fragrance packs
+                      {product.unitPrice ? ` · ₹${Math.round(product.price / (product.bundleQuantity || 1))}/pack` : ""}
                     </span>
                   </div>
                 )}
+
+                {/* Keep price and purchase action close to the short product summary. */}
+                <AddPanel product={product} />
               </div>
 
               {/* Specification Tiles */}
@@ -423,9 +440,6 @@ export default async function ProductDetailsPage({
                 </div>
               </div>
 
-              {/* Purchase Controls & Checkout Box */}
-              <AddPanel product={product} />
-
             </div>
           </div>
         </div>
@@ -471,51 +485,10 @@ export default async function ProductDetailsPage({
           </div>
         </section>
 
-        {/* ─── 4. DUAL CARDS: BOTANICAL BENEFITS & NATURAL CARE (PREMIUM REDESIGN) ─── */}
-        <section className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
-          
-          {/* Card 1: Sacred Botanical Benefits */}
-          <div className="group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EAE1D3] bg-white p-3 sm:p-7 shadow-2xs hover:shadow-md hover:border-[#C89B3C]/50 transition-all duration-300">
-            {/* Subtle Golden Lotus Watermark in Background */}
-            <div className="pointer-events-none absolute -bottom-10 -right-10 opacity-[0.06] select-none text-[#C89B3C]">
-              <Lotus className="h-44 w-44" />
-            </div>
-
-            {/* Header */}
-            <div className="relative z-10 space-y-1 pb-4 border-b border-[#EAE1D3]/80">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-bold tracking-wider text-brand-primary uppercase">
-                <Leaf size={12} className="text-[#C89B3C]" />
-                What&apos;s in it
-              </span>
-              <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#302923] tracking-tight">
-                Why families choose it
-              </h3>
-            </div>
-
-            <ProductFeatureGrid items={BENEFITS} />
-          </div>
-
-          {/* Card 2: Preserving Maximum Fragrance */}
-          <div className="group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EAE1D3] bg-white p-3 sm:p-7 shadow-2xs hover:shadow-md hover:border-[#C89B3C]/50 transition-all duration-300">
-            {/* Subtle Golden Lotus Watermark in Background */}
-            <div className="pointer-events-none absolute -bottom-10 -right-10 opacity-[0.06] select-none text-[#C89B3C]">
-              <Lotus className="h-44 w-44" />
-            </div>
-
-            {/* Header */}
-            <div className="relative z-10 space-y-1 pb-4 border-b border-[#EAE1D3]/80">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-bold tracking-wider text-[#C89B3C] uppercase">
-                <Sparkles size={12} className="text-[#C89B3C]" />
-                Storage
-              </span>
-              <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#302923] tracking-tight">
-                Keep it smelling fresh
-              </h3>
-            </div>
-
-            <ProductFeatureGrid items={CARE_TIPS} gold />
-          </div>
-
+        {/* ─── 4. COMPACT BENEFITS STRIP ─── */}
+        <section aria-label="Product benefits" className="space-y-2">
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-primary">Good to know</span>
+          <ProductFeatureRow items={BENEFITS} />
         </section>
 
         {/* ─── 5. RELATED PRODUCTS (SLIDE-BASED UI/UX, NO CONTAINER) ─── */}

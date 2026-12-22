@@ -24,6 +24,7 @@ export function HeroBannerSlider() {
   const { dbBanners, isBannersLoading } = useStore();
 
   const activeSlides: SlideItem[] = (dbBanners ?? [])
+    .filter((b: any) => !b.position || b.position === "HERO_MAIN")
     .filter((b: any) => typeof (b.desktopImage || b.image) === "string" && (b.desktopImage || b.image).trim().length > 0)
     .map((b: any) => ({
       id: b.id,

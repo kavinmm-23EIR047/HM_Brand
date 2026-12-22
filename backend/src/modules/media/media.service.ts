@@ -98,13 +98,18 @@ export class MediaService {
       if (!entityId) throw new BadRequestError('A banner ID is required.');
       const banner = await prisma.banner.findUnique({ where: { id: entityId } });
       if (!banner) throw new NotFoundError('Banner not found.');
+      const isMobileBanner = data.variant === 'mobile';
       folder = 'hm_brand/banners';
-      filename = safeSlug(banner.title, 'Banner title');
+      filename = `${safeSlug(banner.title, 'Banner title')}${isMobileBanner ? '-mobile' : ''}`;
       applyUpload = async (url, id) => {
-        if (banner.desktopImage) {
-          await this.deleteStoredImage(banner.desktopImage, id).catch(() => undefined);
+        const previousImage = isMobileBanner ? banner.mobileImage : banner.desktopImage;
+        if (previousImage) {
+          await this.deleteStoredImage(previousImage, id).catch(() => undefined);
         }
-        return prisma.banner.update({ where: { id: banner.id }, data: { desktopImage: url } });
+        return prisma.banner.update({
+          where: { id: banner.id },
+          data: isMobileBanner ? { mobileImage: url } : { desktopImage: url },
+        });
       };
     } else if (type === 'COLLECTION' || type === 'FESTIVAL') {
       if (!entityId) throw new BadRequestError(`A ${type.toLowerCase()} ID is required.`);
@@ -149,7 +154,7 @@ export class MediaService {
           originalSize: file.size,
         }
       : await optimizeImageToWebp(file.buffer, {
-          maxDimension: type === 'BANNER' ? 1600 : 1200,
+        maxDimension: type === 'BANNER' ? (data.variant === 'mobile' ? 900 : 1600) : 1200,
           quality: type === 'BANNER' ? 80 : 78,
           effort: 6,
         });

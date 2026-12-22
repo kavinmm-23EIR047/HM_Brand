@@ -37,18 +37,18 @@ export function RelatedProductsSlider({ products }: RelatedProductsSliderProps) 
   const totalDots = Math.min(5, products.length);
 
   return (
-    <section className="w-full pt-4 sm:pt-6 font-sans">
+    <section className="w-full rounded-2xl bg-brand-surface-warm/45 px-3 py-4 font-sans sm:rounded-3xl sm:px-6 sm:py-6">
       {/* ── HEADER ROW: TITLE & ACTION BUTTONS (NO CONTAINER) ── */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+      <div className="mb-4 flex flex-col justify-between gap-3 sm:mb-6 sm:flex-row sm:items-end">
         <div>
-          <span className="font-space text-xs font-bold tracking-wider text-brand-primary uppercase block mb-1">
+          <span className="mb-1 block font-space text-[10px] font-bold tracking-[0.16em] text-brand-primary uppercase">
             YOU MIGHT ALSO LIKE
           </span>
-          <h2 className="font-playfair text-2xl sm:text-3xl lg:text-[34px] font-bold text-brand-ink tracking-tight leading-snug">
-            Goes well with this
+          <h2 className="font-playfair text-2xl font-bold leading-snug tracking-tight text-brand-ink sm:text-3xl lg:text-[34px]">
+            Complete your pooja shelf
           </h2>
-          <p className="mt-1 font-sans text-xs sm:text-sm text-brand-ink/70">
-            Camphor, sambrani and agarbatti to round out your pooja shelf.
+          <p className="mt-1 max-w-xl text-xs text-brand-ink/70 sm:text-sm">
+            Fragrances and essentials selected to pair naturally with this product.
           </p>
         </div>
 
@@ -56,7 +56,7 @@ export function RelatedProductsSlider({ products }: RelatedProductsSliderProps) 
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 self-start sm:self-end">
           <Link
             href="/shop"
-            className="inline-flex items-center gap-1.5 rounded-btn border border-brand-border bg-white hover:bg-brand-primary hover:text-white hover:border-brand-primary text-xs font-bold text-brand-ink px-4 py-2 sm:px-5 sm:py-2.5 transition-all shadow-2xs active:scale-95 whitespace-nowrap cursor-pointer"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-btn bg-brand-primary px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition-all hover:bg-brand-primary-hover active:scale-95 sm:px-4 sm:py-2.5"
           >
             <span>See all products</span>
             <ArrowRight size={13} />
@@ -68,7 +68,7 @@ export function RelatedProductsSlider({ products }: RelatedProductsSliderProps) 
               type="button"
               onClick={() => scroll("left")}
               aria-label="Previous products"
-              className="h-10 w-10 rounded-full border border-brand-border bg-white flex items-center justify-center text-brand-ink hover:border-brand-primary hover:bg-brand-primary hover:text-white transition shadow-2xs cursor-pointer active:scale-95"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-brand-ink shadow-2xs transition hover:bg-brand-primary hover:text-white active:scale-95"
             >
               <ChevronLeft size={18} />
             </button>
@@ -76,7 +76,7 @@ export function RelatedProductsSlider({ products }: RelatedProductsSliderProps) 
               type="button"
               onClick={() => scroll("right")}
               aria-label="Next products"
-              className="h-10 w-10 rounded-full border border-brand-border bg-white flex items-center justify-center text-brand-ink hover:border-brand-primary hover:bg-brand-primary hover:text-white transition shadow-2xs cursor-pointer active:scale-95"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-brand-ink shadow-2xs transition hover:bg-brand-primary hover:text-white active:scale-95"
             >
               <ChevronRight size={18} />
             </button>
@@ -89,13 +89,13 @@ export function RelatedProductsSlider({ products }: RelatedProductsSliderProps) 
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none no-scrollbar scroll-smooth py-3 px-1 snap-x"
+          className="flex snap-x gap-3 overflow-x-auto px-1 py-2 scrollbar-none no-scrollbar scroll-smooth sm:gap-4"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {products.map((product) => (
             <div
               key={product.slug}
-              className="flex-none w-[210px] min-[420px]:w-[230px] sm:w-[250px] md:w-[270px] lg:w-[280px] snap-start"
+              className="w-[210px] flex-none snap-start min-[420px]:w-[225px] sm:w-[250px] md:w-[270px] lg:w-[280px]"
             >
               <ProductCard product={product} />
             </div>

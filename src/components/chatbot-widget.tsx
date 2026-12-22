@@ -826,13 +826,13 @@ function ChatbotWidgetContent() {
       {/* Floating launchers: round icons on phones (sitting above the bottom
           nav), short labelled pills from tablet width up. */}
       {!isOpen && (
-        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-3 z-40 flex flex-col items-end gap-2 sm:flex-row sm:items-center lg:bottom-6 lg:right-6">
+        <div className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-3 z-[45] flex items-center gap-1 rounded-full bg-brand-surface/95 p-1 shadow-xl ring-1 ring-brand-border/70 backdrop-blur-md sm:right-4 lg:bottom-6 lg:right-6">
           <button
             type="button"
             onClick={() => openLauncher('call')}
             aria-label="Start AI voice call"
             title="Talk to our AI voice assistant"
-            className="relative inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-emerald-700 text-white shadow-lg ring-2 ring-white transition hover:bg-emerald-800 active:scale-95 sm:h-10 sm:w-auto sm:px-4"
+            className="relative inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-emerald-700 text-white transition hover:bg-emerald-800 active:scale-95 sm:h-10 sm:w-auto sm:px-4"
           >
             <PhoneCall className="h-4 w-4 shrink-0" />
             <span className="hidden text-xs font-bold sm:inline">Voice call</span>
@@ -846,7 +846,7 @@ function ChatbotWidgetContent() {
             onClick={() => openLauncher('chat')}
             aria-label="Chat with HM assistant"
             title="Chat with our assistant"
-            className="inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-[#9E1830] text-white shadow-lg ring-2 ring-white transition hover:bg-[#7A1224] active:scale-95 sm:h-10 sm:w-auto sm:px-4"
+            className="inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-[#9E1830] text-white transition hover:bg-[#7A1224] active:scale-95 sm:h-10 sm:w-auto sm:px-4"
           >
             <MessageCircle className="h-4 w-4 shrink-0" />
             <span className="hidden text-xs font-bold sm:inline">Chat</span>

@@ -41,31 +41,33 @@ export function MobileBottomNav() {
   if (pathname?.startsWith("/admin") || pathname === "/login" || pathname?.startsWith("/product/")) return null;
 
   const itemClass = (active: boolean) =>
-    `flex h-12 min-w-[52px] flex-col items-center justify-center gap-1 font-sans text-xs font-semibold tracking-wide transition-colors ${
-      active ? "text-brand-primary" : "text-brand-slate hover:text-brand-primary"
+    `flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 font-sans text-[10px] font-semibold tracking-wide transition-all ${
+      active
+        ? "bg-brand-surface-warm text-brand-primary shadow-2xs"
+        : "text-brand-slate hover:bg-brand-surface-soft hover:text-brand-primary"
     }`;
 
   return (
     <nav
       aria-label="Mobile primary"
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-brand-border bg-brand-surface/95 backdrop-blur-md lg:hidden transition-all duration-300 ease-in-out ${
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-brand-border/70 bg-brand-surface/95 shadow-[0_-8px_24px_rgba(48,41,35,0.08)] backdrop-blur-md lg:hidden transition-all duration-300 ease-in-out ${
         isFooterVisible
           ? "translate-y-full opacity-0 pointer-events-none"
           : "translate-y-0 opacity-100 pointer-events-auto"
       }`}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-around px-2">
-        <Link href="/" className={itemClass(pathname === "/")}>
-          <Home size={20} />
+      <div className="mx-auto grid h-[4.5rem] max-w-7xl grid-cols-5 items-center gap-1 px-2">
+        <Link href="/" className={itemClass(pathname === "/")} aria-current={pathname === "/" ? "page" : undefined}>
+          <Home size={19} strokeWidth={pathname === "/" ? 2.2 : 1.8} />
           Home
         </Link>
         <button type="button" className={itemClass(false)} onClick={() => window.dispatchEvent(new Event("hm:open-assistant"))} aria-label="Open help and chat">
-          <MessageCircle size={20} />
+          <MessageCircle size={19} strokeWidth={1.8} />
           Help
         </button>
-        <Link href="/shop" className={itemClass(pathname === "/shop")}>
-          <Store size={20} />
+        <Link href="/shop" className={itemClass(pathname === "/shop")} aria-current={pathname === "/shop" ? "page" : undefined}>
+          <Store size={19} strokeWidth={pathname === "/shop" ? 2.2 : 1.8} />
           Shop
         </Link>
         <button
@@ -74,11 +76,11 @@ export function MobileBottomNav() {
           className={itemClass(false)}
           aria-label="Search products"
         >
-          <Search size={20} />
+          <Search size={19} strokeWidth={1.8} />
           Search
         </button>
-        <Link href="/contact" className={itemClass(pathname === "/contact")}>
-          <Phone size={20} />
+        <Link href="/contact" className={itemClass(pathname === "/contact")} aria-current={pathname === "/contact" ? "page" : undefined}>
+          <Phone size={19} strokeWidth={pathname === "/contact" ? 2.2 : 1.8} />
           Contact
         </Link>
       </div>

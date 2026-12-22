@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   Heart, Leaf, FlaskConical, ShieldCheck, Award,
   MapPin, Phone, Mail, ChevronDown, MessageCircle
 } from "lucide-react";
 import { MandalaMotif, ToranMaalai } from "./illustrations";
+import { BrandLockup } from "@/components/brand-wordmark";
 import {
   CONTACT_ADDRESS,
   CONTACT_PHONE_DISPLAY,
@@ -190,17 +190,10 @@ export function Footer() {
       <div className="relative z-10 border-b border-[#C89B3C]/30 bg-black/15">
         <div className="page-container py-6 sm:py-7 flex flex-wrap items-center justify-between gap-5">
           <Link href="/" className="flex items-center gap-3.5 group" aria-label="HM Brand home">
-            <div className="relative h-12 w-12 sm:h-14 sm:w-14 shrink-0 transition-transform duration-300 group-hover:scale-105 drop-shadow-md">
-              <Image src="/images/hm-brand-logo.png" alt="HM Brand" fill unoptimized sizes="56px" className="object-contain" />
-            </div>
-            <div className="leading-tight">
-              <span className="font-logo text-lg sm:text-xl font-semibold tracking-[0.03em] uppercase text-white block">
-                HM{' '}<span className="text-[#FDE68A]">BRAND</span>
-              </span>
-              <span className="font-logo-tagline text-xs text-[#FDE68A]/90 tracking-[0.03em] whitespace-nowrap block mt-0.5">
-                Discover the Divine Within
-              </span>
-            </div>
+            <BrandLockup
+              tone="dark"
+              className="transition-transform duration-300 group-hover:scale-105 drop-shadow-md"
+            />
           </Link>
 
           {/* Illustrator-Style Trust Badges */}

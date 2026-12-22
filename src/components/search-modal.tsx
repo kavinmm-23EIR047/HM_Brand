@@ -280,16 +280,16 @@ export function SearchModal() {
   const showResults = Boolean(query.trim());
 
   return (
-    <div className="fixed inset-0 z-[100] overflow-hidden" role="dialog" aria-modal="true" aria-label="Search products">
+    <div className="fixed inset-0 z-[120] overflow-hidden" role="dialog" aria-modal="true" aria-label="Search products">
       <button
-        className="absolute inset-0 bg-brand-ink/60 backdrop-blur-sm"
+        className="absolute inset-0 z-0 bg-brand-ink/60 backdrop-blur-sm"
         onClick={() => setIsSearchOpen(false)}
         aria-label="Close search overlay"
       />
-      <div className="relative flex h-[100dvh] items-stretch justify-center sm:h-full sm:items-start sm:overflow-y-auto sm:px-4 sm:py-12 lg:pt-[10vh]">
-        <div className="relative flex h-full w-full max-w-[960px] flex-col overflow-hidden bg-brand-surface text-brand-ink shadow-2xl sm:h-auto sm:max-h-[84vh] sm:rounded-2xl border border-brand-border">
+      <div className="relative z-10 flex h-[100dvh] items-stretch justify-center sm:h-full sm:items-start sm:overflow-y-auto sm:px-4 sm:py-12 lg:pt-[10vh]">
+        <div className="relative flex h-full w-full max-w-[960px] flex-col overflow-hidden bg-brand-surface text-brand-ink shadow-2xl sm:h-auto sm:max-h-[84vh] sm:rounded-2xl">
           <div className="hidden shrink-0 items-center gap-3 border-b border-brand-border px-6 py-5 sm:flex lg:px-8">
-            <div className="flex min-w-0 flex-1 items-center gap-3 rounded-btn bg-white px-4 py-3 border border-brand-border focus-within:border-brand-primary focus-within:ring-1 focus-within:ring-brand-primary">
+            <div className="flex min-w-0 flex-1 items-center gap-3 rounded-btn bg-white px-4 py-3 border border-brand-border/80 transition-colors focus-within:border-brand-primary/70 focus-within:shadow-[0_0_0_3px_rgba(192,37,67,0.08)]">
               <Search size={20} className="shrink-0 text-brand-primary" />
               <input
                 ref={inputRef}
@@ -322,7 +322,7 @@ export function SearchModal() {
             <span className="w-9" />
           </div>
           <div className="shrink-0 px-4 py-3 sm:hidden">
-            <div className="flex items-center gap-2.5 rounded-btn bg-white px-3.5 py-3 border border-brand-border focus-within:border-brand-primary focus-within:ring-1 focus-within:ring-brand-primary">
+            <div className="flex items-center gap-2.5 rounded-btn bg-white px-3.5 py-3 border border-brand-border/80 transition-colors focus-within:border-brand-primary/70 focus-within:shadow-[0_0_0_3px_rgba(192,37,67,0.08)]">
               <Search size={19} className="shrink-0 text-brand-primary" />
               <input
                 ref={mobileInputRef}
@@ -352,9 +352,9 @@ export function SearchModal() {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {recentSearches.map((term) => (
-                        <div key={term} className="flex items-center gap-1 rounded-btn border border-brand-border bg-white px-3 py-2 text-sm">
-                          <button onClick={() => handleExecuteSearch(term)} className="max-w-[220px] truncate text-left">{term}</button>
-                          <button onClick={() => removeRecent(term)} aria-label={`Remove ${term}`} className="ml-1 text-brand-muted hover:text-brand-primary"><X size={14} /></button>
+                        <div key={term} className="flex items-center gap-1 rounded-btn bg-brand-surface-soft px-3 py-2 text-sm transition-colors hover:bg-brand-surface-warm">
+                          <button onClick={() => handleExecuteSearch(term)} className="max-w-[220px] truncate text-left text-brand-ink">{term}</button>
+                          <button onClick={() => removeRecent(term)} aria-label={`Remove ${term}`} className="ml-1 text-brand-muted transition-colors hover:text-brand-primary"><X size={14} /></button>
                         </div>
                       ))}
                     </div>
@@ -373,7 +373,7 @@ export function SearchModal() {
                           key={product.id || product.slug}
                           href={`/product/${product.slug}`}
                           onClick={() => setIsSearchOpen(false)}
-                          className="group flex min-w-0 items-center gap-3 rounded-2xl border border-transparent bg-white p-3 transition hover:border-brand-border hover:shadow-md"
+                          className="group flex min-w-0 items-center gap-3 rounded-2xl bg-white p-3 transition hover:-translate-y-0.5 hover:bg-brand-surface-warm/40 hover:shadow-md"
                         >
                           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#F7E8C8]">
                             {product.image && <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-cover" />}
@@ -418,7 +418,7 @@ export function SearchModal() {
                         key={product.id || product.slug}
                         href={`/product/${product.slug}`}
                         onClick={() => setIsSearchOpen(false)}
-                        className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-white p-3 ring-1 ring-transparent transition hover:ring-brand-border hover:shadow-md sm:p-4"
+                        className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-white p-3 transition hover:-translate-y-0.5 hover:bg-brand-surface-warm/40 hover:shadow-md sm:p-4"
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#F7E8C8] sm:h-14 sm:w-14">
