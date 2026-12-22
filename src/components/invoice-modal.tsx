@@ -84,7 +84,7 @@ export function InvoiceModal({
             <div className="flex items-center gap-4">
               <div className="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20">
                 <Image
-                  src="/images/brand_logo_gold_transparent.png"
+                  src="/images/hm-brand-logo.png"
                   alt="HM Brand Logo"
                   fill
                   sizes="80px"

@@ -12,23 +12,82 @@ import { WebPushNotificationPrompt } from "@/components/web-push-manager";
 import { ChatbotWidget } from "@/components/chatbot-widget";
 import { LeftAgarbattis } from "@/components/left-agarbattis";
 import { ScrollProgress } from "@/components/motion/reveal";
+import { getSiteJsonLd, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  themeColor: "#9E1830",
 };
 
 export const metadata: Metadata = {
-  title: "HM Agarbattis | Handcrafted Incense, Pure Camphor & Sambrani — Coimbatore",
+  title: {
+    default: "HM Agarbattis | Handcrafted Natural Incense, Camphor & Sambrani — Coimbatore",
+    template: "%s",
+  },
   description:
     "Handmade natural flower agarbattis, pure Bhimseni camphor, and traditional cup sambrani made in Peelamedu, Coimbatore. Safe, soot-free incense for daily morning pooja.",
-  metadataBase: new URL("https://www.hmagarbattis.com"),
-  keywords:
-    "HM Agarbattis, incense sticks Coimbatore, pure bhimseni camphor, sambrani cups, kesar loban, daily pooja essentials, pure botanical agarbatti",
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  authors: [{ name: "HM Brand — Jayam Associates, Coimbatore" }],
+  creator: "HM Brand",
+  publisher: "HM Brand — Jayam Associates",
+  category: "Shopping",
+  keywords: [
+    "HM Agarbattis",
+    "HM Brand Coimbatore",
+    "natural agarbatti sticks online",
+    "pure Bhimseni camphor",
+    "cup sambrani Tamil Nadu",
+    "kesar loban dhoop",
+    "12 in 1 agarbatti pack",
+    "soot-free pooja incense",
+    "daily pooja essentials India",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: SITE_NAME,
+    url: SITE_URL,
+    title: "HM Agarbattis | Handcrafted Incense, Pure Camphor & Sambrani — Coimbatore",
+    description:
+      "Shop natural botanical agarbattis, pure Bhimseni camphor, and cup sambrani direct from our Peelamedu, Coimbatore workshop.",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "HM Brand 12-in-1 Natural Agarbatti Collection",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "HM Agarbattis | Handcrafted Incense & Daily Pooja Essentials",
+    description:
+      "Natural flower agarbattis, pure Bhimseni camphor & cup sambrani from Coimbatore.",
+    images: [DEFAULT_OG_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   icons: {
-    icon: "/images/brand_logo_icon_transparent.png",
-    apple: "/images/brand_logo_icon_transparent.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: [{ url: "/favicon.ico" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
@@ -54,6 +113,10 @@ export default function RootLayout({
         <link
           href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=Marcellus&family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
           rel="stylesheet"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(getSiteJsonLd()) }}
         />
       </head>
       <body

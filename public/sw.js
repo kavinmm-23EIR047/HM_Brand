@@ -13,8 +13,8 @@ self.addEventListener('push', (event) => {
   let notification = {
     title: 'HM Agarbattis Coimbatore',
     body: 'Sacred fragrance updates from HM Brand.',
-    icon: '/images/brand_logo_gold_transparent.png',
-    badge: '/images/brand_logo_gold_transparent.png',
+    icon: '/images/hm-brand-logo.png',
+    badge: '/images/hm-brand-logo.png',
     url: '/',
     tag: 'hm-brand-general',
   };

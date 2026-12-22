@@ -389,7 +389,7 @@ export function Navigation() {
             <Link href="/" className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3 xl:flex-initial xl:shrink-0 group" aria-label="HM Brand Home">
               <div className="relative h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 sm:h-12 sm:w-12 shrink-0 transition-transform duration-300 group-hover:scale-105">
                 <Image
-                  src="/images/brand_logo_icon_transparent.png"
+                  src="/images/hm-brand-logo.png"
                   alt="HM Brand Logo"
                   fill
                   sizes="(max-width: 640px) 36px, 48px"
@@ -398,10 +398,10 @@ export function Navigation() {
                 />
               </div>
               <div className="flex min-w-0 flex-col justify-center leading-tight lg:shrink-0">
-                <span className="font-brand truncate lg:overflow-visible lg:whitespace-nowrap text-[14px] min-[400px]:text-base sm:text-2xl font-bold tracking-normal uppercase text-brand-heading">
+                <span className="font-logo truncate lg:overflow-visible lg:whitespace-nowrap text-[14px] min-[400px]:text-base sm:text-2xl font-semibold tracking-[0.03em] uppercase text-brand-heading">
                   HM{' '}<span className="text-brand-primary">BRAND</span>
                 </span>
-                <span className="font-sans truncate lg:overflow-visible lg:whitespace-nowrap text-[7.5px] min-[400px]:text-[9px] sm:text-xs text-brand-primary tracking-normal uppercase font-bold -mt-0.5">
+                <span className="font-logo-tagline truncate lg:overflow-visible lg:whitespace-nowrap text-[8px] min-[400px]:text-[9.5px] sm:text-xs text-brand-primary tracking-[0.03em] font-normal -mt-0.5">
                   Discover the Divine Within
                 </span>
               </div>
@@ -919,10 +919,12 @@ export function Navigation() {
           <div className="relative z-10 flex h-full w-full max-w-xs sm:max-w-sm flex-col bg-brand-surface-bright border-r border-brand-border shadow-2xl">
             <div className="flex items-center justify-between border-b border-brand-border px-5 py-4 bg-white">
               <div className="leading-tight">
-                <span className="font-brand text-base font-bold uppercase tracking-normal text-brand-heading">
+                <span className="font-logo text-base font-semibold uppercase tracking-[0.03em] text-brand-heading">
                   HM{' '}<span className="text-brand-primary">BRAND</span>
                 </span>
-                <span className="block text-xs font-medium text-brand-muted">Menu</span>
+                <span className="font-logo-tagline block text-[11px] font-normal text-brand-primary tracking-[0.02em]">
+                  Discover the Divine Within
+                </span>
               </div>
               <button
                 type="button"

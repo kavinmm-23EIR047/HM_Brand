@@ -179,6 +179,8 @@
      - Body, UI, Navigation, Prices, Buttons: Manrope (Google Font)
   */
   --font-brand: 'Cinzel', Georgia, serif;
+  --font-logo: 'Cinzel', Georgia, serif;
+  --font-logo-tagline: 'Marcellus', Georgia, serif;
   --font-heading: 'Cinzel', Georgia, serif;
   --font-tagline: 'Manrope', system-ui, -apple-system, sans-serif;
   --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
@@ -282,6 +284,14 @@ h5 {
 
 .font-brand {
   font-family: var(--font-brand) !important;
+}
+
+.font-logo {
+  font-family: var(--font-logo) !important;
+}
+
+.font-logo-tagline {
+  font-family: var(--font-logo-tagline) !important;
 }
 
 .font-tagline {

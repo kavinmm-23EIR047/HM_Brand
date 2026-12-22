@@ -86,7 +86,7 @@ function getProductImageSrc(product: { image?: string; imageUrl?: string; images
     product.images?.find((image) => image.isPrimary)?.url,
     ...(product.images || []).map((image) => image.url),
   ];
-  return candidates.find((url) => url && !/brand_logo(?:_gold_transparent|_icon_transparent)/i.test(url));
+  return candidates.find((url) => url && !/(?:brand_logo(?:_gold_transparent|_icon_transparent)|hm-brand-logo)/i.test(url));
 }
 
 function CategoryIcon({ name }: { name: string }) {
@@ -886,7 +886,7 @@ function ChatbotWidgetContent() {
             >
               <div className="relative w-8 h-8 rounded-full bg-[#FFFDF8] p-1 border border-[#DFB75A] shrink-0">
                 <Image
-                  src="/images/brand_logo_gold_transparent.png"
+                  src="/images/hm-brand-logo.png"
                   alt="HM Brand"
                   fill
                   sizes="32px"

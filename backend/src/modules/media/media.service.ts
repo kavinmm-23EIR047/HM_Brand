@@ -3,6 +3,7 @@ import { deleteImage, uploadImage } from '../../shared/cloudinary';
 import { BadRequestError, NotFoundError } from '../../shared/errors/custom.error';
 import { generateSlug } from '../../shared/utils/slug.util';
 import { optimizeImageToWebp } from '../../shared/image-optimizer';
+import { invalidateCacheNamespaces } from '../../shared/middlewares/cache.middleware';
 import sharp from 'sharp';
 import { invalidateSearchCache } from '../products/products.search';
 
@@ -72,7 +73,7 @@ export class MediaService {
           if (requestedImage.storageKey && requestedImage.storageKey !== id) {
             await deleteImage(requestedImage.storageKey).catch(() => undefined);
           } else if (requestedImage.url) {
-            await this.deleteStoredImage(requestedImage.url).catch(() => undefined);
+            await this.deleteStoredImage(requestedImage.url, id).catch(() => undefined);
           }
           if (primary) await prisma.productImage.updateMany({ where: { productId: product.id }, data: { isPrimary: false } });
           return prisma.productImage.update({ where: { id: requestedImage.id }, data: { url, storageKey: id, isPrimary: primary } });
@@ -87,9 +88,9 @@ export class MediaService {
       const slug = safeSlug(category.slug, 'Category slug');
       folder = `hm_brand/categories/${slug}`;
       filename = slug;
-      applyUpload = async (url) => {
+      applyUpload = async (url, id) => {
         if (category.imageUrl) {
-          await this.deleteStoredImage(category.imageUrl).catch(() => undefined);
+          await this.deleteStoredImage(category.imageUrl, id).catch(() => undefined);
         }
         return prisma.category.update({ where: { id: category.id }, data: { imageUrl: url } });
       };
@@ -99,9 +100,9 @@ export class MediaService {
       if (!banner) throw new NotFoundError('Banner not found.');
       folder = 'hm_brand/banners';
       filename = safeSlug(banner.title, 'Banner title');
-      applyUpload = async (url) => {
+      applyUpload = async (url, id) => {
         if (banner.desktopImage) {
-          await this.deleteStoredImage(banner.desktopImage).catch(() => undefined);
+          await this.deleteStoredImage(banner.desktopImage, id).catch(() => undefined);
         }
         return prisma.banner.update({ where: { id: banner.id }, data: { desktopImage: url } });
       };
@@ -114,9 +115,9 @@ export class MediaService {
       const slug = safeSlug(record.slug, `${type} slug`);
       folder = `hm_brand/${type === 'COLLECTION' ? 'collections' : 'festivals'}/${slug}`;
       filename = slug;
-      applyUpload = async (url) => {
+      applyUpload = async (url, id) => {
         if (record.bannerUrl) {
-          await this.deleteStoredImage(record.bannerUrl).catch(() => undefined);
+          await this.deleteStoredImage(record.bannerUrl, id).catch(() => undefined);
         }
         return type === 'COLLECTION'
           ? prisma.collection.update({ where: { id: record.id }, data: { bannerUrl: url } })
@@ -148,9 +149,9 @@ export class MediaService {
           originalSize: file.size,
         }
       : await optimizeImageToWebp(file.buffer, {
-          maxDimension: 1600,
-          quality: 85,
-          effort: 5,
+          maxDimension: type === 'BANNER' ? 1600 : 1200,
+          quality: type === 'BANNER' ? 80 : 78,
+          effort: 6,
         });
 
     const uploaded = await uploadImage(optimized.buffer, {
@@ -160,7 +161,16 @@ export class MediaService {
     });
     try {
       const record = await applyUpload(uploaded.secureUrl, uploaded.publicId);
-      if (type === 'PRODUCT') invalidateSearchCache();
+      if (type === 'PRODUCT') {
+        invalidateSearchCache();
+        invalidateCacheNamespaces('products', 'homepage');
+      } else if (type === 'CATEGORY') {
+        invalidateCacheNamespaces('categories', 'products', 'homepage');
+      } else if (type === 'BANNER') {
+        invalidateCacheNamespaces('banners', 'homepage');
+      } else {
+        invalidateCacheNamespaces('homepage');
+      }
       return {
         ...uploaded,
         format: optimized.format,
@@ -244,11 +254,12 @@ export class MediaService {
     await deleteImage(`${folder}/${filename}`);
   }
 
-  private async deleteStoredImage(url: string | null | undefined) {
+  private async deleteStoredImage(url: string | null | undefined, skipPublicId?: string) {
     if (!url) return;
     const match = decodeURIComponent(url).match(/(?:^|\/)hm_brand\/[^?]+/);
     if (!match) return; // A legacy/external URL was not uploaded by this application.
     const publicId = match[0].replace(/^\//, '').replace(/\.[a-z0-9]+(?:\?.*)?$/i, '');
+    if (skipPublicId && publicId === skipPublicId) return;
     await deleteImage(publicId);
   }
 }

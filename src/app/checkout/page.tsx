@@ -540,7 +540,7 @@ export default function CheckoutPage() {
           currency: orderData.razorpay.currency || "INR",
           name: "HM Agarbattis",
           description: `Order #${orderId}`,
-          image: "/images/brand_logo_gold_transparent.png",
+          image: "/images/hm-brand-logo.png",
           order_id: orderData.razorpay.orderId,
           prefill: {
             name: formData.fullName,

@@ -1,10 +1,18 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Our Partners, Temples & Featured Stages | HM Agarbattis Coimbatore",
+export const metadata = buildPageMetadata({
+  title: "Our 25 Retail Stores, Temple Trusts & Partners | HM Agarbattis",
   description:
-    "Explore the 25 supermarkets, retail stores, Coimbatore temple trusts, associations, radio features, and expos partnered with HM Brand natural incense.",
-  alternates: { canonical: "/partners" },
-};
+    "Find HM Brand natural incense across 25 trusted supermarkets, hypermarkets, Coimbatore Ayyappa & Naga Sai temple trusts, AIAMA & TISMA guilds, and expos.",
+  canonical: "/partners",
+  keywords: [
+    "HM Agarbattis stores Coimbatore",
+    "where to buy HM Brand incense",
+    "Kovai Pazhamudir Nilayam HM Brand",
+    "Coimbatore temple incense supplier",
+    "AIAMA TISMA member brand",
+    "Sree Swami Hypermarket HM Brand",
+  ],
+});
 
 export { default } from "@/app/_pages/partners/PartnersPage";

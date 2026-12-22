@@ -355,12 +355,27 @@ export function hasProductRating(product: {
 
 const MEDIA_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1").replace(/\/api\/v\d+\/?$/i, "");
 
-export function normalizeProductImageUrl(rawUrl?: string | null): string {
+/**
+ * Adds Cloudinary automatic format/quality/size transforms (f_auto,q_auto:good,w_...,c_limit)
+ * to save free-tier bandwidth with zero noticeable loss in sharpness.
+ */
+export function optimizeCloudinaryUrl(rawUrl: string, maxWidth = 900): string {
+  if (!rawUrl || !rawUrl.includes("res.cloudinary.com") || !rawUrl.includes("/image/upload/")) {
+    return rawUrl;
+  }
+  const [prefix, rest] = rawUrl.split("/image/upload/");
+  if (!rest || /^([a-z]+_[^/]+,?)+\//i.test(rest) && (rest.includes("f_auto") || rest.includes("q_auto"))) {
+    return rawUrl;
+  }
+  return `${prefix}/image/upload/f_auto,q_auto:good,w_${maxWidth},c_limit/${rest}`;
+}
+
+export function normalizeProductImageUrl(rawUrl?: string | null, maxWidth = 900): string {
   if (!rawUrl || typeof rawUrl !== "string") return "";
   const trimmed = rawUrl.trim();
   if (!trimmed) return "";
   if (trimmed.startsWith("/uploads/")) return `${MEDIA_ORIGIN}${trimmed}`;
-  return trimmed;
+  return optimizeCloudinaryUrl(trimmed, maxWidth);
 }
 
 type ProductHumanizedOverride = {

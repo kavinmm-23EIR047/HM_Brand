@@ -25,7 +25,7 @@ function getCatalogProductImage(product: any): string | undefined {
     product?.images?.find((image: any) => image?.isPrimary)?.url,
     ...(Array.isArray(product?.images) ? product.images.map((image: any) => image?.url) : []),
   ];
-  return candidates.find((url) => typeof url === 'string' && url && !/brand_logo(?:_gold_transparent|_icon_transparent)/i.test(url));
+  return candidates.find((url) => typeof url === 'string' && url && !/(?:brand_logo(?:_gold_transparent|_icon_transparent)|hm-brand-logo)/i.test(url));
 }
 
 // Static high-level context of HM Agarbattis website — zero runtime crawling latency
@@ -104,7 +104,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Family Pack",
     price: 100,
     mrp: "₹120",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -114,7 +114,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Havan Cups",
     price: 125,
     mrp: "₹140",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -124,7 +124,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Agarbatti",
     price: 75,
     mrp: "₹85",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -134,7 +134,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Agarbatti",
     price: 120,
     mrp: "₹144",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -144,7 +144,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Family Pack",
     price: 110,
     mrp: "₹130",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -154,7 +154,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Family Pack",
     price: 210,
     mrp: "₹240",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -164,7 +164,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Agarbatti",
     price: 75,
     mrp: "₹85",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -174,7 +174,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Agarbatti",
     price: 75,
     mrp: "₹85",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -184,7 +184,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Agarbatti",
     price: 120,
     mrp: "₹144",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -194,7 +194,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Camphor",
     price: 12,
     mrp: "₹15",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -204,7 +204,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Camphor",
     price: 55,
     mrp: "₹65",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
   {
@@ -214,7 +214,7 @@ const FALLBACK_CORE_CATALOG: Product[] = [
     category: "Dhoop Stick",
     price: 120,
     mrp: "₹140",
-    image: "/images/brand_logo_gold_transparent.png",
+    image: "/images/hm-brand-logo.png",
     inStock: true,
   } as Product,
 ];

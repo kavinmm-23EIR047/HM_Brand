@@ -6,6 +6,7 @@ import path from 'path';
 import routes from './routes';
 import prisma from './shared/database/prisma';
 import { errorHandler } from './shared/middlewares/error.middleware';
+import { gzipMiddleware } from './shared/middlewares/cache.middleware';
 
 const app: Application = express();
 
@@ -43,6 +44,9 @@ const corsOptions: cors.CorsOptions = {
 
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
+
+// Gzip compression for fast JSON API delivery
+app.use(gzipMiddleware);
 
 // Body Parsers
 app.use(

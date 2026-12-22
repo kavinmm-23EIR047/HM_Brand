@@ -27,6 +27,7 @@ import { RelatedProductsSlider } from "./_components/RelatedProductsSlider";
 import { AddPanel } from "./_components/AddPanel";
 import { Lotus } from "@/components/illustrations/Lotus";
 import { getProductSpecConfig, hasProductRating, mapDbProductToProduct, type Product } from "@/lib/products";
+import { buildBreadcrumbJsonLd, buildPageMetadata, buildProductJsonLd } from "@/lib/seo";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
@@ -110,16 +111,31 @@ export async function generateMetadata({
     };
   }
 
-  return {
-    title: `${product.name} | HM Agarbattis`,
-    description: product.note,
-    alternates: { canonical: `/product/${encodeURIComponent(product.slug)}` },
-    openGraph: {
-      title: `${product.name} | HM Agarbattis`,
-      description: product.note,
-      images: product.image ? [product.image] : undefined,
-    },
-  };
+  const description =
+    product.note ||
+    `${product.name} — authentic ${product.category.toLowerCase()} handcrafted by HM Brand in Peelamedu, Coimbatore.`;
+  const canonical = `/product/${encodeURIComponent(product.slug)}`;
+  const keywords = Array.from(
+    new Set(
+      [
+        product.name,
+        `${product.name} HM Brand`,
+        product.category,
+        product.subCategory,
+        "HM Agarbattis",
+        "natural incense sticks",
+        "Coimbatore pooja essentials",
+      ].filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+    )
+  );
+
+  return buildPageMetadata({
+    title: `${product.name} (${product.category}) | Buy Online — HM Agarbattis`,
+    description,
+    canonical,
+    image: product.image || undefined,
+    keywords,
+  });
 }
 
 export default async function ProductDetailsPage({
@@ -133,6 +149,13 @@ export default async function ProductDetailsPage({
   if (!product) return notFound();
 
   const relatedProducts = await getRelatedProducts(product);
+  const productJsonLd = buildProductJsonLd(product);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", url: "/" },
+    { name: "Shop", url: "/shop" },
+    { name: product.category, url: `/shop?category=${encodeURIComponent(product.category)}` },
+    { name: product.name, url: `/product/${encodeURIComponent(product.slug)}` },
+  ]);
   const productContext = `${product.category} ${product.subCategory ?? ""} ${product.name}`.toLowerCase();
   const usageImage = /camphor|karpoor|karppor|kapoor/.test(productContext)
     ? "/images/camphor-lighting-steps-infographic.png"
@@ -147,6 +170,14 @@ export default async function ProductDetailsPage({
       subtitle={product.note}
       showHero={false}
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <div className="page-container py-4 sm:py-8 pb-6 sm:pb-10 space-y-6 sm:space-y-10">
 
         {/* ─── 1. BREADCRUMB ─── */}

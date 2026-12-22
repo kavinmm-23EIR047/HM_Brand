@@ -430,7 +430,7 @@ function buildPrintableInvoiceHtml(inv: BuiltGstInvoice, logoUrl: string): strin
 export function printGstInvoice(order: InvoiceOrder): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   const inv = buildGstInvoiceData(order);
-  const logoUrl = `${window.location.origin}/images/brand_logo_gold_transparent.png`;
+  const logoUrl = `${window.location.origin}/images/hm-brand-logo.png`;
   const html = buildPrintableInvoiceHtml(inv, logoUrl);
 
   const iframe = document.createElement("iframe");
@@ -582,7 +582,7 @@ export async function downloadGstInvoicePdf(order: InvoiceOrder): Promise<void> 
   ctx.strokeRect(44, 44, width - 88, height - 88);
 
   // Header Logo
-  const logoImg = await loadImageElement(`${window.location.origin}/images/brand_logo_gold_transparent.png`);
+  const logoImg = await loadImageElement(`${window.location.origin}/images/hm-brand-logo.png`);
   if (logoImg) {
     ctx.drawImage(logoImg, 72, 72, 130, 120);
   }

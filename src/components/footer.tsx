@@ -191,14 +191,14 @@ export function Footer() {
         <div className="page-container py-6 sm:py-7 flex flex-wrap items-center justify-between gap-5">
           <Link href="/" className="flex items-center gap-3.5 group" aria-label="HM Brand home">
             <div className="relative h-12 w-12 sm:h-14 sm:w-14 shrink-0 transition-transform duration-300 group-hover:scale-105 drop-shadow-md">
-              <Image src="/images/brand_logo_gold_transparent.png" alt="HM Brand" fill unoptimized sizes="56px" className="object-contain" />
+              <Image src="/images/hm-brand-logo.png" alt="HM Brand" fill unoptimized sizes="56px" className="object-contain" />
             </div>
             <div className="leading-tight">
-              <span className="font-brand text-lg sm:text-xl font-bold tracking-normal uppercase text-white block">
+              <span className="font-logo text-lg sm:text-xl font-semibold tracking-[0.03em] uppercase text-white block">
                 HM{' '}<span className="text-[#FDE68A]">BRAND</span>
               </span>
-              <span className="font-tagline text-xs text-[#FDE68A]/90 tracking-normal uppercase font-bold whitespace-nowrap block mt-0.5">
-                Agarbatti &bull; Camphor &bull; Sambrani
+              <span className="font-logo-tagline text-xs text-[#FDE68A]/90 tracking-[0.03em] whitespace-nowrap block mt-0.5">
+                Discover the Divine Within
               </span>
             </div>
           </Link>

@@ -1,11 +1,21 @@
-import type { Metadata } from "next";
 import CraftsmanshipClientPage from "./CraftsmanshipClientPage";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Inside Our Workshop & Craftsmanship | Handcrafted Incense in Coimbatore — HM Brand",
-  description: "Explore how HM Agarbattis makes honest temple incense in Peelamedu, Coimbatore: hand-rolling on real bamboo, pure tree loban gums, slow natural drying racks, and hand-counted quality checks.",
-  alternates: { canonical: "/craftsmanship" },
-};
+export const metadata = buildPageMetadata({
+  title: "Inside Our Workshop & Ingredients | How HM Brand Hand-Rolls Incense",
+  description:
+    "Step inside HM Brand's Peelamedu, Coimbatore workshop: botanical flower powders, raw tree loban resins, natural jigat binder, slow drying & hand-counted packs.",
+  canonical: "/craftsmanship",
+  image: "/images/about/factory-rolling.webp",
+  keywords: [
+    "how HM Agarbattis are made",
+    "hand-rolled bamboo incense process",
+    "Peelamedu incense factory tour",
+    "natural jigat powder masala incense",
+    "pure resin sambrani making",
+    "Coimbatore traditional agarbatti craft",
+  ],
+});
 
 export default function CraftsmanshipPage() {
   return <CraftsmanshipClientPage />;
