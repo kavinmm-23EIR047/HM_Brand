@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { Printer, Download, X, MapPin, ShieldCheck } from "lucide-react";
+import { Printer, Download, X } from "lucide-react";
 import {
   buildGstInvoiceData,
   downloadGstInvoicePdf,
@@ -26,7 +26,6 @@ export function InvoiceModal({
   if (!isOpen || !order) return null;
 
   const inv = buildGstInvoiceData(order);
-  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(inv.fullAddress)}`;
 
   const handleDownload = async () => {
     setDownloading(true);
@@ -38,14 +37,14 @@ export function InvoiceModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-3 backdrop-blur-sm sm:p-6">
-      <div className="relative my-auto max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#C89B3C]/30 bg-[#FFFDF8] shadow-2xl">
-        {/* Modal Controls Bar */}
-        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE1D3] bg-[#F5EFE3] px-4 py-3.5 sm:px-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/65 p-3 backdrop-blur-xs sm:p-6">
+      <div className="relative my-auto max-h-[92vh] w-full max-w-[820px] overflow-y-auto border border-[#1F1A17] bg-white shadow-2xl">
+        {/* Controls Bar */}
+        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE1D3] bg-[#FAF6EE] px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#15803D]" />
-            <h3 className="font-serif text-sm font-bold text-[#302923] sm:text-base">
-              GST Tax Invoice: {inv.invoiceNumber}
+            <span className="h-2 w-2 rounded-full bg-[#14532D]" />
+            <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-[#1F1A17] sm:text-sm">
+              Invoice · {inv.invoiceNumber}
             </h3>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -53,23 +52,23 @@ export function InvoiceModal({
               type="button"
               onClick={handleDownload}
               disabled={downloading}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#9E1830] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#7A1224] disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 bg-[#9E1830] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#7A1224] disabled:opacity-60"
             >
-              <Download className="h-4 w-4" />
-              <span>{downloading ? "Preparing PDF..." : "Download PDF"}</span>
+              <Download className="h-3.5 w-3.5" />
+              <span>{downloading ? "Preparing PDF..." : "Download A4 PDF"}</span>
             </button>
             <button
               type="button"
               onClick={() => printGstInvoice(order)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#302923]/25 bg-white px-3.5 py-2 text-xs font-semibold text-[#302923] shadow-2xs transition-all hover:bg-[#FAF7F0]"
+              className="inline-flex cursor-pointer items-center gap-1.5 border border-[#1F1A17]/25 bg-white px-3.5 py-2 text-xs font-bold text-[#1F1A17] transition hover:bg-[#F5EFE3]"
             >
-              <Printer className="h-4 w-4 text-[#9E1830]" />
-              <span>Print</span>
+              <Printer className="h-3.5 w-3.5 text-[#9E1830]" />
+              <span>Print A4</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-lg p-2 text-[#4A3F35] transition-colors hover:bg-black/5 hover:text-[#302923]"
+              className="cursor-pointer p-1.5 text-[#4A3F35] transition hover:bg-black/5 hover:text-[#1F1A17]"
               aria-label="Close invoice preview"
             >
               <X className="h-5 w-5" />
@@ -77,234 +76,197 @@ export function InvoiceModal({
           </div>
         </div>
 
-        {/* GST Tax Invoice Preview Sheet */}
-        <div className="bg-white p-5 font-sans text-[#302923] sm:p-9">
-          {/* Header & Brand */}
-          <div className="flex flex-col items-start justify-between gap-5 border-b-2 border-[#C89B3C]/40 pb-6 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-4">
-              <div className="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20">
+        {/* Clean Wave-Style A4 Invoice Sheet */}
+        <div className="font-sans text-[#1F1A17]">
+          {/* Solid Crimson Header Band */}
+          <div className="flex flex-col justify-between gap-6 bg-[#9E1830] px-6 py-8 text-white sm:flex-row sm:items-start sm:px-10 sm:py-9">
+            <div className="flex flex-col gap-3.5">
+              <div className="relative h-16 w-16 overflow-hidden rounded-lg bg-white p-1.5">
                 <Image
                   src="/images/hm-brand-logo.png"
                   alt="HM Brand Logo"
                   fill
-                  sizes="80px"
-                  className="object-contain"
+                  sizes="64px"
+                  className="object-contain p-1"
                   priority
                 />
               </div>
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#9E1830]">
-                  {SELLER_INFO.tagline}
-                </span>
-                <h1 className="font-serif text-2xl font-bold tracking-tight text-[#302923] sm:text-3xl">
-                  {SELLER_INFO.brandName}
-                </h1>
-                <p className="text-xs font-semibold text-[#302923]">{SELLER_INFO.legalName}</p>
-                <p className="mt-0.5 text-xs text-[#4A3F35]">{SELLER_INFO.address}</p>
-                <p className="text-xs text-[#4A3F35]">
-                  <strong>Phone:</strong> {SELLER_INFO.phone} &bull; <strong>Email:</strong> {SELLER_INFO.email}
-                </p>
-                <p className="mt-0.5 font-mono text-[11px] font-semibold text-[#9E1830]">
-                  GSTIN: {SELLER_INFO.gstin} &bull; HSN CODE: {SELLER_INFO.hsnCode}
-                </p>
-              </div>
+              <h1 className="text-4xl font-bold leading-none tracking-tight text-white">
+                Invoice
+              </h1>
             </div>
 
-            <div className="w-full rounded-xl border border-[#EAE1D3] bg-[#FAF7F0] p-4 text-left sm:w-auto sm:min-w-[225px] sm:text-right">
-              <span className="mb-1.5 inline-block rounded bg-[#9E1830] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                GST TAX INVOICE
-              </span>
-              <div className="text-xs text-[#4A3F35]">Invoice No:</div>
-              <div className="font-mono text-sm font-bold text-[#302923]">{inv.invoiceNumber}</div>
-              <div className="mt-1 text-xs text-[#4A3F35]">Invoice Date:</div>
-              <div className="text-xs font-semibold text-[#302923]">{inv.orderDate}</div>
-              <div className="mt-1 text-xs text-[#4A3F35]">Payment Status:</div>
-              <div className="text-xs font-bold text-[#15803D]">{inv.paymentStatusLabel}</div>
+            <div className="text-left text-xs leading-relaxed text-[#FBE9ED] sm:max-w-[300px] sm:text-right">
+              <div className="text-lg font-bold text-white">{SELLER_INFO.brandName}</div>
+              <div className="mb-1 text-xs font-semibold text-[#F0C969]">{SELLER_INFO.legalName}</div>
+              <div>{SELLER_INFO.address}</div>
+              <div>Phone: {SELLER_INFO.phone}</div>
+              <div>{SELLER_INFO.email}</div>
+              <div className="mt-1 font-mono text-[11px] font-semibold text-white">
+                GSTIN: {SELLER_INFO.gstin}
+              </div>
             </div>
           </div>
 
-          {/* Customer & Order Meta */}
-          <div className="my-6 grid grid-cols-1 gap-6 rounded-xl border border-[#EAE1D3] bg-[#FFFDF8] p-4 sm:grid-cols-2">
-            <div>
-              <h4 className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9E1830]">
-                <ShieldCheck className="h-3.5 w-3.5" /> Billed &amp; Shipped To
-              </h4>
-              <p className="text-sm font-bold text-[#302923]">{inv.recipientName}</p>
-              <p className="mt-0.5 text-xs text-[#4A3F35]">
-                {inv.recipientEmail} &bull; {inv.recipientPhone}
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-[#302923]">{inv.fullAddress}</p>
-              <p className="mt-1 text-xs font-semibold text-[#302923]">
-                Place of Supply: {inv.placeOfSupply}
-              </p>
-              <a
-                href={googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#9E1830] hover:underline"
-              >
-                <MapPin className="h-3 w-3 text-[#C89B3C]" />
-                <span>Verify Location on Google Maps &rarr;</span>
-              </a>
-            </div>
-
-            <div className="sm:border-l sm:border-[#EAE1D3] sm:pl-6">
-              <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#9E1830]">
-                Order &amp; Tax Details
-              </h4>
-              <div className="space-y-1 text-xs">
-                <div className="flex justify-between border-b border-[#F5EFE3] py-0.5">
-                  <span className="text-[#4A3F35]">Order Reference:</span>
-                  <span className="font-mono font-bold">{inv.orderNumber}</span>
+          {/* Bill To + Invoice Meta */}
+          <div className="px-6 py-8 sm:px-10">
+            <div className="flex flex-col justify-between gap-6 border-b border-[#D8CFC2] pb-6 sm:flex-row sm:items-start">
+              <div className="max-w-sm space-y-0.5 text-xs text-[#302923]">
+                <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#6B6259]">
+                  Bill To:
                 </div>
-                <div className="flex justify-between border-b border-[#F5EFE3] py-0.5">
-                  <span className="text-[#4A3F35]">Payment Gateway:</span>
-                  <span className="font-semibold">{inv.paymentMethod}</span>
+                <div className="text-base font-bold text-[#1F1A17]">{inv.recipientName}</div>
+                <p>{inv.streetAddress}</p>
+                <p>{inv.cityStateZip}</p>
+                <p>Phone: {inv.recipientPhone}</p>
+                <p>Email: {inv.recipientEmail}</p>
+                <p className="pt-0.5 font-semibold text-[#1F1A17]">
+                  Place of Supply: {inv.placeOfSupply}
+                </p>
+              </div>
+
+              <div className="space-y-2.5 text-left sm:min-w-[210px] sm:text-right">
+                <div>
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6B6259]">
+                    Invoice #
+                  </div>
+                  <div className="font-mono text-xs font-bold text-[#1F1A17]">
+                    {inv.invoiceNumber}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6B6259]">
+                    Order #
+                  </div>
+                  <div className="font-mono text-xs font-bold text-[#1F1A17]">
+                    {inv.orderNumber}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6B6259]">
+                    Date
+                  </div>
+                  <div className="font-mono text-xs font-bold text-[#1F1A17]">
+                    {inv.orderDate}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6B6259]">
+                    Payment
+                  </div>
+                  <div className="font-mono text-xs font-bold text-[#14532D]">
+                    {inv.paymentMethod} · {inv.paymentStatusLabel}
+                  </div>
                 </div>
                 {inv.razorpayPaymentId && (
-                  <div className="flex justify-between border-b border-[#F5EFE3] py-0.5">
-                    <span className="text-[#4A3F35]">Transaction ID:</span>
-                    <span className="font-mono text-[11px]">{inv.razorpayPaymentId}</span>
+                  <div>
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#6B6259]">
+                      Transaction ID
+                    </div>
+                    <div className="font-mono text-[11px] font-bold text-[#1F1A17]">
+                      {inv.razorpayPaymentId}
+                    </div>
                   </div>
                 )}
-                <div className="flex justify-between py-0.5">
-                  <span className="text-[#4A3F35]">Dispatch Origin:</span>
-                  <span className="font-semibold text-[#9E1830]">
-                    Coimbatore, TN ({SELLER_INFO.stateCode})
-                  </span>
-                </div>
               </div>
             </div>
-          </div>
 
-          {/* Itemized GST Table */}
-          <div className="my-6 overflow-x-auto">
-            <table className="w-full overflow-hidden rounded-lg border border-[#EAE1D3] text-left text-xs">
-              <thead className="border-b border-[#EAE1D3] bg-[#FAF7F0] font-serif text-[#302923]">
-                <tr>
-                  <th className="w-10 px-2.5 py-3 text-center">#</th>
-                  <th className="px-3 py-3">Product &amp; HSN</th>
-                  <th className="px-2.5 py-3 text-center">Qty</th>
-                  <th className="px-2.5 py-3 text-right">Rate</th>
-                  <th className="px-2.5 py-3 text-right">Taxable</th>
-                  <th className="px-2.5 py-3 text-right">GST 5%</th>
-                  <th className="px-3 py-3 text-right">Total (₹)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F5EFE3]">
-                {inv.lines.map((line) => (
-                  <tr key={line.index} className="hover:bg-[#FFFDF8]">
-                    <td className="px-2.5 py-3 text-center font-mono text-[#4A3F35]">{line.index}</td>
-                    <td className="px-3 py-3 font-semibold text-[#302923]">
-                      {line.name}
-                      <span className="block font-mono text-[10px] font-normal text-[#4A3F35]">
-                        HSN: {line.hsn}
-                        {line.sku ? ` · SKU: ${line.sku}` : ""}
-                      </span>
-                    </td>
-                    <td className="px-2.5 py-3 text-center font-bold text-[#302923]">{line.qty}</td>
-                    <td className="px-2.5 py-3 text-right font-mono text-[#302923]">
-                      {formatInr(line.rate)}
-                    </td>
-                    <td className="px-2.5 py-3 text-right font-mono text-[#4A3F35]">
-                      {formatInr(line.taxableValue)}
-                    </td>
-                    <td className="px-2.5 py-3 text-right font-mono text-[#4A3F35]">
-                      {formatInr(line.gstAmount)}
-                    </td>
-                    <td className="px-3 py-3 text-right font-mono font-bold text-[#302923]">
-                      {formatInr(line.total)}
-                    </td>
+            {/* Minimalist Items Table */}
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b-2 border-[#1F1A17] text-[10px] font-extrabold uppercase tracking-wider text-[#1F1A17]">
+                    <th className="py-3 pr-3">Items</th>
+                    <th className="w-24 px-2 py-3 text-center">HSN</th>
+                    <th className="w-14 px-2 py-3 text-center">Qty</th>
+                    <th className="w-24 px-2 py-3 text-right">Price</th>
+                    <th className="w-16 px-2 py-3 text-right">Tax</th>
+                    <th className="w-28 py-3 pl-2 text-right">Amount</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Totals & GST Breakdown */}
-          <div className="mt-6 grid grid-cols-1 items-start gap-6 sm:grid-cols-2">
-            <div className="rounded-xl border border-[#EAE1D3] bg-[#FAF7F0] p-4 text-xs">
-              <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#4A3F35]">
-                Amount in Words
-              </span>
-              <p className="font-serif text-sm font-bold italic text-[#9E1830]">{inv.amountWords}</p>
-              <div className="mt-4 space-y-1 border-t border-[#EAE1D3] pt-3 text-[11px] text-[#4A3F35]">
-                <p>&bull; All prices are inclusive of applicable 5% GST.</p>
-                <p>&bull; Handcrafted in Peelamedu, Coimbatore, Tamil Nadu.</p>
-                <p>&bull; Computer-generated official GST Tax Invoice by Jayam Associates.</p>
-              </div>
+                </thead>
+                <tbody className="divide-y divide-[#ECE5D8]">
+                  {inv.lines.map((line) => (
+                    <tr key={line.index}>
+                      <td className="py-3.5 pr-3">
+                        <div className="font-bold text-[#1F1A17]">{line.name}</div>
+                        {line.sku && (
+                          <div className="mt-0.5 font-mono text-[10px] text-[#6B6259]">
+                            SKU: {line.sku}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-2 py-3.5 text-center font-mono text-[#6B6259]">{line.hsn}</td>
+                      <td className="px-2 py-3.5 text-center text-[#1F1A17]">{line.qty}</td>
+                      <td className="px-2 py-3.5 text-right font-mono text-[#1F1A17]">
+                        {formatInr(line.rate)}
+                      </td>
+                      <td className="px-2 py-3.5 text-right font-mono text-[#6B6259]">5%</td>
+                      <td className="py-3.5 pl-2 text-right font-mono font-bold text-[#1F1A17]">
+                        {formatInr(line.total)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between border-b border-[#F5EFE3] py-1">
-                <span className="text-[#4A3F35]">Items Subtotal:</span>
-                <span className="font-mono font-semibold">{formatInr(inv.subtotal)}</span>
+            {/* Clean Subtotal Breakdown */}
+            <div className="ml-auto mt-5 w-full max-w-[280px] space-y-1.5 text-xs">
+              <div className="flex justify-between text-[#4A3F35]">
+                <span>Subtotal</span>
+                <span className="font-mono">{formatInr(inv.subtotal)}</span>
               </div>
               {inv.discountAmount > 0 && (
-                <div className="flex justify-between border-b border-[#F5EFE3] py-1 text-[#15803D]">
-                  <span>Coupon Discount:</span>
-                  <span className="font-mono font-semibold">-{formatInr(inv.discountAmount)}</span>
+                <div className="flex justify-between font-semibold text-[#14532D]">
+                  <span>Discount</span>
+                  <span className="font-mono">-{formatInr(inv.discountAmount)}</span>
                 </div>
               )}
-              <div className="flex justify-between border-b border-[#F5EFE3] py-1">
-                <span className="text-[#4A3F35]">Delivery &amp; Charges:</span>
-                <span className="font-semibold text-[#15803D]">
+              <div className="flex justify-between text-[#4A3F35]">
+                <span>Delivery &amp; Fees</span>
+                <span className="font-mono">
                   {inv.shippingCost > 0 ? formatInr(inv.shippingCost) : "FREE"}
                 </span>
               </div>
-              <div className="flex justify-between border-b border-[#F5EFE3] py-1">
-                <span className="text-[#4A3F35]">Total Taxable Value:</span>
-                <span className="font-mono font-semibold">{formatInr(inv.taxableTotal)}</span>
-              </div>
-              {inv.isIntraState ? (
-                <>
-                  <div className="flex justify-between border-b border-[#F5EFE3] py-1">
-                    <span className="text-[#4A3F35]">CGST (2.5% Included):</span>
-                    <span className="font-mono font-semibold">{formatInr(inv.cgst)}</span>
-                  </div>
-                  <div className="flex justify-between border-b border-[#F5EFE3] py-1">
-                    <span className="text-[#4A3F35]">SGST (2.5% Included):</span>
-                    <span className="font-mono font-semibold">{formatInr(inv.sgst)}</span>
-                  </div>
-                </>
-              ) : (
-                <div className="flex justify-between border-b border-[#F5EFE3] py-1">
-                  <span className="text-[#4A3F35]">IGST (5% Included):</span>
-                  <span className="font-mono font-semibold">{formatInr(inv.igst)}</span>
-                </div>
-              )}
-              <div className="flex justify-between border-t-2 border-[#C89B3C] py-2 text-sm">
-                <span className="font-serif font-bold text-[#302923]">Grand Total (Incl. GST):</span>
-                <span className="font-mono text-base font-bold text-[#9E1830]">
-                  {formatInr(inv.grandTotal)}
-                </span>
+              <div className="flex justify-between text-[#4A3F35]">
+                <span>Taxable Value</span>
+                <span className="font-mono">{formatInr(inv.taxableTotal)}</span>
               </div>
             </div>
           </div>
 
-          {/* Signatures & Seal */}
-          <div className="mt-10 flex flex-col items-end justify-between gap-6 border-t border-[#EAE1D3] pt-6 text-xs sm:flex-row">
-            <div className="flex items-center gap-3">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-[#C89B3C] p-1 text-center">
-                <span className="font-serif text-[9px] font-bold uppercase leading-tight text-[#9E1830]">
-                  HM BRAND
-                  <br />
-                  SEAL
-                </span>
+          {/* Signature Split Bottom Band */}
+          <div className="grid grid-cols-1 sm:grid-cols-[1.45fr_1fr]">
+            <div className="bg-[#FAF6EE] px-6 py-6 text-xs sm:px-10">
+              <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1F1A17]">
+                Notes:
               </div>
-              <div>
-                <p className="font-semibold text-[#302923]">Pure Coimbatore Dispatch Verified</p>
-                <p className="text-[11px] text-[#4A3F35]">Batch packed with temple blessings</p>
-              </div>
-            </div>
-
-            <div className="text-right">
-              <p className="font-serif text-xs font-bold text-[#302923]">For {SELLER_INFO.legalName}</p>
-              <div className="h-10" />
-              <p className="border-t border-[#4A3F35]/40 pt-1 text-[11px] font-semibold text-[#4A3F35]">
-                Authorized Signatory
+              <p className="font-bold text-[#9E1830]">{inv.amountWords}</p>
+              <p className="mt-1.5 text-[11px] text-[#4A3F35]">
+                All prices include applicable 5% GST (
+                {inv.isIntraState
+                  ? `CGST 2.5%: ${formatInr(inv.cgst)} · SGST 2.5%: ${formatInr(inv.sgst)}`
+                  : `IGST 5%: ${formatInr(inv.igst)}`}
+                ).
+              </p>
+              <p className="mt-1 text-[11px] text-[#4A3F35]">
+                Computer-generated tax invoice by {SELLER_INFO.legalName}.
               </p>
             </div>
+
+            <div className="flex flex-col items-end justify-center bg-[#9E1830] px-6 py-6 text-white sm:px-10">
+              <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#F0C969]">
+                Total
+              </span>
+              <span className="mt-1 font-mono text-3xl font-extrabold text-white">
+                {formatInr(inv.grandTotal)}
+              </span>
+            </div>
+          </div>
+
+          {/* Minimal Footer */}
+          <div className="border-t border-[#ECE5D8] bg-white px-6 py-3.5 text-center text-[10.5px] text-[#6B6259]">
+            {SELLER_INFO.brandName} · {SELLER_INFO.address} · {SELLER_INFO.phone} · hmagarbattis.com
           </div>
         </div>
       </div>

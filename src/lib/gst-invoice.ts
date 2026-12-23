@@ -269,157 +269,170 @@ function escapeHtml(value: string): string {
 }
 
 function buildPrintableInvoiceHtml(inv: BuiltGstInvoice, logoUrl: string): string {
-  const taxBreakdownRows = inv.isIntraState
-    ? `
-      <tr><td>CGST (2.5% Included)</td><td class="num">${formatInr(inv.cgst)}</td></tr>
-      <tr><td>SGST (2.5% Included)</td><td class="num">${formatInr(inv.sgst)}</td></tr>`
-    : `<tr><td>IGST (5% Included)</td><td class="num">${formatInr(inv.igst)}</td></tr>`;
-
   const itemsHtml = inv.lines
     .map(
       (line) => `
       <tr>
-        <td class="center">${line.index}</td>
-        <td>
-          <strong>${escapeHtml(line.name)}</strong>
-          ${line.sku ? `<div class="sub">SKU: ${escapeHtml(line.sku)}</div>` : ""}
+        <td class="item-col">
+          <div class="item-name">${escapeHtml(line.name)}</div>
+          ${line.sku ? `<div class="item-sub">SKU: ${escapeHtml(line.sku)}</div>` : ""}
         </td>
-        <td class="center mono">${line.hsn}</td>
+        <td class="center mono muted">${escapeHtml(line.hsn)}</td>
         <td class="center">${line.qty}</td>
         <td class="num mono">${formatInr(line.rate)}</td>
-        <td class="num mono">${formatInr(line.taxableValue)}</td>
-        <td class="num mono">${formatInr(line.gstAmount)}</td>
-        <td class="num mono"><strong>${formatInr(line.total)}</strong></td>
+        <td class="num mono muted">5%</td>
+        <td class="num mono strong">${formatInr(line.total)}</td>
       </tr>`
     )
     .join("");
+
+  const taxSummary = inv.isIntraState
+    ? `CGST (2.5%): ${formatInr(inv.cgst)} &nbsp;&bull;&nbsp; SGST (2.5%): ${formatInr(inv.sgst)}`
+    : `IGST (5%): ${formatInr(inv.igst)}`;
 
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>GST Tax Invoice - ${escapeHtml(inv.invoiceNumber)}</title>
+<title>Invoice - ${escapeHtml(inv.invoiceNumber)}</title>
 <style>
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #26201b; background: #fff; font-size: 12px; line-height: 1.45; }
-  .sheet { max-width: 780px; margin: 0 auto; border: 1.5px solid #c89b3c; padding: 20px 24px; }
-  .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #9e1830; padding-bottom: 14px; }
-  .brand { display: flex; align-items: center; gap: 14px; }
-  .brand img { width: 70px; height: 70px; object-fit: contain; }
-  .brand h1 { margin: 0; font-size: 20px; color: #9e1830; letter-spacing: 0.4px; }
-  .brand .legal { font-weight: 700; font-size: 12px; color: #302923; margin-top: 2px; }
-  .brand p { margin: 2px 0; font-size: 11px; color: #4a3f35; }
-  .gst-line { font-family: monospace; font-size: 11px; font-weight: 700; color: #9e1830; margin-top: 4px; }
-  .inv-box { background: #faf7f0; border: 1px solid #e5dac8; border-radius: 6px; padding: 10px 14px; min-width: 220px; text-align: right; }
-  .badge { display: inline-block; background: #9e1830; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
-  .inv-box .row { margin-top: 6px; font-size: 11px; }
-  .inv-box .val { font-weight: 700; font-family: monospace; font-size: 12px; color: #111827; }
-  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; padding: 12px 14px; background: #fffdf8; border: 1px solid #eae1d3; border-radius: 6px; }
-  .meta-grid h4 { margin: 0 0 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: #9e1830; }
-  .meta-grid p { margin: 2px 0; font-size: 11.5px; }
-  .kv { display: flex; justify-content: space-between; border-bottom: 1px solid #f2ece2; padding: 3px 0; font-size: 11px; }
-  .kv:last-child { border-bottom: none; }
-  table { width: 100%; border-collapse: collapse; margin: 14px 0; }
-  th { background: #faf7f0; color: #302923; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; padding: 8px 6px; border: 1px solid #e5dac8; text-align: left; }
-  td { padding: 8px 6px; border: 1px solid #eee6da; font-size: 11.5px; vertical-align: top; }
-  .sub { font-size: 10px; color: #6b5f52; font-family: monospace; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1F1A17; background: #fff; font-size: 12px; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet { width: 210mm; min-height: 297mm; margin: 0 auto; display: flex; flex-direction: column; background: #fff; }
+  .header { background: #9E1830; color: #fff; padding: 34px 40px; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+  .header-left { display: flex; flex-direction: column; gap: 14px; }
+  .logo-wrap { width: 64px; height: 64px; background: #fff; border-radius: 8px; padding: 6px; display: flex; align-items: center; justify-content: center; }
+  .logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+  .inv-title { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.5px; line-height: 1; color: #fff; }
+  .header-right { text-align: right; max-width: 300px; font-size: 11.5px; line-height: 1.55; color: #FBE9ED; }
+  .header-right .seller-name { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .header-right .seller-legal { font-size: 12px; font-weight: 600; color: #F0C969; margin-bottom: 6px; }
+  .header-right .seller-gst { margin-top: 6px; font-family: monospace; font-size: 11px; color: #fff; font-weight: 600; }
+  .body { padding: 34px 40px 28px; flex: 1; }
+  .meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 24px; border-bottom: 1.5px solid #D8CFC2; }
+  .bill-to { max-width: 360px; }
+  .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #6B6259; margin-bottom: 6px; }
+  .cust-name { font-size: 17px; font-weight: 700; color: #1F1A17; margin-bottom: 4px; }
+  .bill-to p { margin: 2px 0; font-size: 12px; color: #302923; }
+  .meta-right { text-align: right; min-width: 210px; }
+  .meta-item { margin-bottom: 10px; }
+  .meta-item:last-child { margin-bottom: 0; }
+  .meta-label { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #6B6259; }
+  .meta-val { font-size: 12.5px; font-weight: 700; color: #1F1A17; font-family: monospace; margin-top: 1px; }
+  .status-paid { color: #14532D; }
+  table { width: 100%; border-collapse: collapse; margin-top: 22px; }
+  thead th { font-size: 10.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #1F1A17; padding: 12px 8px; border-bottom: 1.5px solid #1F1A17; text-align: left; }
+  tbody td { padding: 14px 8px; border-bottom: 1px solid #ECE5D8; font-size: 12.5px; vertical-align: top; }
+  .item-name { font-weight: 700; color: #1F1A17; }
+  .item-sub { font-size: 10.5px; color: #6B6259; font-family: monospace; margin-top: 2px; }
   .center { text-align: center; }
   .num { text-align: right; white-space: nowrap; }
   .mono { font-family: monospace; }
-  .summary-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-top: 12px; align-items: start; }
-  .words-box { background: #faf7f0; border: 1px solid #eae1d3; border-radius: 6px; padding: 12px; font-size: 11px; }
-  .words-box .lbl { font-size: 10px; text-transform: uppercase; font-weight: 700; color: #4a3f35; }
-  .words-box .words { font-size: 13px; font-weight: 700; color: #9e1830; margin: 4px 0 8px; }
-  .totals-table { margin: 0; }
-  .totals-table td { border: none; border-bottom: 1px solid #f2ece2; padding: 5px 4px; }
-  .totals-table .grand td { border-top: 2px solid #c89b3c; border-bottom: none; padding-top: 8px; font-size: 13px; font-weight: 700; color: #9e1830; }
-  .footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 28px; padding-top: 14px; border-top: 1px solid #eae1d3; font-size: 11px; }
-  .sig { text-align: right; }
-  .sig .line { margin-top: 32px; border-top: 1px solid #4a3f35; padding-top: 4px; font-weight: 700; font-size: 10.5px; }
+  .muted { color: #6B6259; }
+  .strong { font-weight: 700; }
+  .breakdown { margin-left: auto; margin-top: 18px; width: 290px; font-size: 12px; }
+  .breakdown-row { display: flex; justify-content: space-between; padding: 4px 0; color: #4A3F35; }
+  .breakdown-row.discount { color: #14532D; font-weight: 600; }
+  .bottom-band { display: grid; grid-template-columns: 1.45fr 1fr; margin-top: auto; }
+  .notes-box { background: #FAF6EE; padding: 26px 40px; font-size: 11.5px; color: #302923; }
+  .notes-box .eyebrow { color: #1F1A17; margin-bottom: 8px; }
+  .notes-words { font-weight: 700; color: #9E1830; margin-bottom: 8px; font-size: 12.5px; }
+  .notes-box p { margin: 3px 0; color: #4A3F35; font-size: 11px; }
+  .total-box { background: #9E1830; color: #fff; padding: 26px 40px; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; }
+  .total-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #F0C969; }
+  .total-amount { font-size: 34px; font-weight: 800; line-height: 1.15; margin-top: 4px; color: #fff; font-family: monospace; }
+  .footer { text-align: center; padding: 14px 40px; font-size: 10.5px; color: #6B6259; border-top: 1px solid #ECE5D8; background: #fff; }
 </style>
 </head>
 <body>
   <div class="sheet">
     <div class="header">
-      <div class="brand">
-        <img src="${escapeHtml(logoUrl)}" alt="HM Brand Logo" />
-        <div>
-          <h1>${SELLER_INFO.brandName}</h1>
-          <div class="legal">${SELLER_INFO.legalName}</div>
-          <p>${escapeHtml(SELLER_INFO.address)}</p>
-          <p>Phone: ${SELLER_INFO.phone} &bull; Email: ${SELLER_INFO.email}</p>
-          <div class="gst-line">GSTIN: ${SELLER_INFO.gstin} &bull; HSN: ${SELLER_INFO.hsnCode}</div>
+      <div class="header-left">
+        <div class="logo-wrap">
+          <img src="${escapeHtml(logoUrl)}" alt="HM Brand Logo" />
+        </div>
+        <h1 class="inv-title">Invoice</h1>
+      </div>
+      <div class="header-right">
+        <div class="seller-name">${escapeHtml(SELLER_INFO.brandName)}</div>
+        <div class="seller-legal">${escapeHtml(SELLER_INFO.legalName)}</div>
+        <div>${escapeHtml(SELLER_INFO.address)}</div>
+        <div>Phone: ${escapeHtml(SELLER_INFO.phone)}</div>
+        <div>${escapeHtml(SELLER_INFO.email)}</div>
+        <div class="seller-gst">GSTIN: ${escapeHtml(SELLER_INFO.gstin)}</div>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="meta">
+        <div class="bill-to">
+          <div class="eyebrow">Bill To:</div>
+          <div class="cust-name">${escapeHtml(inv.recipientName)}</div>
+          <p>${escapeHtml(inv.streetAddress)}</p>
+          <p>${escapeHtml(inv.cityStateZip)}</p>
+          <p>Phone: ${escapeHtml(inv.recipientPhone)}</p>
+          <p>Email: ${escapeHtml(inv.recipientEmail)}</p>
+          <p><strong>Place of Supply:</strong> ${escapeHtml(inv.placeOfSupply)}</p>
+        </div>
+        <div class="meta-right">
+          <div class="meta-item">
+            <div class="meta-label">Invoice #</div>
+            <div class="meta-val">${escapeHtml(inv.invoiceNumber)}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Order #</div>
+            <div class="meta-val">${escapeHtml(inv.orderNumber)}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Date</div>
+            <div class="meta-val">${escapeHtml(inv.orderDate)}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Payment</div>
+            <div class="meta-val status-paid">${escapeHtml(inv.paymentMethod)} &bull; ${escapeHtml(inv.paymentStatusLabel)}</div>
+          </div>
+          ${inv.razorpayPaymentId ? `<div class="meta-item"><div class="meta-label">Transaction ID</div><div class="meta-val">${escapeHtml(inv.razorpayPaymentId)}</div></div>` : ""}
         </div>
       </div>
-      <div class="inv-box">
-        <span class="badge">GST Tax Invoice</span>
-        <div class="row">Invoice No: <span class="val">${escapeHtml(inv.invoiceNumber)}</span></div>
-        <div class="row">Date: <span class="val">${escapeHtml(inv.orderDate)}</span></div>
-        <div class="row">Status: <span class="val" style="color:#15803d;">${escapeHtml(inv.paymentStatusLabel)}</span></div>
-      </div>
-    </div>
 
-    <div class="meta-grid">
-      <div>
-        <h4>Billed &amp; Shipped To</h4>
-        <p><strong>${escapeHtml(inv.recipientName)}</strong></p>
-        <p>${escapeHtml(inv.recipientEmail)} &bull; ${escapeHtml(inv.recipientPhone)}</p>
-        <p>${escapeHtml(inv.fullAddress)}</p>
-        <p><strong>Place of Supply:</strong> ${escapeHtml(inv.placeOfSupply)}</p>
-      </div>
-      <div>
-        <h4>Order &amp; Payment Details</h4>
-        <div class="kv"><span>Order Reference</span><span class="mono"><strong>${escapeHtml(inv.orderNumber)}</strong></span></div>
-        <div class="kv"><span>Payment Method</span><span>${escapeHtml(inv.paymentMethod)}</span></div>
-        ${inv.razorpayPaymentId ? `<div class="kv"><span>Transaction ID</span><span class="mono">${escapeHtml(inv.razorpayPaymentId)}</span></div>` : ""}
-        <div class="kv"><span>Dispatch Origin</span><span>Coimbatore, Tamil Nadu (${SELLER_INFO.stateCode})</span></div>
-      </div>
-    </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th class="center" style="width:32px">#</th>
-          <th>Product Description</th>
-          <th class="center" style="width:70px">HSN</th>
-          <th class="center" style="width:40px">Qty</th>
-          <th class="num" style="width:72px">Rate</th>
-          <th class="num" style="width:78px">Taxable</th>
-          <th class="num" style="width:68px">GST 5%</th>
-          <th class="num" style="width:82px">Total</th>
-        </tr>
-      </thead>
-      <tbody>${itemsHtml}</tbody>
-    </table>
-
-    <div class="summary-grid">
-      <div class="words-box">
-        <div class="lbl">Amount in Words</div>
-        <div class="words">${escapeHtml(inv.amountWords)}</div>
-        <div>&bull; Prices shown are inclusive of applicable GST (5%).</div>
-        <div>&bull; Handcrafted in Peelamedu, Coimbatore, Tamil Nadu.</div>
-        <div>&bull; Computer-generated GST Tax Invoice; no physical signature required.</div>
-      </div>
-      <table class="totals-table">
-        <tr><td>Items Subtotal</td><td class="num">${formatInr(inv.subtotal)}</td></tr>
-        ${inv.discountAmount > 0 ? `<tr><td style="color:#15803d;">Coupon Discount</td><td class="num" style="color:#15803d;">-${formatInr(inv.discountAmount)}</td></tr>` : ""}
-        <tr><td>Delivery &amp; Charges</td><td class="num">${inv.shippingCost > 0 ? formatInr(inv.shippingCost) : "FREE"}</td></tr>
-        <tr><td>Total Taxable Value</td><td class="num">${formatInr(inv.taxableTotal)}</td></tr>
-        ${taxBreakdownRows}
-        <tr class="grand"><td>Grand Total (Incl. GST)</td><td class="num">${formatInr(inv.grandTotal)}</td></tr>
+      <table>
+        <thead>
+          <tr>
+            <th>Items</th>
+            <th class="center" style="width:90px">HSN</th>
+            <th class="center" style="width:60px">Qty</th>
+            <th class="num" style="width:90px">Price</th>
+            <th class="num" style="width:64px">Tax</th>
+            <th class="num" style="width:105px">Amount</th>
+          </tr>
+        </thead>
+        <tbody>${itemsHtml}</tbody>
       </table>
+
+      <div class="breakdown">
+        <div class="breakdown-row"><span>Subtotal</span><span class="mono">${formatInr(inv.subtotal)}</span></div>
+        ${inv.discountAmount > 0 ? `<div class="breakdown-row discount"><span>Discount</span><span class="mono">-${formatInr(inv.discountAmount)}</span></div>` : ""}
+        <div class="breakdown-row"><span>Delivery &amp; Fees</span><span class="mono">${inv.shippingCost > 0 ? formatInr(inv.shippingCost) : "FREE"}</span></div>
+        <div class="breakdown-row"><span>Taxable Value</span><span class="mono">${formatInr(inv.taxableTotal)}</span></div>
+      </div>
+    </div>
+
+    <div class="bottom-band">
+      <div class="notes-box">
+        <div class="eyebrow">Notes:</div>
+        <div class="notes-words">${escapeHtml(inv.amountWords)}</div>
+        <p>All prices include applicable 5% GST (${taxSummary}).</p>
+        <p>Computer-generated tax invoice by ${escapeHtml(SELLER_INFO.legalName)}.</p>
+      </div>
+      <div class="total-box">
+        <div class="total-label">Total</div>
+        <div class="total-amount">${formatInr(inv.grandTotal)}</div>
+      </div>
     </div>
 
     <div class="footer">
-      <div>
-        <strong>HM BRAND SEAL</strong><br />
-        <span>Pure Coimbatore Dispatch Verified</span>
-      </div>
-      <div class="sig">
-        <div>For ${SELLER_INFO.legalName}</div>
-        <div class="line">Authorized Signatory</div>
-      </div>
+      ${escapeHtml(SELLER_INFO.brandName)} &bull; ${escapeHtml(SELLER_INFO.address)} &bull; ${escapeHtml(SELLER_INFO.phone)} &bull; hmagarbattis.com
     </div>
   </div>
 </body>
