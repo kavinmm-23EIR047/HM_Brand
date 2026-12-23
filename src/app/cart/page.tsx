@@ -31,11 +31,10 @@ export default function CartPage() {
   const [couponError, setCouponError] = useState("");
   const [couponLoading, setCouponLoading] = useState(false);
 
-  const freeDeliveryThreshold = SHIPPING_CONFIG.freeDeliveryThreshold;
-  const progressPercent = Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100));
-  const amountLeft = freeDeliveryThreshold - subtotal;
-  const shippingFee = SHIPPING_CONFIG.calculate(subtotal - couponDiscount);
-  const finalTotal = Math.max(0, subtotal - couponDiscount + shippingFee);
+  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount);
+  const shippingFee = chargeBreakdown.deliveryFee;
+  const convenienceFee = chargeBreakdown.convenienceFee;
+  const finalTotal = chargeBreakdown.totalAmount;
 
   const handleApplyCoupon = async (e?: React.FormEvent, explicitCode?: string) => {
     if (e) e.preventDefault();
@@ -82,22 +81,17 @@ export default function CartPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Products List (Left) */}
             <div className="lg:col-span-8 space-y-6">
-              {/* Free Delivery Meter */}
-              <div className="surface-muted p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              {/* Clean Delivery & Convenience Fee Note */}
+              <div className="surface-muted p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-brand-brown">
-                  <Sparkles size={16} className="text-brand-saffron-dark" />
+                  <Sparkles size={16} className="text-brand-saffron-dark shrink-0" />
                   <span>
-                    {amountLeft > 0
-                      ? `Add ₹${amountLeft} more for free delivery`
-                      : "Congratulations! You have unlocked FREE Delivery across India."}
+                    Delivery: ₹{SHIPPING_CONFIG.standardFee} (within 250 km of Coimbatore) · ₹{SHIPPING_CONFIG.extendedFee} (above 250 km)
                   </span>
                 </div>
-                <div className="w-full sm:w-36 h-2 bg-brand-gold/20 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-brand-saffron-dark transition-all duration-300"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
+                <span className="text-[11px] font-semibold text-brand-charcoal/70">
+                  + {SHIPPING_CONFIG.convenienceFeePercentLabel} convenience fee
+                </span>
               </div>
 
               {/* Items Table */}
@@ -295,15 +289,16 @@ export default function CartPage() {
                   )}
 
                   <div className="flex justify-between">
-                    <span className="text-brand-charcoal/70">Pan-India Delivery</span>
-                    <span className="font-bold text-brand-brown">
-                      {shippingFee === 0 ? (
-                        <span className="text-brand-green font-bold">FREE</span>
-                      ) : (
-                        `₹${shippingFee}`
-                      )}
-                    </span>
+                    <span className="text-brand-charcoal/70">Delivery (default ≤250 km)</span>
+                    <span className="font-bold text-brand-brown">₹{shippingFee}</span>
                   </div>
+                  <div className="flex justify-between">
+                    <span className="text-brand-charcoal/70">Convenience Fee (1.5%)</span>
+                    <span className="font-bold text-brand-brown">₹{convenienceFee}</span>
+                  </div>
+                  <p className="text-[11px] text-brand-charcoal/60">
+                    Above 250 km from Coimbatore: ₹{SHIPPING_CONFIG.extendedFee} (calculated at checkout from PIN code).
+                  </p>
 
                   <div className="flex justify-between items-baseline pt-4 border-t border-brand-brown/30 text-base font-bold">
                     <span className="font-display text-xl text-brand-brown">Total Amount</span>

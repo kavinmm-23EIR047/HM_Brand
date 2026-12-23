@@ -146,18 +146,25 @@ export class OrdersService {
       }
     }
 
-    // 3. Dynamic shipping & extensible checkout charges (convenience fee, delivery fee, etc.)
+    // 3. Authoritative distance-based delivery (₹100 default, ₹130 >250 km from Coimbatore) + 1.5% convenience fee
     const discountedSubtotal = roundInr(Math.max(0, subtotal - discountAmount));
-    const baseShippingCost =
-      data.shippingCost !== undefined
-        ? roundInr(Math.max(0, Number(data.shippingCost) || 0))
-        : shippingConfig.calculate(discountedSubtotal);
-    const validExtraCharges = (data.extraCharges || [])
+    const baseShippingCost = roundInr(shippingConfig.calculate(discountedSubtotal, data.shippingAddress));
+    const convenienceFee = roundInr(shippingConfig.calculateConvenienceFee(discountedSubtotal));
+    const clientExtraCharges = (data.extraCharges || [])
       .map((charge) => ({
         label: String(charge.label || '').trim(),
         amount: roundInr(Math.max(0, Number(charge.amount) || 0)),
       }))
-      .filter((charge) => charge.label && charge.amount > 0);
+      .filter(
+        (charge) =>
+          charge.label &&
+          charge.amount > 0 &&
+          !/convenience fee/i.test(charge.label)
+      );
+    const validExtraCharges = [
+      ...(convenienceFee > 0 ? [{ label: 'Convenience Fee (1.5%)', amount: convenienceFee }] : []),
+      ...clientExtraCharges,
+    ];
     const extraChargesTotal = roundInr(validExtraCharges.reduce((sum, charge) => sum + charge.amount, 0));
     const shippingCost = roundInr(baseShippingCost + extraChargesTotal);
     const totalAmount = roundInr(Math.max(0, discountedSubtotal + shippingCost));

@@ -381,17 +381,20 @@ export default function CheckoutPage() {
     loadRazorpayScript();
   }, []);
 
-  // Dynamic calibrated totals with coupon discount, delivery & extensible future charges
+  // Dynamic calibrated totals: distance-based delivery (₹100 / ₹130 >250 km) + 1.5% convenience fee
   const roundInr = (val: number) => Math.round((val + Number.EPSILON) * 100) / 100;
   const effectiveDiscount = roundInr(couponDiscount);
-  const shippingFee = roundInr(SHIPPING_CONFIG.calculate(subtotal - effectiveDiscount));
-  // Add any future checkout fees here (e.g. convenience fee, packaging, handling)
-  // and they automatically flow into finalTotal, Order Summary, backend validation, and Razorpay.
-  const extraCharges: Array<{ label: string; amount: number }> = [].filter(
-    (c: { label: string; amount: number }) => c.amount > 0
-  );
+  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, effectiveDiscount, {
+    pincode: formData.pincode,
+    city: formData.city,
+    state: formData.state,
+  });
+  const shippingFee = chargeBreakdown.deliveryFee;
+  const convenienceFee = chargeBreakdown.convenienceFee;
+  const extraCharges: Array<{ label: string; amount: number }> =
+    convenienceFee > 0 ? [{ label: "Convenience Fee (1.5%)", amount: convenienceFee }] : [];
   const extraChargesTotal = roundInr(extraCharges.reduce((sum, c) => sum + c.amount, 0));
-  const finalTotal = roundInr(Math.max(0, subtotal - effectiveDiscount + shippingFee + extraChargesTotal));
+  const finalTotal = chargeBreakdown.totalAmount;
 
   const handleApplyCoupon = async (explicitCode?: string) => {
     const code = explicitCode || checkoutCouponInput;
@@ -1145,10 +1148,10 @@ export default function CheckoutPage() {
                         />
                         <div>
                           <p className="text-xs font-bold text-brand-brown">
-                            Standard delivery, all over India
+                            Standard delivery — {chargeBreakdown.deliveryZoneLabel}
                           </p>
                           <p className="text-ui-11 text-brand-charcoal/60">
-                            {SHIPPING_CONFIG.deliveryDescription}
+                            {SHIPPING_CONFIG.deliveryDescription} · {SHIPPING_CONFIG.deliveryTimeText}
                           </p>
                         </div>
                       </div>
@@ -1414,10 +1417,10 @@ export default function CheckoutPage() {
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-brand-charcoal/70">Delivery</span>
-                    <span className="font-bold text-brand-green">
-                      {shippingFee === 0 ? "FREE" : `₹${shippingFee}`}
+                    <span className="text-brand-charcoal/70">
+                      Delivery ({chargeBreakdown.isOver250Km ? ">250 km" : "≤250 km"})
                     </span>
+                    <span className="font-bold text-brand-brown">₹{shippingFee}</span>
                   </div>
                   {extraCharges.map((charge) => (
                     <div key={charge.label} className="flex justify-between">

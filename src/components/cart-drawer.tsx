@@ -27,9 +27,7 @@ export function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const freeDeliveryThreshold = SHIPPING_CONFIG.freeDeliveryThreshold;
-  const progressPercent = Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100));
-  const amountLeft = freeDeliveryThreshold - subtotal;
+  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount);
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -58,21 +56,12 @@ export function CartDrawer() {
               </button>
             </div>
 
-            {/* Free Delivery Meter */}
-            <div className="mt-4 rounded-btn bg-white p-3 border border-brand-border">
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-semibold text-brand-slate">
-                <span className="flex items-center gap-1.5">
-                  <Sparkles size={14} className="text-brand-accent" />
-                  {amountLeft > 0 ? `Add ₹${amountLeft} more for FREE Delivery` : "You unlocked FREE Delivery!"}
-                </span>
-                <span>{progressPercent}%</span>
-              </div>
-              <div className="mt-2 w-full h-2 bg-brand-surface-warm rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-brand-primary transition-all duration-300"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
+            {/* Clean Delivery & Convenience Fee Note */}
+            <div className="mt-4 rounded-btn bg-white p-3 border border-brand-border text-xs font-semibold text-brand-slate flex items-center gap-2">
+              <Sparkles size={14} className="text-brand-accent shrink-0" />
+              <span>
+                Delivery ₹{SHIPPING_CONFIG.standardFee} (₹{SHIPPING_CONFIG.extendedFee} &gt;250 km from Coimbatore) + {SHIPPING_CONFIG.convenienceFeePercentLabel} convenience fee
+              </span>
             </div>
           </div>
 
@@ -213,11 +202,21 @@ export function CartDrawer() {
                 </div>
               )}
 
+              <div className="flex items-center justify-between text-sm text-charcoal/80">
+                <span>Delivery (from Coimbatore)</span>
+                <span className="font-price font-bold text-earthBrown tabular-nums">₹{chargeBreakdown.deliveryFee}</span>
+              </div>
+
+              <div className="flex items-center justify-between text-sm text-charcoal/80">
+                <span>Convenience Fee (1.5%)</span>
+                <span className="font-price font-bold text-earthBrown tabular-nums">₹{chargeBreakdown.convenienceFee}</span>
+              </div>
+
               <div className="flex items-center justify-between text-lg font-bold pt-2 border-t border-antiqueGold/25">
                 <span className="font-brand text-lg text-earthBrown sm:text-xl uppercase tracking-wider">Estimated Total</span>
-                <span className="font-price text-2xl font-extrabold text-brand-primary tabular-nums">₹{Math.max(0, subtotal - couponDiscount)}</span>
+                <span className="font-price text-2xl font-extrabold text-brand-primary tabular-nums">₹{chargeBreakdown.totalAmount}</span>
               </div>
-              <p className="text-xs text-charcoal/70">Taxes and shipping calculated at checkout.</p>
+              <p className="text-xs text-charcoal/70">Final delivery (₹{SHIPPING_CONFIG.standardFee} ≤250 km / ₹{SHIPPING_CONFIG.extendedFee} &gt;250 km) updates from your PIN code at checkout.</p>
 
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <Link
