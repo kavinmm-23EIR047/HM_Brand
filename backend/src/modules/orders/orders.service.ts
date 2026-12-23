@@ -103,6 +103,7 @@ export class OrdersService {
       itemsWithProduct.push({
         id: product.id,
         quantity: item.quantity,
+        isDemoProduct: Boolean(product.isDemoProduct),
       });
     }
 
@@ -148,8 +149,13 @@ export class OrdersService {
 
     // 3. Authoritative distance-based delivery (₹100 default, ₹130 >250 km from Coimbatore) + 2.5% convenience fee
     const discountedSubtotal = roundInr(Math.max(0, subtotal - discountAmount));
-    const baseShippingCost = roundInr(shippingConfig.calculate(discountedSubtotal, data.shippingAddress));
-    const convenienceFee = roundInr(shippingConfig.calculateConvenienceFee(discountedSubtotal));
+    const isDemoOnlyOrder = itemsWithProduct.length > 0 && itemsWithProduct.every((item) => item.isDemoProduct);
+    const baseShippingCost = isDemoOnlyOrder
+      ? 0
+      : roundInr(shippingConfig.calculate(discountedSubtotal, data.shippingAddress));
+    const convenienceFee = isDemoOnlyOrder
+      ? 0
+      : roundInr(shippingConfig.calculateConvenienceFee(discountedSubtotal));
     const clientExtraCharges = (data.extraCharges || [])
       .map((charge) => ({
         label: String(charge.label || '').trim(),

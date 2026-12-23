@@ -24,6 +24,7 @@ async function bootstrap() {
       'ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "bundleQuantity" INTEGER DEFAULT 1',
       'ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "subcategoryId" TEXT',
       'ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "couponCode" TEXT',
+      'ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "isDemoProduct" BOOLEAN NOT NULL DEFAULT false',
       'ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "deletedAt" TIMESTAMP(3)',
     ];
 

@@ -55,6 +55,7 @@ model Product {
   unitPrice        Float?
   bundleQuantity   Int?              @default(1)
   couponCode       String?
+  isDemoProduct    Boolean           @default(false)
   subcategoryId    String?
   isActive         Boolean           @default(true)
   isFeatured       Boolean           @default(false)

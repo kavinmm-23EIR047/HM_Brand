@@ -61,6 +61,7 @@ export interface Product {
   inStock: boolean;
   featured?: boolean;
   couponCode?: string;
+  isDemoProduct?: boolean;
 }
 
 function summarizeAtWordBoundary(text: string, maxLength = 115): string {
@@ -741,6 +742,7 @@ export function mapDbProductToProduct(p: any): Product {
     inStock: typeof p.stockQuantity === "number" ? p.stockQuantity > 0 : Boolean(p.inStock),
     featured: Boolean(p.isFeatured),
     couponCode: p.couponCode || undefined,
+    isDemoProduct: Boolean(p.isDemoProduct),
   };
 }
 

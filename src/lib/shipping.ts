@@ -85,19 +85,22 @@ export const SHIPPING_CONFIG = {
   getBreakdown(
     subtotal: number,
     discount = 0,
-    address?: DeliveryAddressInput | null
+    address?: DeliveryAddressInput | null,
+    feesExempt = false
   ): OrderChargesBreakdown {
     const cleanSubtotal = roundInr(Math.max(0, subtotal));
     const cleanDiscount = roundInr(Math.min(cleanSubtotal, Math.max(0, discount)));
     const discountedSubtotal = roundInr(Math.max(0, cleanSubtotal - cleanDiscount));
     const over250 = isOver250KmFromCoimbatore(address);
-    const deliveryFee = this.calculate(discountedSubtotal, address);
-    const convenienceFee = this.calculateConvenienceFee(discountedSubtotal);
+    const deliveryFee = feesExempt ? 0 : this.calculate(discountedSubtotal, address);
+    const convenienceFee = feesExempt ? 0 : this.calculateConvenienceFee(discountedSubtotal);
     const hasDestination = Boolean(
       (address?.city && address.city.trim()) ||
       (address?.pincode && address.pincode.replace(/\D/g, "").length >= 3)
     );
-    const deliveryZoneLabel = !hasDestination
+    const deliveryZoneLabel = feesExempt
+      ? "Demo product order — delivery and convenience fee waived"
+      : !hasDestination
       ? "Within 250 km of Coimbatore (default)"
       : over250
         ? "Above 250 km from Coimbatore"

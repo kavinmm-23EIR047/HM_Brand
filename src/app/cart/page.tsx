@@ -31,7 +31,8 @@ export default function CartPage() {
   const [couponError, setCouponError] = useState("");
   const [couponLoading, setCouponLoading] = useState(false);
 
-  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount);
+  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => Boolean(line.product.isDemoProduct));
+  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount, null, isDemoOnlyOrder);
   const shippingFee = chargeBreakdown.deliveryFee;
   const convenienceFee = chargeBreakdown.convenienceFee;
   const finalTotal = chargeBreakdown.totalAmount;
@@ -86,11 +87,13 @@ export default function CartPage() {
                 <div className="flex items-center gap-2 text-xs font-bold text-brand-brown">
                   <Sparkles size={16} className="text-brand-saffron-dark shrink-0" />
                   <span>
-                    Delivery: ₹{SHIPPING_CONFIG.standardFee} (within 250 km of Coimbatore) · ₹{SHIPPING_CONFIG.extendedFee} (above 250 km)
+                    {isDemoOnlyOrder
+                      ? "Demo product order · delivery and convenience fee waived"
+                      : `Delivery: ₹${SHIPPING_CONFIG.standardFee} (within 250 km of Coimbatore) · ₹${SHIPPING_CONFIG.extendedFee} (above 250 km)`}
                   </span>
                 </div>
                 <span className="text-[11px] font-semibold text-brand-charcoal/70">
-                  + {SHIPPING_CONFIG.convenienceFeePercentLabel} convenience fee
+                  {isDemoOnlyOrder ? "No delivery or convenience fee" : `+ ${SHIPPING_CONFIG.convenienceFeePercentLabel} convenience fee`}
                 </span>
               </div>
 

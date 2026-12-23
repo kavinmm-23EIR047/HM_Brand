@@ -68,6 +68,7 @@ export class ProductsService {
     mrp: number;
     stockQuantity: number;
     couponCode?: string | null;
+    isDemoProduct?: boolean;
     categoryIds?: string[];
     subcategoryId?: string | null;
     isFeatured?: boolean;

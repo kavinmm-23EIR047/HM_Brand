@@ -27,7 +27,8 @@ export function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount);
+  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => Boolean(line.product.isDemoProduct));
+  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount, null, isDemoOnlyOrder);
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -60,7 +61,9 @@ export function CartDrawer() {
             <div className="mt-4 rounded-btn bg-white p-3 border border-brand-border text-xs font-semibold text-brand-slate flex items-center gap-2">
               <Sparkles size={14} className="text-brand-accent shrink-0" />
               <span>
-                Delivery ₹{SHIPPING_CONFIG.standardFee} (₹{SHIPPING_CONFIG.extendedFee} &gt;250 km from Coimbatore) + {SHIPPING_CONFIG.convenienceFeePercentLabel} convenience fee
+                {isDemoOnlyOrder
+                  ? "Demo product order · delivery and convenience fee waived"
+                  : `Delivery ₹${SHIPPING_CONFIG.standardFee} (₹${SHIPPING_CONFIG.extendedFee} >250 km from Coimbatore) + ${SHIPPING_CONFIG.convenienceFeePercentLabel} convenience fee`}
               </span>
             </div>
           </div>

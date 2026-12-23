@@ -389,11 +389,12 @@ export default function CheckoutPage() {
   // Dynamic calibrated totals: distance-based delivery (₹100 / ₹130 >250 km) + 2.5% convenience fee
   const roundInr = (val: number) => Math.round(val);
   const effectiveDiscount = roundInr(couponDiscount);
+  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => Boolean(line.product.isDemoProduct));
   const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, effectiveDiscount, {
     pincode: formData.pincode,
     city: formData.city,
     state: formData.state,
-  });
+  }, isDemoOnlyOrder);
   const shippingFee = chargeBreakdown.deliveryFee;
   const convenienceFee = chargeBreakdown.convenienceFee;
   const extraCharges: Array<{ label: string; amount: number }> =
@@ -1189,7 +1190,9 @@ export default function CheckoutPage() {
                             Standard delivery — {chargeBreakdown.deliveryZoneLabel}
                           </p>
                           <p className="text-ui-11 text-brand-charcoal/60">
-                            {SHIPPING_CONFIG.deliveryDescription} · {SHIPPING_CONFIG.deliveryTimeText}
+                            {isDemoOnlyOrder
+                              ? "Demo product order · delivery and convenience fee waived"
+                              : `${SHIPPING_CONFIG.deliveryDescription} · ${SHIPPING_CONFIG.deliveryTimeText}`}
                           </p>
                         </div>
                       </div>
