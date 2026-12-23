@@ -54,50 +54,49 @@ function loadRazorpayScript(): Promise<boolean> {
 
 function UpiBadge() {
   return (
-    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#EAE1D3] bg-white shadow-2xs">
-      <img src="/payment-logos/upi.svg" alt="UPI" className="h-5 w-auto" />
+    <div className="inline-flex h-9 items-center justify-center rounded-lg border border-[#EAE1D3] bg-white px-3 shadow-2xs">
+      <img src="/payment-logos/upi.svg" alt="UPI" className="h-5 w-auto object-contain" />
     </div>
   );
 }
 
 function GPayBadge() {
   return (
-    <div className="inline-flex items-center rounded-lg bg-white">
-      <img src="/payment-logos/google-pay-mark.svg" alt="Google Pay" className="h-8 w-auto" />
+    <div className="inline-flex h-9 items-center justify-center rounded-lg border border-[#EAE1D3] bg-white px-2.5 shadow-2xs">
+      <img src="/payment-logos/google-pay-mark.svg" alt="Google Pay" className="h-6 w-auto object-contain" />
     </div>
   );
 }
 
 function PhonePeBadge() {
   return (
-    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#EAE1D3] bg-white shadow-2xs">
-      <img src="/payment-logos/phonepe.svg" alt="" aria-hidden="true" className="h-5 w-5" />
-      <span className="text-[11px] font-bold text-[#5F259F]">PhonePe</span>
+    <div className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#EAE1D3] bg-white px-3 shadow-2xs">
+      <img src="/payment-logos/phonepe.svg" alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
+      <span className="text-[12px] font-bold tracking-tight text-[#5F259F]">PhonePe</span>
     </div>
   );
 }
 
 function PaytmBadge() {
   return (
-    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#EAE1D3] bg-white shadow-2xs">
-      <img src="/payment-logos/paytm.svg" alt="" aria-hidden="true" className="h-5 w-5" />
-      <span className="text-[11px] font-bold text-[#002970]">Paytm</span>
+    <div className="inline-flex h-9 items-center justify-center rounded-lg border border-[#EAE1D3] bg-white px-3 shadow-2xs">
+      <img src="/payment-logos/paytm.svg" alt="Paytm" className="h-7 w-auto object-contain" />
     </div>
   );
 }
 
 function RazorpayBadge() {
   return (
-    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#EAE1D3] bg-white shadow-2xs">
-      <img src="/payment-logos/razorpay.svg" alt="" aria-hidden="true" className="h-5 w-5" />
-      <span className="text-[11px] font-bold text-[#0C2451]">Razorpay</span>
+    <div className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#EAE1D3] bg-white px-3 shadow-2xs">
+      <img src="/payment-logos/razorpay.svg" alt="" aria-hidden="true" className="h-5 w-5 object-contain" />
+      <span className="text-[12px] font-bold tracking-tight text-[#0C2451]">Razorpay</span>
     </div>
   );
 }
 
 function CardsNetBankingBadge() {
   return (
-    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#EAE1D3] bg-white shadow-2xs">
+    <div className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#EAE1D3] bg-white px-3 shadow-2xs">
       <CreditCard size={15} className="text-[#9E1830]" />
       <span className="text-[11px] font-sans font-bold text-[#302923]">Cards &amp; online banking</span>
     </div>
@@ -1290,12 +1289,25 @@ export default function CheckoutPage() {
                         Choose a payment option
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
-                        <UpiBadge />
-                        <GPayBadge />
-                        <PhonePeBadge />
-                        <PaytmBadge />
-                        <RazorpayBadge />
-                        <CardsNetBankingBadge />
+                        {[
+                          { key: "upi", label: "Pay with UPI", content: <UpiBadge /> },
+                          { key: "gpay", label: "Pay with Google Pay", content: <GPayBadge /> },
+                          { key: "phonepe", label: "Pay with PhonePe", content: <PhonePeBadge /> },
+                          { key: "paytm", label: "Pay with Paytm", content: <PaytmBadge /> },
+                          { key: "razorpay", label: "Pay with Razorpay", content: <RazorpayBadge /> },
+                          { key: "cards", label: "Pay with Cards & online banking", content: <CardsNetBankingBadge /> },
+                        ].map((option) => (
+                          <button
+                            key={option.key}
+                            type="submit"
+                            disabled={loading}
+                            aria-label={option.label}
+                            title={option.label}
+                            className="inline-flex cursor-pointer rounded-lg transition hover:-translate-y-0.5 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/40 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {option.content}
+                          </button>
+                        ))}
                       </div>
                     </div>
 
