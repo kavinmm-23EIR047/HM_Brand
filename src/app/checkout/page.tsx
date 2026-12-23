@@ -7,6 +7,11 @@ import { ShieldCheck, Lock, CreditCard, Truck, Check, ArrowLeft, ArrowRight, Spa
 import { InnerPage } from "@/components/inner-page";
 import { useStore, UserAddress } from "@/components/store";
 import { SHIPPING_CONFIG } from "@/lib/shipping";
+import {
+  DISTRICTS_WITHIN_250KM_OF_COIMBATORE,
+  STATE_OPTIONS,
+  getDistrictsForState,
+} from "@/lib/india-districts";
 import { CheckoutPageSkeleton } from "@/components/loading-skeletons";
 import { SacredDiyaSvg } from "@/components/sacred-icons";
 import { OrderSuccessView, ConfirmedOrderData } from "@/components/order-success-view";
@@ -412,8 +417,14 @@ export default function CheckoutPage() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
+    if (name === "state") {
+      setFormData((previous) => ({ ...previous, state: value, city: "" }));
+      return;
+    }
     setFormData((previous) => ({ ...previous, [name]: value }));
   };
+
+  const stateDistricts = getDistrictsForState(formData.state);
 
   const handleProceedToDelivery = async () => {
     const cleanName = formData.fullName.trim();
@@ -1036,37 +1047,64 @@ export default function CheckoutPage() {
                       </label>
 
                       <label>
-                        <span className="mb-1 block text-brand-brown">City / Town *</span>
-                        <input
-                          required
-                          type="text"
-                          name="city"
-                          value={formData.city}
-                          onChange={handleChange}
-                          placeholder="e.g. Coimbatore"
-                          {...addressFieldProps("city")}
-                        />
-                        {renderAddressError("city")}
-                      </label>
-
-                      <label>
                         <span className="mb-1 block text-brand-brown">State *</span>
                         <select
                           name="state"
                           value={formData.state}
                           onChange={handleChange}
-                          className="w-full bg-white border border-[#302923]/25 focus:border-[#302923] focus:ring-1 focus:ring-[#302923] rounded-lg p-3 text-xs text-brand-charcoal outline-none transition-all"
+                          className="w-full bg-white border border-[#302923]/25 focus:border-[#302923] focus:ring-1 focus:ring-[#302923] rounded-lg p-3 text-xs text-brand-charcoal outline-none transition-all cursor-pointer"
                         >
-                          <option value="Tamil Nadu">Tamil Nadu</option>
-                          <option value="Karnataka">Karnataka</option>
-                          <option value="Kerala">Kerala</option>
-                          <option value="Andhra Pradesh">Andhra Pradesh</option>
-                          <option value="Telangana">Telangana</option>
-                          <option value="Maharashtra">Maharashtra</option>
-                          <option value="Delhi">Delhi</option>
-                          <option value="Gujarat">Gujarat</option>
-                          <option value="Other">Other State</option>
+                          {STATE_OPTIONS.map((st) => (
+                            <option key={st} value={st}>
+                              {st === "Other" ? "Other State" : st}
+                            </option>
+                          ))}
                         </select>
+                      </label>
+
+                      <label>
+                        <span className="mb-1 flex items-center justify-between gap-2 text-brand-brown">
+                          <span>District *</span>
+                          {formData.city.trim() && (
+                            <span
+                              className={`text-[10px] font-bold ${
+                                chargeBreakdown.isOver250Km ? "text-brand-primary" : "text-brand-green"
+                              }`}
+                            >
+                              Delivery ₹{chargeBreakdown.deliveryFee} ({chargeBreakdown.isOver250Km ? ">250 km" : "≤250 km"})
+                            </span>
+                          )}
+                        </span>
+                        {stateDistricts.length > 0 ? (
+                          <select
+                            required
+                            name="city"
+                            value={formData.city}
+                            onChange={handleChange}
+                            {...addressFieldProps("city")}
+                          >
+                            <option value="">Select District</option>
+                            {stateDistricts.map((dist) => {
+                              const isNear = DISTRICTS_WITHIN_250KM_OF_COIMBATORE.has(dist.toLowerCase());
+                              return (
+                                <option key={dist} value={dist}>
+                                  {dist} ({isNear ? "₹100" : "₹130"})
+                                </option>
+                              );
+                            })}
+                          </select>
+                        ) : (
+                          <input
+                            required
+                            type="text"
+                            name="city"
+                            value={formData.city}
+                            onChange={handleChange}
+                            placeholder="Enter your district"
+                            {...addressFieldProps("city")}
+                          />
+                        )}
+                        {renderAddressError("city")}
                       </label>
 
                       <label className="sm:col-span-2">
