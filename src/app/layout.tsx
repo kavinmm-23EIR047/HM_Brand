@@ -12,7 +12,13 @@ import { WebPushNotificationPrompt } from "@/components/web-push-manager";
 import { ChatbotWidget } from "@/components/chatbot-widget";
 import { LeftAgarbattis } from "@/components/left-agarbattis";
 import { ScrollProgress } from "@/components/motion/reveal";
-import { getSiteJsonLd, DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
+import {
+  CORE_SEO_KEYWORDS,
+  DEFAULT_OG_IMAGE,
+  getSiteJsonLd,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -23,20 +29,22 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "HM Agarbattis | Handcrafted Natural Incense, Camphor & Sambrani — Coimbatore",
+    default: "HM Brand Agarbattis | Coimbatore Manufacturer",
     template: "%s",
   },
   description:
-    "Handmade natural flower agarbattis, pure Bhimseni camphor, and traditional cup sambrani made in Peelamedu, Coimbatore. Safe, soot-free incense for daily morning pooja.",
+    "HM Brand is a Coimbatore agarbatti manufacturer making natural incense sticks, Bhimseni camphor, cup sambrani and dhoop in Peelamedu for pooja, retail and wholesale.",
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   authors: [{ name: "HM Brand — Jayam Associates, Coimbatore" }],
   creator: "HM Brand",
   publisher: "HM Brand — Jayam Associates",
   category: "Shopping",
+  verification: {
+    google: "xWGBplocMn93fDfPZ3ovgswCw6KKtwuk4VrL7D5rm-E",
+  },
   keywords: [
-    "HM Agarbattis",
-    "HM Brand Coimbatore",
+    ...CORE_SEO_KEYWORDS,
     "natural agarbatti sticks online",
     "pure Bhimseni camphor",
     "cup sambrani Tamil Nadu",
@@ -50,9 +58,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     siteName: SITE_NAME,
     url: SITE_URL,
-    title: "HM Agarbattis | Handcrafted Incense, Pure Camphor & Sambrani — Coimbatore",
+    title: "HM Brand Agarbattis | Coimbatore Manufacturer of Natural Incense",
     description:
-      "Shop natural botanical agarbattis, pure Bhimseni camphor, and cup sambrani direct from our Peelamedu, Coimbatore workshop.",
+      "Shop natural botanical agarbattis, pure Bhimseni camphor and cup sambrani made by HM Brand at our Peelamedu, Coimbatore manufacturing workshop.",
     images: [
       {
         url: DEFAULT_OG_IMAGE,

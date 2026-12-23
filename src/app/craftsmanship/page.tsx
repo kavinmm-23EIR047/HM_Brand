@@ -2,13 +2,17 @@ import CraftsmanshipClientPage from "./CraftsmanshipClientPage";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "Inside Our Workshop & Ingredients | How HM Brand Hand-Rolls Incense",
+  title: "Agarbatti Manufacturing in Coimbatore | HM Brand Workshop",
   description:
-    "Step inside HM Brand's Peelamedu, Coimbatore workshop: botanical flower powders, raw tree loban resins, natural jigat binder, slow drying & hand-counted packs.",
+    "See how HM Brand manufactures agarbattis in Coimbatore using flower powders, tree loban resins, natural jigat binder, slow drying and hand-counted packs.",
   canonical: "/craftsmanship",
   image: "/images/about/factory-rolling.webp",
   keywords: [
     "how HM Agarbattis are made",
+    "agarbatti manufacturing process Coimbatore",
+    "Coimbatore agarbatti factory",
+    "incense stick manufacturing Tamil Nadu",
+    "natural incense manufacturing unit",
     "hand-rolled bamboo incense process",
     "Peelamedu incense factory tour",
     "natural jigat powder masala incense",

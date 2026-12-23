@@ -1,19 +1,20 @@
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, CORE_SEO_KEYWORDS } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "HM Agarbattis | Handcrafted Natural Incense & Daily Pooja Essentials — Coimbatore",
+  title: "HM Brand Agarbattis | Trusted Coimbatore Manufacturer",
   description:
-    "Shop pure botanical agarbattis, 12-in-1 value packs, Bhimseni camphor, cup sambrani and dhoop sticks handcrafted in Peelamedu, Coimbatore for gentle daily pooja.",
+    "HM Brand is a trusted Coimbatore agarbatti manufacturer. Shop natural incense, 12-in-1 packs, Bhimseni camphor, cup sambrani and dhoop made in Peelamedu.",
   canonical: "/",
   keywords: [
-    "HM Agarbattis",
-    "HM Brand Coimbatore",
+    ...CORE_SEO_KEYWORDS,
     "natural agarbatti online India",
     "12 in 1 agarbatti offer pack",
     "pure Bhimseni camphor",
     "cup sambrani Tamil Nadu",
     "soot-free morning pooja incense",
     "hand-rolled bamboo incense sticks",
+    "trusted agarbatti brand in Coimbatore",
+    "agarbatti manufacturer near Peelamedu",
   ],
 });
 

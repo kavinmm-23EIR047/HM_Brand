@@ -12,16 +12,19 @@ export async function generateMetadata({
 
   const title = rawCategory
     ? `${rawCategory.replace(/-/g, " ")} Collection | HM Agarbattis Online Store`
-    : "Shop Natural Agarbatti, Camphor, Sambrani & Dhoop | HM Agarbattis";
+    : "Buy Agarbatti Online from a Coimbatore Manufacturer | HM Brand";
 
   return buildPageMetadata({
     title,
     description:
-      "Buy pure botanical agarbattis, 12-in-1 Budget Packs, Super Series incense, Bhimseni camphor, loban cup sambrani, and dhoop cones direct from HM Brand Coimbatore.",
+      "Buy factory-direct natural agarbattis, 12-in-1 packs, Bhimseni camphor, loban cup sambrani and dhoop from HM Brand, a Coimbatore manufacturer in Peelamedu.",
     canonical: "/shop",
     image: "/images/banners/offer-12-in-1-desktop.webp",
     keywords: [
       "buy natural agarbatti online",
+      "buy agarbatti from Coimbatore manufacturer",
+      "Coimbatore agarbatti manufacturer online",
+      "natural incense sticks made in Coimbatore",
       "HM Brand budget pack 12 pcs",
       "Super Series agarbatti 100g",
       "pure Bhimseni camphor tablets",

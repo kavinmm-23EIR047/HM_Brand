@@ -134,9 +134,11 @@ export async function generateMetadata({
     };
   }
 
-  const description =
-    product.note ||
-    `${product.name} — authentic ${product.category.toLowerCase()} handcrafted by HM Brand in Peelamedu, Coimbatore.`;
+  const rawProductDescription = getConciseProductDescription(product);
+  const shortProductDescription = rawProductDescription.length > 108
+    ? `${rawProductDescription.slice(0, 108).replace(/\s+\S*$/, "").trim()}…`
+    : rawProductDescription;
+  const description = `${shortProductDescription.replace(/[.!?]+$/, "")}. Made in Coimbatore by HM Brand.`;
   const canonical = `/product/${encodeURIComponent(product.slug)}`;
   const keywords = Array.from(
     new Set(
@@ -147,13 +149,15 @@ export async function generateMetadata({
         product.subCategory,
         "HM Agarbattis",
         "natural incense sticks",
+        "Coimbatore agarbatti manufacturer",
+        "made in Coimbatore agarbatti",
         "Coimbatore pooja essentials",
       ].filter((v): v is string => typeof v === "string" && v.trim().length > 0)
     )
   );
 
   return buildPageMetadata({
-    title: `${product.name} (${product.category}) | Buy Online — HM Agarbattis`,
+    title: `${product.name} (${product.category}) | Made in Coimbatore — HM Brand`,
     description,
     canonical,
     image: product.image || undefined,

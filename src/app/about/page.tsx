@@ -1,13 +1,16 @@
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "About HM Brand | Peelamedu Coimbatore Incense Workshop & Story",
+  title: "About HM Brand | Coimbatore Agarbatti Manufacturer",
   description:
-    "Discover how HM Agarbattis handcrafts gentle natural incense using loban, guggul resins, dried flower powders & real bamboo in Peelamedu, Coimbatore.",
+    "Learn how HM Brand manufactures natural agarbattis in its Peelamedu, Coimbatore workshop using botanical flower powders, loban, guggul resins and real bamboo.",
   canonical: "/about",
   image: "/images/workshop/team-counter.webp",
   keywords: [
     "about HM Agarbattis",
+    "Coimbatore agarbatti manufacturer",
+    "agarbatti manufacturing unit Peelamedu",
+    "incense factory in Coimbatore",
     "HM Brand Peelamedu workshop",
     "Coimbatore incense manufacturers story",
     "natural loban guggul incense",

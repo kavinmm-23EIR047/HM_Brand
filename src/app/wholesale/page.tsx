@@ -2,12 +2,17 @@ import WholesalePage from "@/app/_pages/wholesale/WholesalePage";
 import { buildBreadcrumbJsonLd, buildPageMetadata, buildWholesaleFaqJsonLd } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "Wholesale Agarbatti & Dealership Enquiry | HM Brand Coimbatore",
+  title: "Coimbatore Agarbatti Wholesale Supplier | HM Brand",
   description:
-    "Partner directly with HM Brand Coimbatore for wholesale pricing, supermarket supply, area dealership, temple bulk cartons & custom wedding return-gift packs.",
+    "Partner with HM Brand, a Coimbatore agarbatti manufacturer, for wholesale pricing, supermarket supply, dealership, temple cartons and return-gift packs.",
   canonical: "/wholesale",
   keywords: [
     "wholesale agarbatti supplier Coimbatore",
+    "agarbatti manufacturer wholesale Coimbatore",
+    "incense stick wholesale supplier Tamil Nadu",
+    "agarbatti dealership near Coimbatore",
+    "pooja products distributor Coimbatore",
+    "agarbatti factory direct wholesale",
     "agarbatti dealership Tamil Nadu",
     "factory direct incense wholesale",
     "bulk cup sambrani wholesale supplier",

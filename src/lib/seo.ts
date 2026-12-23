@@ -10,6 +10,48 @@ export const SITE_NAME = "HM Agarbattis";
 export const BRAND_FULL_NAME = "HM Brand — Jayam Associates";
 export const DEFAULT_OG_IMAGE = "/images/banners/offer-12-in-1-desktop.webp";
 
+/**
+ * High-intent terms that describe the business without repeating the same
+ * phrase on every page. Search engines use the visible copy and structured
+ * data most heavily; these keywords keep the metadata aligned with that copy.
+ */
+export const CORE_SEO_KEYWORDS = [
+  "HM Brand Coimbatore",
+  "HM Agarbattis Coimbatore",
+  "agarbatti manufacturer in Coimbatore",
+  "incense stick manufacturer Coimbatore",
+  "natural agarbatti manufacturer Tamil Nadu",
+  "agarbatti wholesale supplier Coimbatore",
+  "handmade agarbatti Coimbatore",
+  "agarbatti factory Peelamedu",
+  "pooja products manufacturer Coimbatore",
+  "natural incense brand India",
+];
+
+export const COIMBATORE_SERVICE_AREAS = [
+  "Peelamedu",
+  "Sowri Palayam",
+  "Singanallur",
+  "Gandhipuram",
+  "RS Puram",
+  "Saibaba Colony",
+  "Ramanathapuram",
+  "Saravanampatti",
+  "Kalapatti",
+  "Ganapathy",
+  "Ukkadam",
+  "Sundarapuram",
+  "Kuniyamuthur",
+  "Podanur",
+  "Sulur",
+  "Annur",
+  "Pollachi",
+  "Tiruppur",
+  "Coimbatore",
+  "Tamil Nadu",
+  "India",
+];
+
 export interface PageSeoInput {
   title: string;
   description: string;
@@ -85,6 +127,15 @@ export function getSiteJsonLd() {
         name: SITE_NAME,
         legalName: BRAND_FULL_NAME,
         url: SITE_URL,
+        description:
+          "HM Brand is a Coimbatore-based agarbatti manufacturer making natural incense sticks, dhoop, cup sambrani and Bhimseni camphor for homes, retailers and wholesale partners.",
+        knowsAbout: [
+          "Agarbatti manufacturing",
+          "Natural incense sticks",
+          "Cup sambrani",
+          "Bhimseni camphor",
+          "Pooja essentials",
+        ],
         logo: {
           "@type": "ImageObject",
           url: `${SITE_URL}/images/hm-brand-logo.png`,
@@ -119,6 +170,12 @@ export function getSiteJsonLd() {
         image: `${SITE_URL}${DEFAULT_OG_IMAGE}`,
         telephone: CONTACT_PHONE_TEL,
         priceRange: "₹12 – ₹500",
+        serviceType: [
+          "Agarbatti manufacturer",
+          "Incense stick manufacturer",
+          "Pooja products wholesaler",
+          "Natural incense retailer",
+        ],
         address: {
           "@type": "PostalAddress",
           streetAddress: "Peelamedu Main Rd, Sowri Palayam",
@@ -142,11 +199,8 @@ export function getSiteJsonLd() {
             closes: "20:00",
           },
         ],
-        areaServed: {
-          "@type": "Country",
-          name: "India",
-        },
-        description: `Handcrafted natural botanical agarbattis, pure Bhimseni camphor, cup sambrani and dhoop sticks from ${CONTACT_ADDRESS}.`,
+        areaServed: COIMBATORE_SERVICE_AREAS,
+        description: `HM Brand manufactures handcrafted natural botanical agarbattis, pure Bhimseni camphor, cup sambrani and dhoop sticks at ${CONTACT_ADDRESS}.`,
       },
       {
         "@type": "WebSite",

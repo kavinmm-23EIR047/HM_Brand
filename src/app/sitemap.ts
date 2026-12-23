@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL = "https://www.hmagarbattis.com";
+import { SITE_URL } from "@/lib/seo";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
 type BackendProduct = { slug?: string; updatedAt?: string };
