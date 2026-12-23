@@ -364,10 +364,13 @@ export function ChatbotWidget() {
   // Shopping pages (product, cart, checkout) have their own buttons and sticky bars, so on
   // phones and tablets the launcher shrinks to a single round Chat button (voice call is a tab inside).
   const compactLauncher = /^\/(checkout|cart|product)(\/|$)/.test(pathname || '');
-  return <ChatbotWidgetContent compactLauncher={compactLauncher} />;
+  // Cart and checkout show a floating checkout card on phones; the bottom nav's Help button
+  // opens this same assistant there, so the extra bubble is hidden below desktop width.
+  const hideLauncherOnPhone = /^\/(checkout|cart)(\/|$)/.test(pathname || '');
+  return <ChatbotWidgetContent compactLauncher={compactLauncher} hideLauncherOnPhone={hideLauncherOnPhone} />;
 }
 
-function ChatbotWidgetContent({ compactLauncher }: { compactLauncher: boolean }) {
+function ChatbotWidgetContent({ compactLauncher, hideLauncherOnPhone }: { compactLauncher: boolean; hideLauncherOnPhone: boolean }) {
   const { dbProducts, add, setIsCartOpen } = useStore();
 
   // Widget visibility & active tab: 'chat' | 'call'
@@ -832,7 +835,7 @@ function ChatbotWidgetContent({ compactLauncher }: { compactLauncher: boolean })
         <div
           className={`fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-3 z-[45] flex items-center gap-1 rounded-full backdrop-blur-md sm:right-4 lg:bottom-6 lg:right-6 lg:bg-brand-surface/95 lg:p-1 lg:shadow-xl lg:ring-1 lg:ring-brand-border/70 ${
             compactLauncher ? 'max-lg:p-0' : 'bg-brand-surface/95 p-1 shadow-xl ring-1 ring-brand-border/70'
-          }`}
+          } ${hideLauncherOnPhone ? 'max-lg:hidden' : ''}`}
         >
           <button
             type="button"

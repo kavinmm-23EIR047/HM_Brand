@@ -840,7 +840,7 @@ export default function CheckoutPage() {
           : "Complete your order with secure payment and direct dispatch from Coimbatore."
       }
     >
-      <div className="page-container py-8 sm:py-10">
+      <div className="page-container py-8 max-lg:pb-40 sm:py-10">
         {journey && (
           <div
             role="status"
@@ -976,6 +976,7 @@ export default function CheckoutPage() {
               {/* Step 1: Address Details */}
               {step === 1 && (
                 <form
+                  id="checkout-address-form"
                   noValidate
                   onSubmit={(event) => { event.preventDefault(); void handleProceedToDelivery(); }}
                   ref={setCheckoutStepRef}
@@ -1334,7 +1335,7 @@ export default function CheckoutPage() {
 
               {/* Step 3: Online Payment (No Radio Selection - 100% Secure Online Payment) */}
               {step === 3 && (
-                <form ref={setCheckoutStepRef} onSubmit={handleSubmitOrder} className="scroll-mt-24 surface-card space-y-6 p-5 sm:p-8">
+                <form id="checkout-pay-form" ref={setCheckoutStepRef} onSubmit={handleSubmitOrder} className="scroll-mt-24 surface-card space-y-6 p-5 sm:p-8">
                   <div>
                     <span className="font-sans text-[11px] font-bold uppercase tracking-wider text-brand-primary block mb-1">
                       STEP 3 OF 3
@@ -1517,6 +1518,39 @@ export default function CheckoutPage() {
                   </div>
                 </form>
               )}
+
+              {/* Phones: sticky step bar (Flipkart / Amazon style). The left side says which step
+                  you're on; the button runs the same action as the step's own button, so missing
+                  fields are highlighted in red with a vibration exactly as before. */}
+              <div className="fixed inset-x-3 z-[44] rounded-2xl border border-brand-border bg-white/95 px-3.5 py-2.5 shadow-[0_10px_30px_rgba(31,26,23,0.18)] backdrop-blur-md lg:hidden" style={{ bottom: "calc(5.1rem + env(safe-area-inset-bottom))" }}>
+                <div className="mx-auto flex max-w-xl items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-brand-primary">Step {step} of 3</p>
+                    <p className="truncate text-sm font-bold text-brand-heading">
+                      {step === 1 ? "Delivery address" : step === 2 ? "Delivery option" : "Review & pay"}
+                    </p>
+                    <p className="text-[11px] text-brand-slate">
+                      Total <span className="font-bold text-brand-heading">₹{finalTotal}</span> · incl. all charges
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={step === 3 && (loading || Boolean(pendingVerification))}
+                    onClick={() => {
+                      if (step === 1) (document.getElementById("checkout-address-form") as HTMLFormElement | null)?.requestSubmit();
+                      else if (step === 2) setStep(3);
+                      else (document.getElementById("checkout-pay-form") as HTMLFormElement | null)?.requestSubmit();
+                    }}
+                    className="btn-primary inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg px-5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {step === 3 ? (
+                      loading ? <span>Opening…</span> : pendingVerification ? <span>Confirming…</span> : <><Lock size={15} /><span>Pay ₹{finalTotal}</span></>
+                    ) : (
+                      <><span>Continue</span><ArrowRight size={16} /></>
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Right Order Summary & Reassurance */}
