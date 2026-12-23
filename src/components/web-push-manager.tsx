@@ -2,10 +2,15 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { Bell, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { useStore } from './store';
 
-const VAPID_PUBLIC_KEY =
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ||
-  'BCcqFjOm1d-yuRV3UTShIDofH1d_iugkulPeK31kixpC_5chAfB4Wg5cIUad6JvRRadnpTyTIO4E1KU8kkLi0NA';
+type PushRole = 'ADMIN' | 'CUSTOMER';
+
+type WebPushIdentity = {
+  role?: PushRole;
+  userId?: string;
+  token?: string | null;
+};
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -18,32 +23,109 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
-export function useWebPush() {
+export function useWebPush(identity: WebPushIdentity = {}) {
   const [isSupported, setIsSupported] = useState(false);
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const role = identity.role || 'CUSTOMER';
+  const userId = identity.userId;
+  const token = identity.token || undefined;
+
+  const getApiUrl = useCallback(() => {
+    return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+  }, []);
+
+  const getVapidPublicKey = useCallback(async () => {
+    const response = await fetch(`${getApiUrl()}/notifications/vapid-key`, { cache: 'no-store' });
+    const data = await response.json().catch(() => null);
+    const publicKey = data?.data?.publicKey || process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+    if (!response.ok || !publicKey) {
+      throw new Error(data?.message || 'Web Push is not configured on the notification server.');
+    }
+    return publicKey as string;
+  }, [getApiUrl]);
+
+  const saveSubscription = useCallback(async (
+    subscription: PushSubscription,
+    subscriptionRole: PushRole,
+    subscriptionUserId?: string,
+    authToken?: string,
+  ) => {
+    const subJson = subscription.toJSON();
+    if (!subJson.endpoint || !subJson.keys?.p256dh || !subJson.keys?.auth) {
+      throw new Error('Browser returned an incomplete push subscription.');
+    }
+
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (authToken) headers.Authorization = `Bearer ${authToken}`;
+
+    const response = await fetch(`${getApiUrl()}/notifications/subscribe`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        subscription: {
+          endpoint: subJson.endpoint,
+          keys: subJson.keys,
+        },
+        role: subscriptionRole,
+        userId: subscriptionUserId,
+      }),
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data?.success || !data?.data?.registered) {
+      throw new Error(data?.message || 'The notification server did not save this device.');
+    }
+  }, [getApiUrl]);
+
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window) {
+    const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+      || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    const canUsePush = typeof window !== 'undefined'
+      && window.isSecureContext
+      && 'serviceWorker' in navigator
+      && 'PushManager' in window
+      && 'Notification' in window
+      && (!isIos || isStandalone);
+
+    if (canUsePush) {
       setIsSupported(true);
       setPermission(Notification.permission);
 
-      // Register SW
       navigator.serviceWorker
-        .register('/sw.js')
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
         .then(async (registration) => {
           const sub = await registration.pushManager.getSubscription();
           setIsSubscribed(Boolean(sub));
+
+          // Re-register an existing browser subscription whenever the account
+          // changes, so a device moves from anonymous broadcasts to that user's
+          // order updates after login.
+          if (sub) {
+            try {
+              await saveSubscription(sub, role, userId, token);
+              setIsSubscribed(true);
+            } catch (error) {
+              console.warn('[WebPush] Existing subscription could not be synced:', error);
+              setIsSubscribed(false);
+            }
+          }
         })
         .catch((err) => {
           console.warn('[WebPush] SW registration warning:', err);
         });
     }
-  }, []);
+  }, [role, saveSubscription, token, userId]);
 
   const subscribeUser = useCallback(
-    async (role: 'ADMIN' | 'CUSTOMER' = 'CUSTOMER', userId?: string) => {
+    async (
+      requestedRole: PushRole = role,
+      requestedUserId?: string,
+      requestedToken?: string,
+    ) => {
       if (!isSupported) return false;
       setLoading(true);
 
@@ -58,31 +140,38 @@ export function useWebPush() {
 
         const registration = await navigator.serviceWorker.ready;
         let subscription = await registration.pushManager.getSubscription();
+        const vapidPublicKey = await getVapidPublicKey();
+        const savedVapidKey = window.localStorage.getItem('hm_push_vapid_public_key');
+
+        // A subscription is bound to the VAPID key used to create it. Recreate
+        // it if the deployment rotated keys.
+        if (subscription && savedVapidKey && savedVapidKey !== vapidPublicKey) {
+          await subscription.unsubscribe();
+          subscription = null;
+        }
 
         if (!subscription) {
-          const convertedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+          const convertedKey = urlBase64ToUint8Array(vapidPublicKey);
           subscription = await registration.pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: convertedKey as unknown as BufferSource,
           });
         }
 
-        const subJson = subscription.toJSON();
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+        try {
+          await saveSubscription(
+            subscription,
+            requestedRole,
+            requestedUserId,
+            requestedToken || token,
+          );
+        } catch (error) {
+          // Do not claim success when the server did not store the device.
+          await subscription.unsubscribe().catch(() => undefined);
+          throw error;
+        }
 
-        await fetch(`${apiUrl}/notifications/subscribe`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            subscription: {
-              endpoint: subJson.endpoint,
-              keys: subJson.keys,
-            },
-            role,
-            userId,
-          }),
-        });
-
+        window.localStorage.setItem('hm_push_vapid_public_key', vapidPublicKey);
         setIsSubscribed(true);
         setLoading(false);
         return true;
@@ -92,7 +181,7 @@ export function useWebPush() {
         return false;
       }
     },
-    [isSupported]
+    [getVapidPublicKey, isSupported, role, saveSubscription, token]
   );
 
   return {
@@ -111,7 +200,12 @@ export function WebPushNotificationPrompt({
   role?: 'ADMIN' | 'CUSTOMER';
   userId?: string;
 }) {
-  const { isSupported, permission, isSubscribed, loading, subscribeUser } = useWebPush();
+  const { user, token } = useStore();
+  const { isSupported, permission, isSubscribed, loading, subscribeUser } = useWebPush({
+    role: user?.role || role,
+    userId: user?.id || userId,
+    token,
+  });
   const [dismissed, setDismissed] = useState(true);
 
   // Check session storage on mount so user isn't re-prompted during the same session
@@ -165,7 +259,7 @@ export function WebPushNotificationPrompt({
           <button
             type="button"
             onClick={async () => {
-              const ok = await subscribeUser(role, userId);
+              const ok = await subscribeUser(role, userId, token || undefined);
               if (ok) handleDismiss();
             }}
             disabled={loading}

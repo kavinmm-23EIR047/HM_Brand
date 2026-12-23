@@ -838,7 +838,11 @@ function AdminWorkspace() {
   const [adminInvoiceOrder, setAdminInvoiceOrder] = useState<any | null>(null);
   const [testingTelegram, setTestingTelegram] = useState(false);
   const [enablingPush, setEnablingPush] = useState(false);
-  const { isSupported: pushSupported, isSubscribed: pushSubscribed, subscribeUser: subscribePush } = useWebPush();
+  const { isSupported: pushSupported, isSubscribed: pushSubscribed, subscribeUser: subscribePush } = useWebPush({
+    role: 'ADMIN',
+    userId: user?.id,
+    token,
+  });
   const [dispatchModal, setDispatchModal] = useState<null | {
     orderId: string;
     orderNumber: string;
@@ -2029,7 +2033,7 @@ function AdminWorkspace() {
   const handleEnableAdminPush = async () => {
     setEnablingPush(true);
     try {
-      const ok = await subscribePush("ADMIN", user?.id);
+      const ok = await subscribePush("ADMIN", user?.id, token || undefined);
       if (ok) {
         showStatus("success", "✓ Real-time Web Push alerts enabled on this device!");
       } else {
@@ -2964,7 +2968,7 @@ function AdminWorkspace() {
                   <button
                     type="button"
                     onClick={handleEnableAdminPush}
-                    disabled={pushSubscribed || enablingPush}
+                    disabled={!pushSupported || pushSubscribed || enablingPush}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition shadow-xs ${
                       pushSubscribed
                         ? "bg-emerald-50 text-emerald-800 border-emerald-300 cursor-default"
@@ -2972,7 +2976,7 @@ function AdminWorkspace() {
                     }`}
                   >
                     <Bell size={12} />
-                    <span>{pushSubscribed ? "✓ Push Active (Mobile & PC)" : enablingPush ? "Subscribing..." : "Enable Push Alerts"}</span>
+                    <span>{pushSubscribed ? "✓ Push Active (Mobile & PC)" : enablingPush ? "Subscribing..." : !pushSupported ? "Install the iPhone/iPad Home Screen app first" : "Enable Push Alerts"}</span>
                   </button>
                 </div>
               </div>

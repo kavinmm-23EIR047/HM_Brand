@@ -25,7 +25,11 @@ export default function AccountPage() {
   const [activeTab, setActiveTab] = useState("profile");
 
   // Web Push Notifications
-  const { isSupported: pushSupported, permission: pushPermission, isSubscribed: pushSubscribed, loading: pushLoading, subscribeUser: subscribePush } = useWebPush();
+  const { isSupported: pushSupported, permission: pushPermission, isSubscribed: pushSubscribed, loading: pushLoading, subscribeUser: subscribePush } = useWebPush({
+    role: 'CUSTOMER',
+    userId: user?.id,
+    token,
+  });
 
   // Orders State & Fetching
   const [orders, setOrders] = useState<any[]>([]);
@@ -844,8 +848,8 @@ export default function AccountPage() {
                   <div className="pt-2 flex flex-wrap items-center gap-3 border-t border-[#EAE1D3]">
                     <button
                       type="button"
-                      onClick={() => subscribePush('CUSTOMER', user?.id)}
-                      disabled={pushLoading || pushSubscribed}
+                      onClick={() => subscribePush('CUSTOMER', user?.id, token || undefined)}
+                      disabled={!pushSupported || pushLoading || pushSubscribed}
                       className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm ${
                         pushSubscribed
                           ? 'bg-emerald-600 text-white cursor-default'
@@ -858,11 +862,13 @@ export default function AccountPage() {
                           ? '✓ Real-time Notifications Active'
                           : pushLoading
                           ? 'Subscribing Browser...'
+                          : !pushSupported
+                          ? 'Use a supported browser or install this site to your iPhone/iPad Home Screen first'
                           : 'Enable Real-time Push Notifications'}
                       </span>
                     </button>
                     <span className="text-[11px] text-[#4A3F35]">
-                      Supports Chrome, Edge, Safari (iOS 16.4+), Firefox, and Android.
+                      Chrome, Edge, Firefox, and Android work in the browser. iPhone/iPad requires iOS 16.4+ and Home Screen installation.
                     </span>
                   </div>
                 </div>

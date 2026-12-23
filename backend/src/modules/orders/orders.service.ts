@@ -102,6 +102,7 @@ export class OrdersService {
 
       itemsWithProduct.push({
         id: product.id,
+        name: product.name,
         quantity: item.quantity,
         isDemoProduct: Boolean(product.isDemoProduct),
       });

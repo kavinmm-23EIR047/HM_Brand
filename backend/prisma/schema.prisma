@@ -21,6 +21,7 @@ model User {
   orders       Order[]
   wishlist     WishlistItem[]
   auditLogs    AdminAuditLog[]
+  pushSubscriptions PushSubscription[]
 
   @@map("users")
 }
@@ -363,4 +364,22 @@ model AdminAuditLog {
 
   @@index([adminId])
   @@map("admin_audit_logs")
+}
+
+model PushSubscription {
+  id             String   @id @default(uuid())
+  endpoint       String   @unique
+  p256dh         String
+  auth           String
+  userId         String?
+  role           String   @default("CUSTOMER")
+  userAgent      String?
+  createdAt      DateTime @default(now())
+  lastNotifiedAt DateTime?
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([role])
+  @@map("push_subscriptions")
 }

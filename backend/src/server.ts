@@ -26,6 +26,21 @@ async function bootstrap() {
       'ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "couponCode" TEXT',
       'ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "isDemoProduct" BOOLEAN NOT NULL DEFAULT false',
       'ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "deletedAt" TIMESTAMP(3)',
+      `CREATE TABLE IF NOT EXISTS "push_subscriptions" (
+        "id" TEXT NOT NULL,
+        "endpoint" TEXT NOT NULL,
+        "p256dh" TEXT NOT NULL,
+        "auth" TEXT NOT NULL,
+        "userId" TEXT,
+        "role" TEXT NOT NULL DEFAULT 'CUSTOMER',
+        "userAgent" TEXT,
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "lastNotifiedAt" TIMESTAMP(3),
+        CONSTRAINT "push_subscriptions_pkey" PRIMARY KEY ("id")
+      )`,
+      'CREATE UNIQUE INDEX IF NOT EXISTS "push_subscriptions_endpoint_key" ON "push_subscriptions"("endpoint")',
+      'CREATE INDEX IF NOT EXISTS "push_subscriptions_userId_idx" ON "push_subscriptions"("userId")',
+      'CREATE INDEX IF NOT EXISTS "push_subscriptions_role_idx" ON "push_subscriptions"("role")',
     ];
 
     for (const statement of migrationStatements) {

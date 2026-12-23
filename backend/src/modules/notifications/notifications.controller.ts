@@ -17,11 +17,17 @@ export class NotificationsController {
     }
 
     const userAgent = (req.headers['user-agent'] as string) || undefined;
-    const ok = pushService.registerSubscription({
+    const hasBearerToken = typeof req.headers.authorization === 'string'
+      && req.headers.authorization.startsWith('Bearer ')
+      && !req.headers.authorization.includes('null')
+      && !req.headers.authorization.includes('undefined');
+    const authenticatedUser = hasBearerToken ? req.user : undefined;
+    const ok = await pushService.registerSubscription({
       endpoint: subscription.endpoint,
       keys: subscription.keys,
-      userId: userId || (req as any).user?.userId,
-      role: role || ((req as any).user?.role === 'ADMIN' ? 'ADMIN' : 'CUSTOMER'),
+      // Never trust a client-provided user ID or ADMIN role. The JWT is the source of truth.
+      userId: authenticatedUser?.userId || undefined,
+      role: authenticatedUser?.role === 'ADMIN' ? 'ADMIN' : 'CUSTOMER',
       userAgent,
     });
 
@@ -38,7 +44,7 @@ export class NotificationsController {
       return sendError(res, 'Endpoint is required', 400);
     }
 
-    const removed = pushService.removeSubscription(endpoint);
+    const removed = await pushService.removeSubscription(endpoint);
     return sendSuccess(res, { removed }, removed ? 'Subscription removed' : 'Subscription not found');
   };
 
