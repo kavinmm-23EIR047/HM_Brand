@@ -7,6 +7,7 @@ import { X, Plus, Minus, Trash2, ArrowRight, ShoppingBag, Sparkles, Tag } from "
 import { useStore } from "@/components/store";
 import { MascotBasket } from "@/components/mascot-art";
 import { SHIPPING_CONFIG } from "@/lib/shipping";
+import { isDemo1RsProduct } from "@/lib/products";
 import { SacredDiyaSvg } from "@/components/sacred-icons";
 
 export function CartDrawer() {
@@ -27,7 +28,7 @@ export function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => Boolean(line.product.isDemoProduct));
+  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => isDemo1RsProduct(line.product));
   const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount, null, isDemoOnlyOrder);
 
   return (

@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from "react";
 import type { Product } from "@/lib/products";
-import { mapDbProductToProduct } from "@/lib/products";
+import { mapDbProductToProduct, DEMO_1RS_PRODUCT } from "@/lib/products";
 
 export interface CartLine {
   product: Product;
@@ -185,7 +185,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         });
         const prodJson = response.ok ? await response.json() : null;
         if (prodJson?.success && Array.isArray(prodJson.data)) {
-          const mapped: Product[] = prodJson.data.map((item: any) => mapDbProductToProduct(item));
+          const mapped: Product[] = [DEMO_1RS_PRODUCT, ...prodJson.data.map((item: any) => mapDbProductToProduct(item))];
           let hasNextPage = Boolean(prodJson.meta?.hasNextPage);
           setCatalogHasNextPage(false);
           setDbProducts([...mapped]);

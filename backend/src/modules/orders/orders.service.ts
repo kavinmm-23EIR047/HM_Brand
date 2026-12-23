@@ -25,6 +25,16 @@ const LEGACY_SLUG_MAP: Record<string, string> = {
 
 const roundInr = (value: number): number => Math.round(value);
 
+// TEMP: Hardcoded ₹1 demo product for checkout/payment testing — remove after checking
+const DEMO_1RS_PRODUCT = {
+  id: 'demo-test-1rs',
+  slug: 'demo-test-1rs',
+  sku: 'demo-test-1rs',
+  name: 'Demo Test Product (₹1)',
+  price: 1,
+  imageUrl: '/images/products/hm_glory_agarbatti.jpg',
+};
+
 export class OrdersService {
   constructor(private repo: OrdersRepository = ordersRepository) {}
 
@@ -46,6 +56,30 @@ export class OrdersService {
     const orderItemsToCreate: any[] = [];
 
     for (const item of data.items) {
+      if (item.productId === DEMO_1RS_PRODUCT.id) {
+        const unitPrice = DEMO_1RS_PRODUCT.price;
+        const totalPrice = unitPrice * item.quantity;
+        subtotal += totalPrice;
+
+        orderItemsToCreate.push({
+          productId: null,
+          productNameSnapshot: DEMO_1RS_PRODUCT.name,
+          skuSnapshot: DEMO_1RS_PRODUCT.sku,
+          unitPriceSnapshot: unitPrice,
+          imageUrlSnapshot: DEMO_1RS_PRODUCT.imageUrl,
+          quantity: item.quantity,
+          totalPrice,
+        });
+
+        itemsWithProduct.push({
+          id: DEMO_1RS_PRODUCT.id,
+          name: DEMO_1RS_PRODUCT.name,
+          quantity: item.quantity,
+          isHardcodedDemo: true,
+        });
+        continue;
+      }
+
       const target = LEGACY_SLUG_MAP[item.productId] || item.productId;
       let product = await prisma.product.findFirst({
         where: {
@@ -104,7 +138,7 @@ export class OrdersService {
         id: product.id,
         name: product.name,
         quantity: item.quantity,
-        isDemoProduct: Boolean(product.isDemoProduct),
+        isHardcodedDemo: false,
       });
     }
 
@@ -116,6 +150,7 @@ export class OrdersService {
     // Automatic fallback: check if any product in order has an active coupon attached
     if (!effectiveCouponCode) {
       for (const item of itemsWithProduct) {
+        if (item.isHardcodedDemo) continue;
         const prod = await prisma.product.findUnique({
           where: { id: item.id },
           select: { couponCode: true },
@@ -150,7 +185,7 @@ export class OrdersService {
 
     // 3. Authoritative distance-based delivery (₹100 default, ₹130 >250 km from Coimbatore) + 2.5% convenience fee
     const discountedSubtotal = roundInr(Math.max(0, subtotal - discountAmount));
-    const isDemoOnlyOrder = itemsWithProduct.length > 0 && itemsWithProduct.every((item) => item.isDemoProduct);
+    const isDemoOnlyOrder = itemsWithProduct.length > 0 && itemsWithProduct.every((item) => item.isHardcodedDemo);
     const baseShippingCost = isDemoOnlyOrder
       ? 0
       : roundInr(shippingConfig.calculate(discountedSubtotal, data.shippingAddress));
@@ -248,6 +283,7 @@ export class OrdersService {
       async (tx: any) => {
         // Atomically guard against overselling when two buyers checkout simultaneously
         for (const item of itemsWithProduct) {
+          if (item.isHardcodedDemo) continue;
           const decremented = await tx.product.updateMany({
             where: {
               id: item.id,

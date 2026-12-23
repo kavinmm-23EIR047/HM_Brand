@@ -145,7 +145,6 @@ export class ProductsRepository {
     mrp: number;
     stockQuantity: number;
     couponCode?: string | null;
-    isDemoProduct?: boolean;
     isFeatured?: boolean;
     isActive?: boolean;
     displayOrder?: number;

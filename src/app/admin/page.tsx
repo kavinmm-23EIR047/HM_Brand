@@ -1335,7 +1335,6 @@ function AdminWorkspace() {
     subcategoryId: "",
     bundleQuantity: "",
     couponCode: "",
-    isDemoProduct: false,
     isActive: true,
     existingImages: [] as Array<{ id: string; url: string; isPrimary: boolean; displayOrder?: number }>,
   };
@@ -1551,7 +1550,7 @@ function AdminWorkspace() {
         categoryId: item.categories?.[0]?.category?.id || item.categories?.[0]?.categoryId || "",
         subcategoryId: item.subcategoryId || item.subcategory?.id || "",
         bundleQuantity: item.bundleQuantity ? String(item.bundleQuantity) : "",
-        couponCode: item.couponCode || "", isDemoProduct: Boolean(item.isDemoProduct), isActive: item.isActive !== false,
+        couponCode: item.couponCode || "", isActive: item.isActive !== false,
         existingImages,
       });
     } else {
@@ -1681,7 +1680,6 @@ function AdminWorkspace() {
       subcategoryId: pForm.subcategoryId || null,
       bundleQuantity: pForm.bundleQuantity && !isNaN(parseInt(pForm.bundleQuantity, 10)) ? parseInt(pForm.bundleQuantity, 10) : null,
       couponCode: pForm.couponCode || null,
-      isDemoProduct: Boolean(pForm.isDemoProduct),
       isActive: pForm.isActive,
     };
     let savedRecord: any = null;
@@ -2608,11 +2606,6 @@ function AdminWorkspace() {
                               />
                               <div className="min-w-0 space-y-1">
                                 <span className="block font-bold text-[14px] text-[#111827]">{p.name}</span>
-                                {p.isDemoProduct && (
-                                  <span className="inline-flex rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-700">
-                                    Demo · fees waived
-                                  </span>
-                                )}
                                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
                                   {p.sku && <span className="font-mono">SKU: {p.sku}</span>}
                                   {p.images && p.images.length > 0 ? (
@@ -2706,11 +2699,6 @@ function AdminWorkspace() {
                             <h3 className="min-w-0 flex-1 truncate text-[15px] font-bold text-[#111827]">{p.name}</h3>
                             <StatusBadge active={p.isActive} />
                           </div>
-                          {p.isDemoProduct && (
-                            <span className="mt-1 inline-flex rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-700">
-                              Demo · fees waived
-                            </span>
-                          )}
                           <p className="mt-1 truncate text-xs font-medium text-[#475569]">
                             {categoryName}{(p.subcategory?.name || p.subCategory) ? ` · ${p.subcategory?.name || p.subCategory}` : ""}
                           </p>
@@ -4399,18 +4387,6 @@ function AdminWorkspace() {
                 <input type="text" value={pForm.couponCode} onChange={e => setPForm({ ...pForm, couponCode: e.target.value.toUpperCase() })} className={`${inp} flex-1`} placeholder="Or type code" />
               </div>
             </FieldRow>
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-sky-200 bg-sky-50 p-3">
-              <input
-                type="checkbox"
-                checked={pForm.isDemoProduct}
-                onChange={e => setPForm({ ...pForm, isDemoProduct: e.target.checked })}
-                className="mt-0.5 h-4 w-4 rounded"
-              />
-              <span>
-                <span className="block text-[13px] font-bold text-sky-900">₹1 demo product — waive delivery and convenience fee</span>
-                <span className="mt-0.5 block text-[11px] leading-relaxed text-sky-800">Enable this only for demo/test products. Fees are waived when the cart contains demo products only.</span>
-              </span>
-            </label>
             <FieldRow label="Description">
               <textarea rows={3} value={pForm.description} onChange={e => setPForm({ ...pForm, description: e.target.value })} className={inp} placeholder="Describe the product..." />
             </FieldRow>

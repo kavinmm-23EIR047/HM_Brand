@@ -8,6 +8,7 @@ import { InnerPage } from "@/components/inner-page";
 import { MascotBasket } from "@/components/mascot-art";
 import { useStore } from "@/components/store";
 import { SHIPPING_CONFIG } from "@/lib/shipping";
+import { isDemo1RsProduct } from "@/lib/products";
 import { CartPageSkeleton } from "@/components/loading-skeletons";
 import { SacredDiyaSvg } from "@/components/sacred-icons";
 
@@ -31,7 +32,7 @@ export default function CartPage() {
   const [couponError, setCouponError] = useState("");
   const [couponLoading, setCouponLoading] = useState(false);
 
-  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => Boolean(line.product.isDemoProduct));
+  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => isDemo1RsProduct(line.product));
   const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount, null, isDemoOnlyOrder);
   const shippingFee = chargeBreakdown.deliveryFee;
   const convenienceFee = chargeBreakdown.convenienceFee;

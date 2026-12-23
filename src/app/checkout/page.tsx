@@ -7,6 +7,7 @@ import { ShieldCheck, Lock, CreditCard, Truck, Check, ArrowLeft, ArrowRight, Spa
 import { InnerPage } from "@/components/inner-page";
 import { useStore, UserAddress } from "@/components/store";
 import { SHIPPING_CONFIG } from "@/lib/shipping";
+import { isDemo1RsProduct } from "@/lib/products";
 import {
   DISTRICTS_WITHIN_250KM_OF_COIMBATORE,
   STATE_OPTIONS,
@@ -389,7 +390,7 @@ export default function CheckoutPage() {
   // Dynamic calibrated totals: distance-based delivery (₹100 / ₹130 >250 km) + 2.5% convenience fee
   const roundInr = (val: number) => Math.round(val);
   const effectiveDiscount = roundInr(couponDiscount);
-  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => Boolean(line.product.isDemoProduct));
+  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => isDemo1RsProduct(line.product));
   const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, effectiveDiscount, {
     pincode: formData.pincode,
     city: formData.city,
