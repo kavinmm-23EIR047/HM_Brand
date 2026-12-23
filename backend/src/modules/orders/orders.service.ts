@@ -7,6 +7,7 @@ import { razorpayService } from '../../shared/payment/razorpay.service';
 import { emailService, OrderEmailData } from '../../shared/messaging/email.service';
 import { telegramService } from '../../shared/messaging/telegram.service';
 import { pushService } from '../../shared/notifications/push.service';
+import { buildTaxInvoice, parseAddress } from '../../shared/invoice/tax-invoice';
 
 const LEGACY_SLUG_MAP: Record<string, string> = {
   '10-in-1-aroma-family-pack': 'hm-dhoop-stick-10-flavours',
@@ -228,6 +229,24 @@ export class OrdersService {
 
     const orderNumber = `HM-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
+    // Persist the itemised charge breakdown with the address so invoices and emails can
+    // show delivery and convenience fee separately (Order.shippingCost keeps the combined sum).
+    const shippingAddressRecord = {
+      ...parseAddress(data.shippingAddress),
+      charges: {
+        deliveryFee: baseShippingCost,
+        deliveryZone: isDemoOnlyOrder
+          ? 'Demo order'
+          : baseShippingCost === shippingConfig.extendedFee
+            ? 'Above 250 km'
+            : 'Within 250 km',
+        convenienceFee,
+        convenienceFeeRate: shippingConfig.convenienceFeeRate,
+        extraCharges: clientExtraCharges,
+        couponCode: discountAmount > 0 ? effectiveCouponCode : null,
+      },
+    };
+
     // 4. Check if online payment via Razorpay is requested (External API call done before DB lock)
     const paymentMethodUpper = (data.paymentMethod || 'COD').toUpperCase();
     const isOnlinePayment = paymentMethodUpper !== 'COD';
@@ -322,7 +341,7 @@ export class OrdersService {
             userId: validUserId,
             customerEmail: data.customerEmail,
             customerPhone: data.customerPhone,
-            shippingAddress: typeof data.shippingAddress === 'string' ? data.shippingAddress : JSON.stringify(data.shippingAddress),
+            shippingAddress: JSON.stringify(shippingAddressRecord),
             subtotal,
             discountAmount,
             shippingCost,
@@ -692,8 +711,9 @@ export class OrdersService {
       paymentStatus: order.paymentStatus,
       razorpayPaymentId: order.razorpayPaymentId || undefined,
       createdAt: order.createdAt,
+      invoice: buildTaxInvoice(order),
       customer: {
-        fullName: addr.fullName || addr.name || order.customerEmail || 'Valued Devotee',
+        fullName: addr.recipientName || addr.fullName || addr.name || order.customerEmail || 'Valued Devotee',
         email: order.customerEmail,
         phone: order.customerPhone || addr.phone || '',
         street: addr.addressLine1 ? `${addr.addressLine1}${addr.addressLine2 ? ', ' + addr.addressLine2 : ''}` : (addr.street || ''),
@@ -743,7 +763,7 @@ export class OrdersService {
   ) {
     try {
       const addr = this.parseShippingAddress(order.shippingAddress);
-      const customerName = addr.fullName || addr.name || 'Valued Devotee';
+      const customerName = addr.recipientName || addr.fullName || addr.name || 'Valued Devotee';
 
       const statusTitles: Record<string, string> = {
         CONFIRMED: 'Order Confirmed',

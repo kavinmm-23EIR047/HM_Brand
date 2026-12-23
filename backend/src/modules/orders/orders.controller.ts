@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { ordersService, OrdersService } from './orders.service';
 import { sendSuccess, sendPaginated } from '../../shared/utils/response.util';
 import { razorpayService } from '../../shared/payment/razorpay.service';
+import { withInvoice } from '../../shared/invoice/tax-invoice';
 
 export class OrdersController {
   constructor(private service: OrdersService = ordersService) {}
@@ -21,7 +22,7 @@ export class OrdersController {
       console.log(
         `[OrdersController.create] Success | orderNumber=${order.orderNumber} | total=₹${order.totalAmount} | razorpayOrderId=${order.razorpay?.orderId || 'none'}`
       );
-      return sendSuccess(res, order, 'Order placed successfully', 201);
+      return sendSuccess(res, withInvoice(order), 'Order placed successfully', 201);
     } catch (error: any) {
       console.error(`[OrdersController.create] Failed | ${error?.message || error}`);
       return next(error);
@@ -42,7 +43,7 @@ export class OrdersController {
       console.log(
         `[OrdersController.verifyPayment] Success | orderNumber=${updatedOrder?.orderNumber || req.body?.orderId} | paymentStatus=${updatedOrder?.paymentStatus}`
       );
-      return sendSuccess(res, updatedOrder, 'Payment verified successfully');
+      return sendSuccess(res, withInvoice(updatedOrder), 'Payment verified successfully');
     } catch (error: any) {
       console.error(`[OrdersController.verifyPayment] Failed | ${error?.message || error}`);
       return next(error);
@@ -105,7 +106,7 @@ export class OrdersController {
       }
 
       const result = await this.service.getOrders(page, limit, filterUserId, filterEmail);
-      return sendPaginated(res, result.items, result.meta, 'Orders retrieved successfully');
+      return sendPaginated(res, result.items.map((o: any) => withInvoice(o)), result.meta, 'Orders retrieved successfully');
     } catch (error) {
       return next(error);
     }
@@ -114,7 +115,7 @@ export class OrdersController {
   getOne = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const order = await this.service.getOrderById(req.params.id);
-      return sendSuccess(res, order, 'Order retrieved successfully');
+      return sendSuccess(res, withInvoice(order), 'Order retrieved successfully');
     } catch (error) {
       return next(error);
     }

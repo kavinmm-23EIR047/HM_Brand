@@ -361,10 +361,13 @@ function cleanAndNormalizeSpeech(raw: string): { normalized: string; displayLabe
 export function ChatbotWidget() {
   const pathname = usePathname();
   if (pathname?.startsWith('/admin')) return null;
-  return <ChatbotWidgetContent />;
+  // Shopping pages (product, cart, checkout) have their own buttons and sticky bars, so on
+  // phones and tablets the launcher shrinks to a single round Chat button (voice call is a tab inside).
+  const compactLauncher = /^\/(checkout|cart|product)(\/|$)/.test(pathname || '');
+  return <ChatbotWidgetContent compactLauncher={compactLauncher} />;
 }
 
-function ChatbotWidgetContent() {
+function ChatbotWidgetContent({ compactLauncher }: { compactLauncher: boolean }) {
   const { dbProducts, add, setIsCartOpen } = useStore();
 
   // Widget visibility & active tab: 'chat' | 'call'
@@ -826,13 +829,17 @@ function ChatbotWidgetContent() {
       {/* Floating launchers: round icons on phones (sitting above the bottom
           nav), short labelled pills from tablet width up. */}
       {!isOpen && (
-        <div className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-3 z-[45] flex items-center gap-1 rounded-full bg-brand-surface/95 p-1 shadow-xl ring-1 ring-brand-border/70 backdrop-blur-md sm:right-4 lg:bottom-6 lg:right-6">
+        <div
+          className={`fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-3 z-[45] flex items-center gap-1 rounded-full backdrop-blur-md sm:right-4 lg:bottom-6 lg:right-6 lg:bg-brand-surface/95 lg:p-1 lg:shadow-xl lg:ring-1 lg:ring-brand-border/70 ${
+            compactLauncher ? 'max-lg:p-0' : 'bg-brand-surface/95 p-1 shadow-xl ring-1 ring-brand-border/70'
+          }`}
+        >
           <button
             type="button"
             onClick={() => openLauncher('call')}
             aria-label="Start AI voice call"
             title="Talk to our AI voice assistant"
-            className="relative inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-emerald-700 text-white transition hover:bg-emerald-800 active:scale-95 sm:h-10 sm:w-auto sm:px-4"
+            className={`relative inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-emerald-700 text-white transition hover:bg-emerald-800 active:scale-95 sm:h-10 sm:w-auto sm:px-4 ${compactLauncher ? 'max-lg:hidden' : ''}`}
           >
             <PhoneCall className="h-4 w-4 shrink-0" />
             <span className="hidden text-xs font-bold sm:inline">Voice call</span>
@@ -846,10 +853,12 @@ function ChatbotWidgetContent() {
             onClick={() => openLauncher('chat')}
             aria-label="Chat with HM assistant"
             title="Chat with our assistant"
-            className="inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-[#9E1830] text-white transition hover:bg-[#7A1224] active:scale-95 sm:h-10 sm:w-auto sm:px-4"
+            className={`inline-flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-[#9E1830] text-white transition hover:bg-[#7A1224] active:scale-95 sm:h-10 sm:w-auto sm:px-4 ${
+              compactLauncher ? 'max-lg:h-11 max-lg:w-11 max-lg:px-0 max-lg:shadow-lg max-lg:ring-2 max-lg:ring-white' : ''
+            }`}
           >
             <MessageCircle className="h-4 w-4 shrink-0" />
-            <span className="hidden text-xs font-bold sm:inline">Chat</span>
+            <span className={`hidden text-xs font-bold sm:inline ${compactLauncher ? 'max-lg:hidden' : ''}`}>Chat</span>
           </button>
         </div>
       )}

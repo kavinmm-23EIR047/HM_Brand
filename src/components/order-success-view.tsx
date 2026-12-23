@@ -21,6 +21,8 @@ import {
   Sparkles,
   ShoppingBag,
   Clock,
+  ChevronRight,
+  UserRound,
 } from "lucide-react";
 import { SolidSuccessTick, SacredDispatchTracker } from "./sacred-delivery-animation";
 import { SacredDiyaSvg } from "./sacred-icons";
@@ -29,6 +31,7 @@ import {
   downloadGstInvoicePdf,
   printGstInvoice,
   toInvoiceOrder,
+  type TaxInvoice,
 } from "@/lib/gst-invoice";
 import { GOOGLE_REVIEW_URL } from "@/lib/contact-info";
 
@@ -51,6 +54,10 @@ export interface ConfirmedOrderData {
   discountAmount?: number;
   couponCode?: string;
   shippingCost?: number;
+  deliveryFee?: number;
+  convenienceFee?: number;
+  createdAt?: string;
+  invoice?: TaxInvoice | null;
   total: number;
   customer?: {
     fullName: string;
@@ -394,12 +401,35 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
                   <span>-₹{order.discountAmount}</span>
                 </div>
               ) : null}
-              <div className="flex justify-between text-[#4A3F35]">
-                <span>Delivery</span>
-                <span className="font-bold text-emerald-700 uppercase">
-                  {Number(order.shippingCost || 0) > 0 ? `₹${order.shippingCost}` : "FREE"}
-                </span>
-              </div>
+              {order.deliveryFee !== undefined || order.convenienceFee !== undefined ? (
+                <>
+                  <div className="flex justify-between text-[#4A3F35]">
+                    <span>Delivery</span>
+                    <span className="font-bold text-[#302923]">
+                      {Number(order.deliveryFee || 0) > 0 ? `₹${order.deliveryFee}` : "FREE"}
+                    </span>
+                  </div>
+                  {Number(order.convenienceFee || 0) > 0 && (
+                    <div className="flex justify-between text-[#4A3F35]">
+                      <span>Convenience fee (2.5%)</span>
+                      <span className="font-bold text-[#302923]">₹{order.convenienceFee}</span>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="flex justify-between text-[#4A3F35]">
+                  <span>Delivery &amp; fees</span>
+                  <span className="font-bold text-[#302923]">
+                    {Number(order.shippingCost || 0) > 0 ? `₹${order.shippingCost}` : "FREE"}
+                  </span>
+                </div>
+              )}
+              {order.invoice && (
+                <div className="flex justify-between text-[11px] text-[#6B6259]">
+                  <span>Includes GST ({order.invoice.isIntraState ? "CGST + SGST" : "IGST"})</span>
+                  <span className="tabular-nums">₹{order.invoice.totals.totalTax.toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between items-baseline pt-2 border-t border-[#302923]/15 text-sm font-bold">
                 <span className="font-brand uppercase tracking-wider text-[#302923]">
                   Total Amount Paid
@@ -411,69 +441,71 @@ export function OrderSuccessView({ order }: OrderSuccessViewProps) {
 
           {/* Action CTAs Card with Height Equalization and Gap Filling */}
           <div className="surface-card p-5 sm:p-6 space-y-4 border border-[#302923]/15 flex-1 flex flex-col justify-between">
-            <div className="space-y-3">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#4A3F35] block">
-                GST Tax Invoice &amp; Next Steps
-              </span>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setInvoiceOpen(true)}
-                  className="btn-outline-earth py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-md inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#302923]/5"
-                >
-                  <Eye size={13} className="text-[#9E1830]" />
-                  <span>Preview Invoice</span>
-                </button>
-
+            <div className="space-y-5">
+              {/* Invoice: one main action, two quiet secondary actions side by side */}
+              <div className="space-y-2.5">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#4A3F35]">GST Tax Invoice</span>
                 <button
                   type="button"
                   onClick={handleDownloadInvoice}
                   disabled={downloadingInvoice}
-                  className="btn-primary py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-md inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="btn-primary flex w-full cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-bold disabled:opacity-60"
                 >
-                  <Download size={13} />
-                  <span>{downloadingInvoice ? "Saving PDF..." : "Download Invoice"}</span>
+                  <Download size={16} />
+                  <span>{downloadingInvoice ? "Saving PDF…" : "Download Invoice (PDF)"}</span>
                 </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setInvoiceOpen(true)}
+                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#302923]/15 bg-white px-3 py-2.5 text-[13px] font-semibold text-[#302923] transition hover:border-[#9E1830]/40 hover:bg-[#FAF6EE]"
+                  >
+                    <Eye size={15} className="text-[#9E1830]" />
+                    <span>Preview</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePrint}
+                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#302923]/15 bg-white px-3 py-2.5 text-[13px] font-semibold text-[#302923] transition hover:border-[#9E1830]/40 hover:bg-[#FAF6EE]"
+                  >
+                    <Printer size={15} className="text-[#9E1830]" />
+                    <span>Print</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={handlePrint}
-                  className="btn-outline-earth py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-md inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#302923]/5"
-                >
-                  <Printer size={13} />
-                  <span>Print Invoice</span>
-                </button>
-
-                <Link
-                  href="/shop"
-                  className="btn-outline-earth py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-md inline-flex items-center justify-center gap-1.5 hover:bg-[#302923]/5"
-                >
-                  <Sparkles size={13} className="text-[#9E1830]" />
-                  <span>Shop More</span>
-                </Link>
+              {/* Next steps: a clean list instead of a stack of bordered buttons */}
+              <div>
+                <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-[#4A3F35]">Next steps</span>
+                <ul className="divide-y divide-[#302923]/10 overflow-hidden rounded-md border border-[#302923]/12">
+                  {[
+                    { href: "/account", label: "Track this order", sub: "Account & orders", icon: <UserRound size={16} className="text-[#9E1830]" />, external: false },
+                    { href: "/shop", label: "Shop more", sub: "Agarbattis, dhoop & sambrani", icon: <Sparkles size={16} className="text-[#9E1830]" />, external: false },
+                    { href: GOOGLE_REVIEW_URL, label: "Leave a Google review", sub: "Takes 30 seconds", icon: <Star size={16} className="fill-[#F59E0B] text-[#F59E0B]" />, external: true },
+                  ].map((item) => {
+                    const inner = (
+                      <>
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FAF6EE]">{item.icon}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[13px] font-semibold text-[#302923]">{item.label}</span>
+                          <span className="block truncate text-[11px] text-[#6B6259]">{item.sub}</span>
+                        </span>
+                        {item.external ? <ExternalLink size={14} className="shrink-0 text-[#6B6259]" /> : <ChevronRight size={16} className="shrink-0 text-[#6B6259]" />}
+                      </>
+                    );
+                    const cls = "flex items-center gap-3 px-3 py-2.5 transition hover:bg-[#FAF6EE]";
+                    return (
+                      <li key={item.label}>
+                        {item.external ? (
+                          <a href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
+                        ) : (
+                          <Link href={item.href} className={cls}>{inner}</Link>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-
-              <a
-                href={GOOGLE_REVIEW_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3 px-4 rounded-md border border-[#C89B3C] bg-[#FAF7F0] hover:bg-[#F4D35E]/30 text-[#302923] text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition shadow-2xs"
-              >
-                <Star size={14} className="text-[#F59E0B] fill-[#F59E0B]" />
-                <span>Leave a Google Review</span>
-                <ExternalLink size={12} className="text-[#9E1830]" />
-              </a>
-
-              <Link
-                href="/account"
-                className="btn-outline-earth w-full py-3 text-center text-xs font-bold uppercase tracking-wider rounded-md flex items-center justify-center gap-2 transition hover:bg-[#302923]/5"
-              >
-                <span>View in Account &amp; Orders</span>
-                <ArrowRight size={14} />
-              </Link>
             </div>
 
             <div className="pt-4 border-t border-[#302923]/10 flex items-center justify-between text-[11px] text-[#4A3F35]">

@@ -6,6 +6,7 @@ import {
   User, Package, Heart, MapPin, Bell, LogOut, ArrowRight, ShieldCheck,
   Lock, Edit2, Plus, Trash2, CheckCircle2, AlertCircle, X, Save,
   Home, Phone, Mail, Check, RefreshCw, FileText, Printer, Sparkles, ExternalLink, Star,
+  ChevronRight, Headphones,
 } from "lucide-react";
 import { InnerPage } from "@/components/inner-page";
 import { useStore, UserAddress } from "@/components/store";
@@ -246,69 +247,115 @@ export default function AccountPage() {
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
           
           {/* Sidebar Menu */}
-          <aside className="space-y-1.5 rounded-3xl border border-brand-border bg-brand-surface-warm/60 p-4 shadow-sm sm:p-5 lg:sticky lg:top-24 lg:col-span-4">
-            <div className="mb-4 flex items-center gap-3 rounded-2xl bg-brand-surface p-3.5 ring-1 ring-brand-border/70">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-brand-accent/50 bg-brand-surface-warm shadow-2xs">
-                <SacredLotusSvg className="h-7 w-7" />
+          {/* Account hub: profile card, quick tiles and a settings list (Amazon / Flipkart style) */}
+          <aside className="space-y-3 lg:sticky lg:top-24 lg:col-span-4">
+            {/* Profile card */}
+            <div className="flex items-center gap-3 rounded-2xl border border-brand-border bg-white p-4 shadow-2xs">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-primary font-display text-2xl font-bold text-white ring-4 ring-brand-primary/10">
+                {(user.fullName || "?").trim().charAt(0).toUpperCase()}
               </div>
-              <div className="min-w-0">
-                <h3 className="truncate font-display text-lg font-bold text-brand-heading">{user.fullName}</h3>
-                <span className="inline-block rounded-btn bg-brand-primary px-2.5 py-0.5 text-ui-11 font-extrabold uppercase text-white shadow-xs">
-                  {user.role} MEMBER
-                </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] text-brand-slate">Hello,</p>
+                <h3 className="truncate text-base font-bold text-brand-heading">{user.fullName}</h3>
+                <p className="truncate text-xs text-brand-slate">{user.email}</p>
               </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab("profile")}
+                className="shrink-0 rounded-full border border-brand-border px-3 py-1.5 text-xs font-semibold text-brand-primary transition hover:bg-brand-surface-warm"
+              >
+                Edit
+              </button>
             </div>
 
             {user.role === "ADMIN" && (
               <Link
                 href="/admin"
-                className="my-3 flex w-full items-center justify-between rounded-2xl bg-brand-primary p-3.5 text-left text-xs font-extrabold uppercase tracking-wider text-white shadow-xs transition hover:bg-brand-primary-hover"
+                className="flex w-full items-center justify-between rounded-2xl bg-brand-primary px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-brand-primary-hover"
               >
-                <div className="flex items-center gap-3">
-                  <ShieldCheck size={18} />
-                  <span>Admin Control Panel</span>
-                </div>
+                <span className="flex items-center gap-2.5"><ShieldCheck size={18} /> Admin Control Panel</span>
                 <ArrowRight size={16} />
               </Link>
             )}
 
-            {[
-              { id: "profile", label: "My Profile", icon: User },
-              { id: "addresses", label: "Saved Delivery Addresses", icon: MapPin, count: savedAddresses.length },
-              { id: "orders", label: "Recent Orders", icon: Package, count: orders.length },
-              { id: "wishlist", label: "Saved Wishlist", icon: Heart, count: wishlist.length },
-              { id: "notifications", label: "Notifications", icon: Bell },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                    className={`flex w-full items-center justify-between rounded-2xl p-3 text-left text-xs font-bold transition ${
-                    activeTab === tab.id
-                      ? "bg-brand-primary text-white shadow-xs"
-                      : "text-brand-heading hover:bg-brand-surface hover:text-brand-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon size={16} />
-                    <span>{tab.label}</span>
-                  </div>
-                  {tab.count !== undefined && tab.count > 0 && (
-                    <span className={`rounded-btn px-2 py-0.5 text-[10px] font-extrabold ${activeTab === tab.id ? "bg-white/20 text-white" : "bg-brand-surface-soft text-brand-slate"}`}>
-                      {tab.count}
+            {/* Quick tiles */}
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { id: "orders", label: "Orders", hint: "Track, invoices", icon: Package, count: orders.length },
+                { id: "wishlist", label: "Wishlist", hint: "Saved items", icon: Heart, count: wishlist.length },
+                { id: "addresses", label: "Addresses", hint: "Delivery places", icon: MapPin, count: savedAddresses.length },
+                { id: "profile", label: "Profile", hint: "Name, phone", icon: User },
+              ].map((tile) => {
+                const Icon = tile.icon;
+                const active = activeTab === tile.id;
+                return (
+                  <button
+                    key={tile.id}
+                    type="button"
+                    onClick={() => setActiveTab(tile.id)}
+                    aria-pressed={active}
+                    className={`relative flex flex-col items-start gap-2 rounded-2xl border bg-white p-3.5 text-left shadow-2xs transition active:scale-[0.98] ${
+                      active ? "border-brand-primary ring-2 ring-brand-primary/15" : "border-brand-border hover:border-brand-primary/40"
+                    }`}
+                  >
+                    <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${active ? "bg-brand-primary text-white" : "bg-brand-surface-warm text-brand-primary"}`}>
+                      <Icon size={18} />
                     </span>
-                  )}
-                </button>
-              );
-            })}
+                    <span>
+                      <span className="block text-sm font-bold text-brand-heading">{tile.label}</span>
+                      <span className="block text-[11px] text-brand-slate">{tile.hint}</span>
+                    </span>
+                    {tile.count !== undefined && tile.count > 0 && (
+                      <span className="absolute right-3 top-3 min-w-6 rounded-full bg-brand-surface-warm px-2 py-0.5 text-center text-[11px] font-bold text-brand-primary">
+                        {tile.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Settings list */}
+            <div className="overflow-hidden rounded-2xl border border-brand-border bg-white shadow-2xs">
+              <p className="px-4 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-brand-slate">Account settings</p>
+              <ul className="divide-y divide-brand-border/70">
+                {[
+                  { id: "notifications", label: "Notifications", icon: Bell },
+                  { id: "addresses", label: "Saved delivery addresses", icon: MapPin },
+                  { id: "profile", label: "Profile & login details", icon: Lock },
+                ].map((row) => {
+                  const Icon = row.icon;
+                  return (
+                    <li key={row.label}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab(row.id)}
+                        className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition hover:bg-brand-surface-warm/60 ${activeTab === row.id ? "font-semibold text-brand-primary" : "text-brand-heading"}`}
+                      >
+                        <Icon size={17} className="shrink-0 text-brand-slate" />
+                        <span className="flex-1">{row.label}</span>
+                        <ChevronRight size={16} className="text-brand-slate" />
+                      </button>
+                    </li>
+                  );
+                })}
+                <li>
+                  <Link href="/contact" className="flex w-full items-center gap-3 px-4 py-3 text-sm text-brand-heading transition hover:bg-brand-surface-warm/60">
+                    <Headphones size={17} className="shrink-0 text-brand-slate" />
+                    <span className="flex-1">Help &amp; support</span>
+                    <ChevronRight size={16} className="text-brand-slate" />
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
             <button
+              type="button"
               onClick={logoutUser}
-              className="mt-4 flex w-full items-center gap-3 border-t border-brand-border pt-4 p-3 text-left text-xs font-bold text-brand-danger transition hover:bg-brand-surface hover:text-brand-primary"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-brand-border bg-white px-4 py-3 text-sm font-semibold text-brand-danger shadow-2xs transition hover:bg-rose-50"
             >
               <LogOut size={16} />
-              <span>Log Out</span>
+              <span>Log out</span>
             </button>
           </aside>
 
@@ -737,26 +784,25 @@ export default function AccountPage() {
                               )}
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-2">
+                            {/* Side by side at every width: equal halves on phones, natural width on larger screens */}
+                            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedInvoiceOrder(ord)}
+                                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[#9E1830] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#7A1224]"
+                              >
+                                <FileText size={14} />
+                                <span>Invoice</span>
+                              </button>
                               <a
                                 href={GOOGLE_REVIEW_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#C89B3C] bg-[#FAF7F0] hover:bg-[#F4D35E]/30 text-[#302923] text-xs font-bold transition-all shadow-xs"
+                                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-[#302923]/15 bg-white px-4 py-2.5 text-xs font-bold text-[#302923] shadow-xs transition-all hover:bg-[#FAF6EE]"
                               >
-                                <Star size={13} className="text-[#F59E0B] fill-[#F59E0B]" />
-                                <span>Leave a Google Review</span>
-                                <ExternalLink size={11} className="text-[#9E1830]" />
+                                <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
+                                <span>Rate us</span>
                               </a>
-
-                              <button
-                                type="button"
-                                onClick={() => setSelectedInvoiceOrder(ord)}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#9E1830]/40 bg-white hover:bg-[#9E1830] text-[#9E1830] hover:text-white text-xs font-bold transition-all shadow-xs"
-                              >
-                                <FileText size={13} />
-                                <span>View / Print Invoice</span>
-                              </button>
                             </div>
                           </div>
                         </div>
