@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -26,7 +26,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [redirectTarget, setRedirectTarget] = useState<string | null>(null);
   const registering = mode === "register";
+
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("redirect");
+    if (raw && raw.startsWith("/") && !raw.startsWith("//")) {
+      setRedirectTarget(raw);
+    }
+  }, []);
 
   // Derive the mascot's live reaction based on active field & password visibility
   const mascotReaction: MascotAuthReaction =
@@ -37,11 +45,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       : focusedField;
 
   const getSafeRedirectTarget = (): string | null => {
+    if (redirectTarget) return redirectTarget;
     if (typeof window === "undefined") return null;
     const raw = new URLSearchParams(window.location.search).get("redirect");
     if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return null;
     return raw;
   };
+
+  const authSwitchQuery = redirectTarget ? `?redirect=${encodeURIComponent(redirectTarget)}` : "";
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -54,7 +65,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     }
 
     setLoading(true);
-    const redirectTarget = getSafeRedirectTarget();
+    const nextPath = getSafeRedirectTarget();
     try {
       if (registering) {
         const result = await registerUser(fullName, email, password, phone.trim() || undefined);
@@ -63,18 +74,18 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           return;
         }
         setSuccess(
-          redirectTarget === "/checkout"
+          nextPath === "/checkout"
             ? "Your account is ready. Taking you back to checkout…"
             : "Your account is ready. Taking you to your account page…"
         );
-        window.setTimeout(() => router.push(redirectTarget || "/account"), 700);
+        window.setTimeout(() => router.push(nextPath || "/account"), 700);
       } else {
         const result = await loginUser(email, password);
         if (!result.success) {
           setError(result.message || "The email or password was not recognized.");
           return;
         }
-        router.push(redirectTarget || (result.role === "ADMIN" ? "/admin" : "/account"));
+        router.push(nextPath || (result.role === "ADMIN" ? "/admin" : "/account"));
       }
     } catch {
       setError("Could not connect to the account service. Please try again.");
@@ -351,14 +362,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                   {registering ? (
                     <>
                       Already have an account?{" "}
-                      <Link href="/login" className="link-line text-brand-primary">
+                      <Link href={`/login${authSwitchQuery}`} className="link-line text-brand-primary">
                         Sign in here
                       </Link>
                     </>
                   ) : (
                     <>
                       Don&apos;t have an account?{" "}
-                      <Link href="/register" className="link-line text-brand-primary">
+                      <Link href={`/register${authSwitchQuery}`} className="link-line text-brand-primary">
                         Create a new account
                       </Link>
                     </>

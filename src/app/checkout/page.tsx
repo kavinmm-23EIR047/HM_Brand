@@ -137,6 +137,11 @@ export default function CheckoutPage() {
   const addressFieldsRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [verifyingPayment, setVerifyingPayment] = useState<{
+    active: boolean;
+    paymentId?: string;
+    orderId?: string;
+  }>({ active: false });
   const [selectedAddressId, setSelectedAddressId] = useState<string | "custom">("default");
   const [saveToAccount, setSaveToAccount] = useState(false);
   const [makeAsDefault, setMakeAsDefault] = useState(false);
@@ -231,7 +236,10 @@ export default function CheckoutPage() {
 
         // Fallback: If URL has orderId, fetch directly from backend API
         const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
-        fetch(`${API_URL}/orders/${encodeURIComponent(urlOrderId)}`)
+        fetch(`${API_URL}/orders/${encodeURIComponent(urlOrderId)}`, {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache" },
+        })
           .then((res) => res.json())
           .then((resData) => {
             if (resData?.success && resData?.data) {
@@ -274,17 +282,31 @@ export default function CheckoutPage() {
         return;
       }
 
-      // Active checkout (no ?orderId=): clear any stale order state and restore current checkout draft
+      // Active checkout (no ?orderId=): wait for user hydration so we only restore the current user's draft
+      if (!isStoreHydrated) return;
+
+      // Clear any stale order state and restore current checkout draft
       setOrderSuccessData(null);
       setCompletedOrderId(null);
 
       const savedDraftRaw = sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
       if (savedDraftRaw) {
         const draft = JSON.parse(savedDraftRaw);
-        if (draft && typeof draft === "object") {
+        const draftOwnerId = draft?.userId ? String(draft.userId) : "";
+        const currentUserId = user?.id ? String(user.id) : "";
+
+        // Discard drafts that belong to another user or have no owner (prevents stale email/address leakage)
+        if (!currentUserId || !draftOwnerId || draftOwnerId !== currentUserId) {
+          sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+          hasSavedDraftRef.current = false;
+        } else if (draft && typeof draft === "object") {
           hasSavedDraftRef.current = true;
           if (draft.formData && typeof draft.formData === "object") {
-            setFormData((prev) => ({ ...prev, ...draft.formData }));
+            setFormData((prev) => ({
+              ...prev,
+              ...draft.formData,
+              email: draft.formData.email || user?.email || "",
+            }));
           }
           if (typeof draft.step === "number" && draft.step >= 1 && draft.step <= 3) {
             setStep(draft.step);
@@ -305,7 +327,7 @@ export default function CheckoutPage() {
     } finally {
       setDraftHydrated(true);
     }
-  }, []);
+  }, [isStoreHydrated, user?.id, user?.email]);
 
   // Ensure navigating to /checkout without ?orderId= never stays stuck on a previous order success screen
   useEffect(() => {
@@ -325,9 +347,11 @@ export default function CheckoutPage() {
         sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
         return;
       }
+      if (!user?.id) return;
       sessionStorage.setItem(
         CHECKOUT_DRAFT_KEY,
         JSON.stringify({
+          userId: user.id,
           step,
           formData,
           selectedAddressId,
@@ -338,7 +362,7 @@ export default function CheckoutPage() {
     } catch (e) {
       console.warn("Failed to persist checkout draft", e);
     }
-  }, [draftHydrated, completedOrderId, step, formData, selectedAddressId, saveToAccount, makeAsDefault]);
+  }, [draftHydrated, completedOrderId, user?.id, step, formData, selectedAddressId, saveToAccount, makeAsDefault]);
 
   // Automatically pre-fill default address or user profile when available (without overwriting restored draft fields)
   useEffect(() => {
@@ -603,11 +627,18 @@ export default function CheckoutPage() {
             color: "#9E1830",
           },
           handler: async function (response: any) {
+            setVerifyingPayment({
+              active: true,
+              paymentId: response?.razorpay_payment_id,
+              orderId,
+            });
             try {
               const verifyRes = await fetch(`${API_URL}/orders/verify-payment`, {
                 method: "POST",
+                cache: "no-store",
                 headers: {
                   "Content-Type": "application/json",
+                  "Cache-Control": "no-cache",
                   ...(token ? { Authorization: `Bearer ${token}` } : {}),
                 },
                 body: JSON.stringify({
@@ -688,6 +719,7 @@ export default function CheckoutPage() {
                 message: `${vErr?.message || "Could not verify payment."} Reference ID: ${response?.razorpay_payment_id || orderId}`,
               });
             } finally {
+              setVerifyingPayment({ active: false });
               setLoading(false);
             }
           },
@@ -821,6 +853,74 @@ export default function CheckoutPage() {
       }
     >
       <div className="page-container py-8 sm:py-10">
+        {verifyingPayment.active && (
+          <div
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1F1A17]/70 p-4 backdrop-blur-xs"
+          >
+            <div className="w-full max-w-md border-2 border-[#1F1A17] bg-white shadow-2xl">
+              <div className="bg-[#9E1830] px-6 py-4 text-center text-white">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#F0C969]">
+                  Secure Payment Verification
+                </p>
+                <h2 className="mt-1 font-display text-xl font-bold">
+                  Confirming Your Order…
+                </h2>
+              </div>
+
+              <div className="px-6 py-7 text-center">
+                <div className="relative mx-auto mb-5 flex h-16 w-16 items-center justify-center">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/25" />
+                  <span className="absolute inset-0 animate-spin rounded-full border-[3px] border-[#EAE1D3] border-t-[#9E1830]" />
+                  <ShieldCheck className="relative h-7 w-7 text-[#14532D]" />
+                </div>
+
+                <p className="text-sm font-semibold text-[#1F1A17]">
+                  Payment received — please don&apos;t worry!
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#6B6259]">
+                  We are verifying your transaction live with Razorpay and preparing your order confirmation. Please do not close or refresh this page.
+                </p>
+
+                <div className="mt-5 h-1.5 w-full overflow-hidden bg-[#F2EBE0]">
+                  <div className="h-full w-2/3 animate-pulse bg-[#9E1830]" />
+                </div>
+
+                <div className="mt-5 space-y-2 border border-[#EAE1D3] bg-[#FAF6EE] p-3.5 text-left text-xs">
+                  <div className="flex items-center gap-2 font-semibold text-[#14532D]">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>Payment authorized by Razorpay</span>
+                  </div>
+                  <div className="flex items-center gap-2 font-semibold text-[#9E1830]">
+                    <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-[#9E1830]" />
+                    <span>Verifying payment &amp; confirming order live…</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-[#6B6259]">
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
+                    <span>Opening your invoice &amp; confirmation</span>
+                  </div>
+                </div>
+
+                {(verifyingPayment.paymentId || verifyingPayment.orderId) && (
+                  <div className="mt-4 border border-[#DDD4C4] bg-white px-3 py-2 text-[11px] text-[#6B6259]">
+                    {verifyingPayment.orderId && (
+                      <div className="truncate">
+                        Order: <span className="font-mono font-bold text-[#1F1A17]">{verifyingPayment.orderId}</span>
+                      </div>
+                    )}
+                    {verifyingPayment.paymentId && (
+                      <div className="truncate">
+                        Payment Ref: <span className="font-mono font-bold text-[#14532D]">{verifyingPayment.paymentId}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
         {completedOrderId ? (
           <OrderSuccessView
             order={

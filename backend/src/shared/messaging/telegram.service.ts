@@ -10,7 +10,11 @@ export class TelegramService {
   }
 
   private get frontendUrl(): string {
-    return process.env.FRONTEND_URL || 'http://localhost:3000';
+    return (process.env.FRONTEND_URL || 'https://www.hmagarbattis.com').replace(/\/+$/, '');
+  }
+
+  private get adminOrdersUrl(): string {
+    return `${this.frontendUrl}/admin?section=orders`;
   }
 
   public isConfigured(): boolean {
@@ -76,7 +80,7 @@ export class TelegramService {
 
     const encodedAddress = encodeURIComponent(fullAddress);
     const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
-    const adminOrderUrl = `${this.frontendUrl}/admin`;
+    const adminOrderUrl = this.adminOrdersUrl;
 
     const itemsSummary = order.items
       .map((item, idx) => {
@@ -114,7 +118,48 @@ export class TelegramService {
       .filter((line) => line !== '')
       .join('\n');
 
-    return this.sendMessage(message);
+    return this.sendMessage(message, { disableWebPagePreview: true });
+  }
+
+  /**
+   * Send Admin Alert via Telegram when a payment fails
+   */
+  public async sendFailedPaymentAlert(order: OrderEmailData, reason?: string): Promise<boolean> {
+    const formattedDate = order.createdAt
+      ? new Date(order.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })
+      : new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+    const adminOrderUrl = this.adminOrdersUrl;
+    const cleanReason = reason?.trim() || 'Payment was declined or not completed.';
+
+    const itemsSummary = order.items
+      .map((item, idx) => `  ${idx + 1}. <b>${this.escapeHtml(item.name)}</b> × ${item.quantity} = <b>₹${item.totalPrice.toLocaleString('en-IN')}</b>`)
+      .join('\n');
+
+    const message = [
+      `❌ <b>PAYMENT FAILED ALERT</b>`,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `📦 <b>Order ID:</b> <code>${order.orderNumber}</code>`,
+      `📅 <b>Date:</b> ${formattedDate}`,
+      `💰 <b>Amount:</b> <b>₹${order.totalAmount.toLocaleString('en-IN')}</b>`,
+      `💳 <b>Payment:</b> ${order.paymentMethod} (FAILED)`,
+      order.razorpayPaymentId ? `🔖 <b>Razorpay Ref:</b> <code>${order.razorpayPaymentId}</code>` : '',
+      `⚠️ <b>Reason:</b> ${this.escapeHtml(cleanReason)}`,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `👤 <b>CUSTOMER DETAILS:</b>`,
+      `• <b>Name:</b> ${this.escapeHtml(order.customer.fullName)}`,
+      `• <b>Phone:</b> <a href="tel:${order.customer.phone.replace(/[^0-9+]/g, '')}">${order.customer.phone}</a>`,
+      `• <b>Email:</b> ${order.customer.email}`,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `🛍️ <b>ORDER ITEMS (${order.items.length}):</b>`,
+      itemsSummary,
+      `━━━━━━━━━━━━━━━━━━━━━━`,
+      `⚡ <a href="${adminOrderUrl}"><b>View Orders in HM Brand Admin CRM ➔</b></a>`,
+    ]
+      .filter((line) => line !== '')
+      .join('\n');
+
+    return this.sendMessage(message, { disableWebPagePreview: true });
   }
 
   /**

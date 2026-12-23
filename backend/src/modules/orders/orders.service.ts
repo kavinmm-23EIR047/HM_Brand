@@ -414,8 +414,9 @@ export class OrdersService {
   private async failPaymentAtomically(params: {
     orderId: string;
     razorpayPaymentId?: string | null;
+    reason?: string;
   }) {
-    return prisma.$transaction(async (tx: any) => {
+    const result = await prisma.$transaction(async (tx: any) => {
       const updated = await tx.order.updateMany({
         where: {
           id: params.orderId,
@@ -434,6 +435,22 @@ export class OrdersService {
 
       return { transitioned: updated.count === 1, order };
     });
+
+    if (result.transitioned && result.order) {
+      console.log(
+        `[OrdersService.failPaymentAtomically] Order payment FAILED | orderNumber=${result.order.orderNumber} | razorpayPaymentId=${params.razorpayPaymentId || 'n/a'} | dispatching Telegram alert`
+      );
+      try {
+        const formatted = this.formatOrderForMessaging(result.order);
+        telegramService
+          .sendFailedPaymentAlert(formatted, params.reason)
+          .catch((err) => console.error('[OrdersService] Failed to send Telegram failed payment alert:', err));
+      } catch (err) {
+        console.error('[OrdersService] Failed to format failed payment alert:', err);
+      }
+    }
+
+    return result;
   }
 
   async verifyPayment(data: {
@@ -476,6 +493,7 @@ export class OrdersService {
         await this.failPaymentAtomically({
           orderId: order.id,
           razorpayPaymentId: data.razorpayPaymentId,
+          reason: payment.error_description || payment.error_reason || 'Payment failed according to Razorpay.',
         });
         throw new BadRequestError('Payment failed according to Razorpay.');
       }
@@ -564,9 +582,15 @@ export class OrdersService {
     }
 
     if (event === 'payment.failed') {
+      const failureReason =
+        paymentEntity?.error_description ||
+        paymentEntity?.error_reason ||
+        paymentEntity?.error_code ||
+        'Payment failed via Razorpay webhook.';
       const { transitioned, order: updatedOrder } = await this.failPaymentAtomically({
         orderId: order.id,
         razorpayPaymentId: razorpayPaymentId || null,
+        reason: failureReason,
       });
 
       if (!transitioned) {
@@ -703,7 +727,7 @@ export class OrdersService {
         pushService.notifyAdmins({
           title: `🛒 New Order: ${order.orderNumber}`,
           body: `₹${Number(order.totalAmount).toLocaleString('en-IN')} from ${customerName} (${order.paymentMethod})`,
-          url: '/admin',
+          url: '/admin?section=orders',
           data: { orderId: order.id, orderNumber: order.orderNumber },
         }),
       ]).catch((err) => console.error('[OrdersService] Error dispatching new order notifications:', err));

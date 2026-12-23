@@ -524,6 +524,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setSavedAddresses([]);
     localStorage.removeItem(AUTH_TOKEN_KEY);
     localStorage.removeItem(AUTH_USER_KEY);
+    localStorage.removeItem("hm_recent_confirmed_order");
+    localStorage.removeItem("hm_last_order_id");
+    sessionStorage.removeItem("hm_checkout_draft");
+    sessionStorage.removeItem("hm_active_order_id");
     showNotification("You have logged out.");
   };
 
