@@ -208,7 +208,7 @@ export function CartDrawer() {
               </div>
 
               <div className="flex items-center justify-between text-sm text-charcoal/80">
-                <span>Convenience Fee (1.5%)</span>
+                <span>Convenience Fee (2.5%)</span>
                 <span className="font-price font-bold text-earthBrown tabular-nums">₹{chargeBreakdown.convenienceFee}</span>
               </div>
 

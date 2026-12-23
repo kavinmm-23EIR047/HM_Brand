@@ -386,7 +386,7 @@ export default function CheckoutPage() {
     loadRazorpayScript();
   }, []);
 
-  // Dynamic calibrated totals: distance-based delivery (₹100 / ₹130 >250 km) + 1.5% convenience fee
+  // Dynamic calibrated totals: distance-based delivery (₹100 / ₹130 >250 km) + 2.5% convenience fee
   const roundInr = (val: number) => Math.round(val);
   const effectiveDiscount = roundInr(couponDiscount);
   const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, effectiveDiscount, {
@@ -397,7 +397,7 @@ export default function CheckoutPage() {
   const shippingFee = chargeBreakdown.deliveryFee;
   const convenienceFee = chargeBreakdown.convenienceFee;
   const extraCharges: Array<{ label: string; amount: number }> =
-    convenienceFee > 0 ? [{ label: "Convenience Fee (1.5%)", amount: convenienceFee }] : [];
+    convenienceFee > 0 ? [{ label: "Convenience Fee (2.5%)", amount: convenienceFee }] : [];
   const extraChargesTotal = roundInr(extraCharges.reduce((sum, c) => sum + c.amount, 0));
   const finalTotal = chargeBreakdown.totalAmount;
 

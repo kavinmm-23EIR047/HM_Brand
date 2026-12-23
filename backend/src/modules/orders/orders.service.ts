@@ -146,7 +146,7 @@ export class OrdersService {
       }
     }
 
-    // 3. Authoritative distance-based delivery (₹100 default, ₹130 >250 km from Coimbatore) + 1.5% convenience fee
+    // 3. Authoritative distance-based delivery (₹100 default, ₹130 >250 km from Coimbatore) + 2.5% convenience fee
     const discountedSubtotal = roundInr(Math.max(0, subtotal - discountAmount));
     const baseShippingCost = roundInr(shippingConfig.calculate(discountedSubtotal, data.shippingAddress));
     const convenienceFee = roundInr(shippingConfig.calculateConvenienceFee(discountedSubtotal));
@@ -162,7 +162,7 @@ export class OrdersService {
           !/convenience fee/i.test(charge.label)
       );
     const validExtraCharges = [
-      ...(convenienceFee > 0 ? [{ label: 'Convenience Fee (1.5%)', amount: convenienceFee }] : []),
+      ...(convenienceFee > 0 ? [{ label: 'Convenience Fee (2.5%)', amount: convenienceFee }] : []),
       ...clientExtraCharges,
     ];
     const extraChargesTotal = roundInr(validExtraCharges.reduce((sum, charge) => sum + charge.amount, 0));

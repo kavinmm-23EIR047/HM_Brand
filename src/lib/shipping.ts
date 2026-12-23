@@ -4,7 +4,7 @@
  * Rules:
  *  - Default delivery charge (within 250 km of Coimbatore): ₹100
  *  - Extended delivery charge (above 250 km from Coimbatore): ₹130
- *  - Convenience fee: 1.5% of the discounted order subtotal
+ *  - Convenience fee: 2.5% of the discounted order subtotal
  *  - Distance zone is driven directly by the selected State + District dropdown (with PIN code fallback).
  */
 
@@ -66,8 +66,8 @@ export const SHIPPING_CONFIG = {
   standardFee: 100,
   extendedFee: 130,
   distanceThresholdKm: 250,
-  convenienceFeeRate: 0.015,
-  convenienceFeePercentLabel: "1.5%",
+  convenienceFeeRate: 0.025,
+  convenienceFeePercentLabel: "2.5%",
   deliveryTimeText: process.env.NEXT_PUBLIC_DELIVERY_ESTIMATE || "3–5 business days",
   deliveryDescription: "₹100 within 250 km of Coimbatore · ₹130 above 250 km.",
   freeDeliveryThreshold: 0,

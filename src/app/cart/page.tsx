@@ -293,7 +293,7 @@ export default function CartPage() {
                     <span className="font-bold text-brand-brown">₹{shippingFee}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-brand-charcoal/70">Convenience Fee (1.5%)</span>
+                    <span className="text-brand-charcoal/70">Convenience Fee (2.5%)</span>
                     <span className="font-bold text-brand-brown">₹{convenienceFee}</span>
                   </div>
                   <p className="text-[11px] text-brand-charcoal/60">
