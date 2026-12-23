@@ -23,7 +23,7 @@ const LEGACY_SLUG_MAP: Record<string, string> = {
   'chandan-pure-dhoop': 'hm-dhoop-stick-6-flavours',
 };
 
-const roundInr = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
+const roundInr = (value: number): number => Math.round(value);
 
 export class OrdersService {
   constructor(private repo: OrdersRepository = ordersRepository) {}

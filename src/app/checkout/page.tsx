@@ -387,7 +387,7 @@ export default function CheckoutPage() {
   }, []);
 
   // Dynamic calibrated totals: distance-based delivery (₹100 / ₹130 >250 km) + 1.5% convenience fee
-  const roundInr = (val: number) => Math.round((val + Number.EPSILON) * 100) / 100;
+  const roundInr = (val: number) => Math.round(val);
   const effectiveDiscount = roundInr(couponDiscount);
   const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, effectiveDiscount, {
     pincode: formData.pincode,

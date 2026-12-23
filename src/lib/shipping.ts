@@ -28,7 +28,7 @@ export interface OrderChargesBreakdown {
   totalAmount: number;
 }
 
-const roundInr = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
+const roundInr = (value: number): number => Math.round(value);
 
 const PIN3_WITHIN_250KM_OF_COIMBATORE = new Set([
   "641", "642", "643", "638", "639", "637", "636", "624", "625", "620", "621",

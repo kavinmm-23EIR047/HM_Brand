@@ -24,7 +24,7 @@ export interface ShippingConfig {
   deliveryDescription: string;
 }
 
-const roundInr = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
+const roundInr = (value: number): number => Math.round(value);
 
 const DISTRICTS_WITHIN_250KM_OF_COIMBATORE = new Set([
   // Tamil Nadu (14 districts <= 250 km)
