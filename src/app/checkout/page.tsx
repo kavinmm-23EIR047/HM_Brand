@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ShieldCheck, Lock, CreditCard, Truck, Check, ArrowLeft, ArrowRight, Sparkles, MapPin, CheckCircle2, Plus, Home, Phone, Tag, AlertCircle } from "lucide-react";
 import { InnerPage } from "@/components/inner-page";
 import { useStore, UserAddress } from "@/components/store";
@@ -104,6 +105,7 @@ function CardsNetBankingBadge() {
 }
 
 export default function CheckoutPage() {
+  const router = useRouter();
   const {
     lines,
     subtotal,
@@ -463,9 +465,24 @@ export default function CheckoutPage() {
     setStep(2);
   };
 
+  const isLoggedIn = Boolean(user && token);
+
+  // Enforce login-only checkout: redirect guests to login and return to /checkout
+  useEffect(() => {
+    if (isStoreHydrated && !isLoggedIn && !completedOrderId) {
+      router.replace("/login?redirect=/checkout");
+    }
+  }, [isStoreHydrated, isLoggedIn, completedOrderId, router]);
+
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setPaymentNotice(null);
+
+    if (!user || !token) {
+      setPaymentNotice({ type: "error", message: "Please log in to place your order." });
+      router.push("/login?redirect=/checkout");
+      return;
+    }
 
     if (lines.length === 0) {
       setPaymentNotice({ type: "error", message: "Your cart is empty. Please add an item before placing an order." });
@@ -766,6 +783,32 @@ export default function CheckoutPage() {
   };
 
   if (!isStoreHydrated) return <CheckoutPageSkeleton />;
+
+  if (!isLoggedIn && !completedOrderId) {
+    return (
+      <InnerPage
+        eyebrow="SIGN IN REQUIRED"
+        title="Please Log In to Checkout"
+        subtitle="Only logged-in customers can place an order. Taking you to the sign-in page…"
+      >
+        <div className="page-container py-16 text-center">
+          <div className="mx-auto max-w-md rounded-card border border-brand-border bg-white p-8 shadow-sm">
+            <Lock className="mx-auto mb-4 h-8 w-8 text-brand-primary" />
+            <p className="text-sm font-medium text-brand-charcoal/80">
+              Your cart is saved. Sign in to continue to checkout.
+            </p>
+            <Link
+              href="/login?redirect=/checkout"
+              className="btn-primary mt-6 inline-flex min-h-11 items-center gap-2 px-6 text-xs uppercase tracking-wider"
+            >
+              <span>Go to Login</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+        </div>
+      </InnerPage>
+    );
+  }
 
   return (
     <InnerPage

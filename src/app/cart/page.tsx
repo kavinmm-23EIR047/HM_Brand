@@ -26,7 +26,10 @@ export default function CartPage() {
     applyCoupon,
     removeCoupon,
     isStoreHydrated,
+    user,
+    token,
   } = useStore();
+  const isLoggedIn = Boolean(user && token);
 
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState("");
@@ -310,14 +313,19 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                {/* Checkout CTA */}
+                {/* Checkout CTA (login required to order) */}
                 <Link
-                  href="/checkout"
+                  href={isLoggedIn ? "/checkout" : "/login?redirect=/checkout"}
                   className="btn-primary min-h-12 w-full gap-2 text-xs uppercase tracking-wider"
                 >
-                  <span>Proceed to Checkout</span>
+                  <span>{isLoggedIn ? "Proceed to Checkout" : "Login to Checkout"}</span>
                   <ArrowRight size={15} />
                 </Link>
+                {!isLoggedIn && (
+                  <p className="text-center text-[11px] font-medium text-brand-charcoal/70">
+                    Please sign in to place your order. Your cart items will be saved.
+                  </p>
+                )}
 
                 <div className="pt-2 text-center">
                   <span className="text-ui-11 text-brand-charcoal/60 flex items-center justify-center gap-1.5 font-sans">

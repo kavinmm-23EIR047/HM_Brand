@@ -36,6 +36,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         : "password"
       : focusedField;
 
+  const getSafeRedirectTarget = (): string | null => {
+    if (typeof window === "undefined") return null;
+    const raw = new URLSearchParams(window.location.search).get("redirect");
+    if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return null;
+    return raw;
+  };
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
@@ -47,6 +54,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     }
 
     setLoading(true);
+    const redirectTarget = getSafeRedirectTarget();
     try {
       if (registering) {
         const result = await registerUser(fullName, email, password, phone.trim() || undefined);
@@ -54,15 +62,19 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           setError(result.message || "We could not create your account. Please try again.");
           return;
         }
-        setSuccess("Your account is ready. Taking you to your account page…");
-        window.setTimeout(() => router.push("/account"), 700);
+        setSuccess(
+          redirectTarget === "/checkout"
+            ? "Your account is ready. Taking you back to checkout…"
+            : "Your account is ready. Taking you to your account page…"
+        );
+        window.setTimeout(() => router.push(redirectTarget || "/account"), 700);
       } else {
         const result = await loginUser(email, password);
         if (!result.success) {
           setError(result.message || "The email or password was not recognized.");
           return;
         }
-        router.push(result.role === "ADMIN" ? "/admin" : "/account");
+        router.push(redirectTarget || (result.role === "ADMIN" ? "/admin" : "/account"));
       }
     } catch {
       setError("Could not connect to the account service. Please try again.");
