@@ -236,15 +236,23 @@ export class OrdersService {
       }
     }
 
-    // 5. Fast Atomic DB Transaction (stock decrement + order insertion)
+    // 5. Strict ACID Transaction (conditional atomic stock check-and-decrement + coupon + order insert)
     const order = await prisma.$transaction(
       async (tx: any) => {
-        // Deduct inventory stock
+        // Atomically guard against overselling when two buyers checkout simultaneously
         for (const item of itemsWithProduct) {
-          await tx.product.update({
-            where: { id: item.id },
+          const decremented = await tx.product.updateMany({
+            where: {
+              id: item.id,
+              deletedAt: null,
+              isActive: true,
+              stockQuantity: { gte: item.quantity },
+            },
             data: { stockQuantity: { decrement: item.quantity } },
           });
+          if (decremented.count === 0) {
+            throw new BadRequestError(`Insufficient stock for '${item.name}'. Please update your cart.`);
+          }
         }
 
         // Increment coupon count if used
@@ -301,6 +309,74 @@ export class OrdersService {
     };
   }
 
+  /**
+   * Atomically and idempotently marks an order as COMPLETED / CONFIRMED.
+   * Only the first concurrent caller (frontend verify OR Razorpay webhook)
+   * transitions the row and triggers notifications.
+   */
+  private async confirmPaymentAtomically(params: {
+    orderId: string;
+    razorpayOrderId?: string | null;
+    razorpayPaymentId?: string | null;
+  }) {
+    const result = await prisma.$transaction(async (tx: any) => {
+      const updated = await tx.order.updateMany({
+        where: {
+          id: params.orderId,
+          paymentStatus: { notIn: ['COMPLETED', 'REFUNDED'] },
+        },
+        data: {
+          paymentStatus: 'COMPLETED',
+          status: 'CONFIRMED',
+          ...(params.razorpayPaymentId ? { razorpayPaymentId: params.razorpayPaymentId } : {}),
+          ...(params.razorpayOrderId ? { razorpayOrderId: params.razorpayOrderId } : {}),
+        },
+      });
+
+      const order = await tx.order.findUnique({
+        where: { id: params.orderId },
+        include: { items: true },
+      });
+
+      return { transitioned: updated.count === 1, order };
+    });
+
+    if (result.transitioned && result.order) {
+      this.dispatchNewOrderNotifications(result.order);
+    }
+
+    return result;
+  }
+
+  /**
+   * Atomically marks an order payment as FAILED without ever overwriting
+   * an already COMPLETED or REFUNDED order (guards against delayed webhooks).
+   */
+  private async failPaymentAtomically(params: {
+    orderId: string;
+    razorpayPaymentId?: string | null;
+  }) {
+    return prisma.$transaction(async (tx: any) => {
+      const updated = await tx.order.updateMany({
+        where: {
+          id: params.orderId,
+          paymentStatus: { notIn: ['COMPLETED', 'REFUNDED', 'FAILED'] },
+        },
+        data: {
+          paymentStatus: 'FAILED',
+          ...(params.razorpayPaymentId ? { razorpayPaymentId: params.razorpayPaymentId } : {}),
+        },
+      });
+
+      const order = await tx.order.findUnique({
+        where: { id: params.orderId },
+        include: { items: true },
+      });
+
+      return { transitioned: updated.count === 1, order };
+    });
+  }
+
   async verifyPayment(data: {
     orderId: string;
     razorpayOrderId: string;
@@ -338,6 +414,10 @@ export class OrdersService {
         );
       }
       if (payment.status === 'failed') {
+        await this.failPaymentAtomically({
+          orderId: order.id,
+          razorpayPaymentId: data.razorpayPaymentId,
+        });
         throw new BadRequestError('Payment failed according to Razorpay.');
       }
     } catch (fetchErr: any) {
@@ -347,24 +427,13 @@ export class OrdersService {
       console.warn('[OrdersService] Non-fatal Razorpay fetchPayment check skipped:', fetchErr?.message);
     }
 
-    if (order.paymentStatus === 'COMPLETED' && order.razorpayPaymentId === data.razorpayPaymentId) {
-      return order;
-    }
-
-    const updatedOrder = await prisma.order.update({
-      where: { id: order.id },
-      data: {
-        razorpayPaymentId: data.razorpayPaymentId,
-        razorpayOrderId: data.razorpayOrderId,
-        paymentStatus: 'COMPLETED',
-        status: 'CONFIRMED',
-      },
-      include: { items: true },
+    const { order: confirmedOrder } = await this.confirmPaymentAtomically({
+      orderId: order.id,
+      razorpayOrderId: data.razorpayOrderId,
+      razorpayPaymentId: data.razorpayPaymentId,
     });
 
-    this.dispatchNewOrderNotifications(updatedOrder);
-
-    return updatedOrder;
+    return confirmedOrder || order;
   }
 
   async processRazorpayWebhook(eventData: any) {
@@ -405,33 +474,53 @@ export class OrdersService {
     }
 
     if (event === 'payment.captured' || event === 'order.paid') {
-      if (order.paymentStatus === 'COMPLETED') {
+      // Guard against amount mismatch on webhook capture events
+      const expectedPaise = Math.round(Number(order.totalAmount) * 100);
+      const paidPaise = paymentEntity?.amount ?? orderEntity?.amount_paid;
+      if (paidPaise !== undefined && Number(paidPaise) !== expectedPaise) {
+        console.warn(
+          `[OrdersService] Webhook amount mismatch for ${order.orderNumber}: expected ${expectedPaise}, got ${paidPaise}`
+        );
+        return {
+          status: 'amount_mismatch',
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          expectedPaise,
+          paidPaise: Number(paidPaise),
+        };
+      }
+
+      const { transitioned, order: updatedOrder } = await this.confirmPaymentAtomically({
+        orderId: order.id,
+        razorpayOrderId: razorpayOrderId || order.razorpayOrderId,
+        razorpayPaymentId: razorpayPaymentId || order.razorpayPaymentId,
+      });
+
+      if (!transitioned) {
         return { status: 'already_confirmed', orderId: order.id, orderNumber: order.orderNumber };
       }
-      const updatedOrder = await prisma.order.update({
-        where: { id: order.id },
-        data: {
-          paymentStatus: 'COMPLETED',
-          status: 'CONFIRMED',
-          razorpayPaymentId: razorpayPaymentId || order.razorpayPaymentId,
-          razorpayOrderId: razorpayOrderId || order.razorpayOrderId,
-        },
-        include: { items: true },
-      });
-      console.log(`[OrdersService] Webhook confirmed payment for order: ${updatedOrder.orderNumber}`);
-      this.dispatchNewOrderNotifications(updatedOrder);
-      return { status: 'confirmed', orderId: updatedOrder.id, orderNumber: updatedOrder.orderNumber };
+
+      console.log(`[OrdersService] Webhook confirmed payment for order: ${updatedOrder?.orderNumber}`);
+      return { status: 'confirmed', orderId: updatedOrder?.id, orderNumber: updatedOrder?.orderNumber };
     }
 
     if (event === 'payment.failed') {
-      const updatedOrder = await prisma.order.update({
-        where: { id: order.id },
-        data: {
-          paymentStatus: 'FAILED',
-        },
+      const { transitioned, order: updatedOrder } = await this.failPaymentAtomically({
+        orderId: order.id,
+        razorpayPaymentId: razorpayPaymentId || null,
       });
-      console.log(`[OrdersService] Webhook marked payment as FAILED for order: ${updatedOrder.orderNumber}`);
-      return { status: 'failed', orderId: updatedOrder.id, orderNumber: updatedOrder.orderNumber };
+
+      if (!transitioned) {
+        return {
+          status: 'ignored_stale_failure',
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          currentPaymentStatus: updatedOrder?.paymentStatus,
+        };
+      }
+
+      console.log(`[OrdersService] Webhook marked payment as FAILED for order: ${updatedOrder?.orderNumber}`);
+      return { status: 'failed', orderId: updatedOrder?.id, orderNumber: updatedOrder?.orderNumber };
     }
 
     return { status: 'unhandled_event', event };
