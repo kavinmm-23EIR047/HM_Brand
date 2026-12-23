@@ -48,6 +48,19 @@ app.options('*', cors(corsOptions));
 // Gzip compression for fast JSON API delivery
 app.use(gzipMiddleware);
 
+// Structured HTTP Request Logger (visible in Render/server logs)
+app.use((req, res, next) => {
+  const start = Date.now();
+  const origin = req.headers.origin || '-';
+  res.on('finish', () => {
+    const durationMs = Date.now() - start;
+    console.log(
+      `[HTTP] ${new Date().toISOString()} ${req.method} ${req.originalUrl} -> ${res.statusCode} (${durationMs}ms) origin=${origin}`
+    );
+  });
+  next();
+});
+
 // Body Parsers
 app.use(
   express.json({

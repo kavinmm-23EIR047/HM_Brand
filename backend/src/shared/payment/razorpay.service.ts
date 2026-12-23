@@ -60,6 +60,10 @@ export class RazorpayService {
       throw new BadRequestError('Razorpay requires a minimum payable amount of ₹1 (100 paise).');
     }
 
+    console.log(
+      `[RazorpayService.createOrder] Requesting Razorpay order | mode=${this.getMode()} | receipt=${options.receipt} | amountPaise=${amountInPaise} | currency=${options.currency || 'INR'}`
+    );
+
     const response = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
       headers: {
@@ -77,9 +81,13 @@ export class RazorpayService {
     const data: any = await response.json();
 
     if (!response.ok) {
-      console.error('[RazorpayService] Order creation error:', data);
+      console.error(`[RazorpayService.createOrder] Error status=${response.status}:`, data);
       throw new BadRequestError(data?.error?.description || 'Failed to create Razorpay payment order');
     }
+
+    console.log(
+      `[RazorpayService.createOrder] Created | orderId=${data.id} | amountPaise=${data.amount} | status=${data.status}`
+    );
 
     if (Number(data.amount) !== amountInPaise) {
       throw new BadRequestError(

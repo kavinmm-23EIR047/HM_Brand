@@ -8,26 +8,43 @@ export class OrdersController {
 
   create = async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const itemsSummary = Array.isArray(req.body?.items)
+        ? req.body.items.map((i: any) => `${i?.productId}x${i?.quantity}`).join(', ')
+        : 'none';
+      console.log(
+        `[OrdersController.create] Triggered | paymentMethod=${req.body?.paymentMethod || 'COD'} | items=[${itemsSummary}] | expectedTotal=${req.body?.expectedTotalAmount ?? 'n/a'} | email=${req.body?.customerEmail || 'n/a'}`
+      );
       const order = await this.service.createOrder({
         ...req.body,
         userId: req.user?.userId || req.body.userId,
       });
+      console.log(
+        `[OrdersController.create] Success | orderNumber=${order.orderNumber} | total=₹${order.totalAmount} | razorpayOrderId=${order.razorpay?.orderId || 'none'}`
+      );
       return sendSuccess(res, order, 'Order placed successfully', 201);
-    } catch (error) {
+    } catch (error: any) {
+      console.error(`[OrdersController.create] Failed | ${error?.message || error}`);
       return next(error);
     }
   };
 
   verifyPayment = async (req: Request, res: Response, next: NextFunction) => {
     try {
+      console.log(
+        `[OrdersController.verifyPayment] Triggered | orderId=${req.body?.orderId} | razorpayOrderId=${req.body?.razorpayOrderId} | razorpayPaymentId=${req.body?.razorpayPaymentId}`
+      );
       const updatedOrder = await this.service.verifyPayment({
         orderId: req.body.orderId,
         razorpayOrderId: req.body.razorpayOrderId,
         razorpayPaymentId: req.body.razorpayPaymentId,
         razorpaySignature: req.body.razorpaySignature,
       });
+      console.log(
+        `[OrdersController.verifyPayment] Success | orderNumber=${updatedOrder?.orderNumber || req.body?.orderId} | paymentStatus=${updatedOrder?.paymentStatus}`
+      );
       return sendSuccess(res, updatedOrder, 'Payment verified successfully');
-    } catch (error) {
+    } catch (error: any) {
+      console.error(`[OrdersController.verifyPayment] Failed | ${error?.message || error}`);
       return next(error);
     }
   };
@@ -36,6 +53,9 @@ export class OrdersController {
     try {
       const signature = req.headers['x-razorpay-signature'] as string;
       const rawBody = (req as any).rawBody || JSON.stringify(req.body);
+      console.log(
+        `[OrdersController.handleWebhook] Triggered | event=${req.body?.event || 'unknown'} | hasSignature=${Boolean(signature)}`
+      );
 
       if (signature) {
         const isValid = razorpayService.verifyWebhookSignature(rawBody, signature);
@@ -46,8 +66,10 @@ export class OrdersController {
       }
 
       const result = await this.service.processRazorpayWebhook(req.body);
+      console.log(`[OrdersController.handleWebhook] Processed | event=${req.body?.event || 'unknown'}`);
       return res.status(200).json({ success: true, ...result });
-    } catch (error) {
+    } catch (error: any) {
+      console.error(`[OrdersController.handleWebhook] Failed | ${error?.message || error}`);
       return next(error);
     }
   };

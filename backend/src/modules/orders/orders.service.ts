@@ -57,6 +57,9 @@ export class OrdersService {
 
     for (const item of data.items) {
       if (item.productId === DEMO_1RS_PRODUCT.id) {
+        console.log(
+          `[OrdersService.createOrder] Hardcoded demo product matched | id=${DEMO_1RS_PRODUCT.id} | qty=${item.quantity} | unitPrice=₹${DEMO_1RS_PRODUCT.price}`
+        );
         const unitPrice = DEMO_1RS_PRODUCT.price;
         const totalPrice = unitPrice * item.quantity;
         subtotal += totalPrice;
@@ -210,6 +213,9 @@ export class OrdersService {
     const extraChargesTotal = roundInr(validExtraCharges.reduce((sum, charge) => sum + charge.amount, 0));
     const shippingCost = roundInr(baseShippingCost + extraChargesTotal);
     const totalAmount = roundInr(Math.max(0, discountedSubtotal + shippingCost));
+    console.log(
+      `[OrdersService.createOrder] Totals calculated | isDemoOnly=${isDemoOnlyOrder} | subtotal=₹${subtotal} | discount=₹${discountAmount} | delivery=₹${baseShippingCost} | convenienceFee=₹${convenienceFee} | total=₹${totalAmount}`
+    );
 
     if (
       data.expectedTotalAmount !== undefined &&
@@ -229,6 +235,9 @@ export class OrdersService {
     let razorpayOrderId: string | null = null;
 
     if (isOnlinePayment) {
+      console.log(
+        `[OrdersService.createOrder] Initializing online payment | orderNumber=${orderNumber} | mode=${razorpayService.getMode()} | configured=${razorpayService.isConfigured()} | amount=₹${totalAmount}`
+      );
       if (!razorpayService.isConfigured()) {
         throw new BadRequestError('Online payment gateway is not configured on the server.');
       }
@@ -385,7 +394,14 @@ export class OrdersService {
     });
 
     if (result.transitioned && result.order) {
+      console.log(
+        `[OrdersService.confirmPaymentAtomically] Order confirmed | orderNumber=${result.order.orderNumber} | razorpayPaymentId=${params.razorpayPaymentId || 'n/a'} | dispatching notifications`
+      );
       this.dispatchNewOrderNotifications(result.order);
+    } else {
+      console.log(
+        `[OrdersService.confirmPaymentAtomically] Already processed (idempotent skip) | orderId=${params.orderId}`
+      );
     }
 
     return result;
