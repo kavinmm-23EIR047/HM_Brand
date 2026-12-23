@@ -926,7 +926,7 @@ export default function CheckoutPage() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Left Checkout Steps & Forms */}
-            <div className="lg:col-span-7 space-y-8">
+            <div className="lg:col-span-7 space-y-8 lg:flex lg:flex-col">
               {/* Stepper Header */}
               <div className="relative border-b border-brand-border pb-4">
                 <div className="absolute left-[16%] right-[16%] top-4 h-px bg-brand-border" aria-hidden="true">
@@ -980,7 +980,7 @@ export default function CheckoutPage() {
                   noValidate
                   onSubmit={(event) => { event.preventDefault(); void handleProceedToDelivery(); }}
                   ref={setCheckoutStepRef}
-                  className="scroll-mt-4 surface-card space-y-6 p-5 sm:p-8"
+                  className="scroll-mt-4 surface-card lg:flex-1 space-y-6 p-5 sm:p-8"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#302923]/15 pb-3">
                     <div>
@@ -1282,7 +1282,7 @@ export default function CheckoutPage() {
 
               {/* Step 2: Delivery Method */}
               {step === 2 && (
-                <div ref={setCheckoutStepRef} className="scroll-mt-4 surface-card space-y-5 p-5 sm:p-8">
+                <div ref={setCheckoutStepRef} className="scroll-mt-4 surface-card lg:flex-1 space-y-5 p-5 sm:p-8">
                   <h3 className="font-brand text-base sm:text-lg text-brand-heading font-bold uppercase tracking-wider">
                     2. Select Delivery Option
                   </h3>
@@ -1335,7 +1335,7 @@ export default function CheckoutPage() {
 
               {/* Step 3: Online Payment (No Radio Selection - 100% Secure Online Payment) */}
               {step === 3 && (
-                <form id="checkout-pay-form" ref={setCheckoutStepRef} onSubmit={handleSubmitOrder} className="scroll-mt-4 surface-card space-y-6 p-5 sm:p-8">
+                <form id="checkout-pay-form" ref={setCheckoutStepRef} onSubmit={handleSubmitOrder} className="scroll-mt-4 surface-card lg:flex-1 space-y-6 p-5 sm:p-8">
                   <div>
                     <span className="font-sans text-[11px] font-bold uppercase tracking-wider text-brand-primary block mb-1">
                       STEP 3 OF 3
@@ -1554,8 +1554,8 @@ export default function CheckoutPage() {
             </div>
 
             {/* Right Order Summary & Reassurance */}
-            <div className="lg:col-span-5 space-y-6">
-              <aside className="surface-card space-y-4 p-6">
+            <div className="lg:col-span-5 space-y-6 lg:flex lg:flex-col">
+              <aside className="surface-card space-y-4 p-6 lg:flex-1">
                 <h3 className="font-brand text-base text-brand-heading font-bold uppercase tracking-wider border-b border-[#302923]/15 pb-3">
                   Order Summary ({totalItems} items)
                 </h3>

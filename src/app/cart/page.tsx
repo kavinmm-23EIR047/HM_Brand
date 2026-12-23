@@ -85,7 +85,7 @@ export default function CartPage() {
         ) : (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-8">
             {/* Items (left) */}
-            <div className="space-y-3 lg:col-span-8">
+            <div className="space-y-3 lg:col-span-8 lg:flex lg:flex-col">
               {/* Slim delivery strip */}
               <div className="flex items-center gap-2.5 rounded-xl border border-brand-border bg-white px-4 py-3 text-xs text-brand-charcoal/80 shadow-2xs">
                 <Truck size={18} className="shrink-0 text-brand-primary" />
@@ -101,8 +101,8 @@ export default function CartPage() {
                 </span>
               </div>
 
-              {/* Item cards */}
-              <div className="overflow-hidden rounded-2xl border border-brand-border bg-white shadow-2xs">
+              {/* Item cards (fills the column on desktop so both sides end level) */}
+              <div className="overflow-hidden rounded-2xl border border-brand-border bg-white shadow-2xs lg:flex lg:flex-1 lg:flex-col">
                 <div className="flex items-center justify-between border-b border-brand-border px-4 py-3 sm:px-5">
                   <h2 className="text-sm font-bold text-brand-heading">
                     {totalItems} {totalItems === 1 ? "item" : "items"} in your cart
@@ -111,7 +111,7 @@ export default function CartPage() {
                     Clear cart
                   </button>
                 </div>
-                <ul className="divide-y divide-brand-border">
+                <ul className="divide-y divide-brand-border lg:flex-1">
                   {lines.map((line) => {
                     const mrp = Number(String(line.product.mrp ?? "").replace(/[^\d.]/g, "")) || 0;
                     const showMrp = mrp > line.product.price;
@@ -188,8 +188,8 @@ export default function CartPage() {
             </div>
 
             {/* Price details (right) */}
-            <div className="lg:col-span-4">
-              <div id="cart-price-details" className="scroll-mt-4 space-y-4 lg:sticky lg:top-6">
+            <div className="lg:col-span-4 lg:flex lg:flex-col">
+              <div id="cart-price-details" className="scroll-mt-4 space-y-4 lg:flex lg:flex-1 lg:flex-col">
                 {/* Coupon */}
                 <div className="rounded-2xl border border-brand-border bg-white p-4 shadow-2xs">
                   <p className="mb-2 flex items-center gap-2 text-sm font-bold text-brand-heading">
@@ -241,9 +241,9 @@ export default function CartPage() {
                 </div>
 
                 {/* Price details */}
-                <div className="rounded-2xl border border-brand-border bg-white shadow-2xs">
+                <div className="rounded-2xl border border-brand-border bg-white shadow-2xs lg:flex lg:flex-1 lg:flex-col">
                   <p className="border-b border-brand-border px-4 py-3 text-xs font-bold uppercase tracking-wider text-brand-slate">Price details</p>
-                  <div className="space-y-2.5 px-4 py-4 text-sm">
+                  <div className="space-y-2.5 px-4 py-4 text-sm lg:flex-1">
                     <div className="flex justify-between">
                       <span className="text-brand-charcoal/75">Price ({totalItems} {totalItems === 1 ? "item" : "items"})</span>
                       <span className="text-brand-heading">₹{subtotal}</span>
@@ -284,15 +284,16 @@ export default function CartPage() {
                       <ArrowRight size={16} />
                     </Link>
                   </div>
+                  <div className="space-y-1 border-t border-brand-border px-4 py-3">
+                    <p className="flex items-center justify-center gap-1.5 text-xs text-brand-slate">
+                      <ShieldCheck size={15} className="text-brand-green" />
+                      Safe and secure payments · 100% genuine products
+                    </p>
+                    {!isLoggedIn && (
+                      <p className="text-center text-xs text-brand-slate">Please log in to place your order. Your cart is saved.</p>
+                    )}
+                  </div>
                 </div>
-
-                <p className="flex items-center justify-center gap-1.5 text-xs text-brand-slate">
-                  <ShieldCheck size={15} className="text-brand-green" />
-                  Safe and secure payments · 100% genuine products
-                </p>
-                {!isLoggedIn && (
-                  <p className="text-center text-xs text-brand-slate">Please log in to place your order. Your cart is saved.</p>
-                )}
               </div>
             </div>
 
