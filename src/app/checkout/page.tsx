@@ -980,7 +980,7 @@ export default function CheckoutPage() {
                   noValidate
                   onSubmit={(event) => { event.preventDefault(); void handleProceedToDelivery(); }}
                   ref={setCheckoutStepRef}
-                  className="scroll-mt-24 surface-card space-y-6 p-5 sm:p-8"
+                  className="scroll-mt-4 surface-card space-y-6 p-5 sm:p-8"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#302923]/15 pb-3">
                     <div>
@@ -1282,7 +1282,7 @@ export default function CheckoutPage() {
 
               {/* Step 2: Delivery Method */}
               {step === 2 && (
-                <div ref={setCheckoutStepRef} className="scroll-mt-24 surface-card space-y-5 p-5 sm:p-8">
+                <div ref={setCheckoutStepRef} className="scroll-mt-4 surface-card space-y-5 p-5 sm:p-8">
                   <h3 className="font-brand text-base sm:text-lg text-brand-heading font-bold uppercase tracking-wider">
                     2. Select Delivery Option
                   </h3>
@@ -1335,7 +1335,7 @@ export default function CheckoutPage() {
 
               {/* Step 3: Online Payment (No Radio Selection - 100% Secure Online Payment) */}
               {step === 3 && (
-                <form id="checkout-pay-form" ref={setCheckoutStepRef} onSubmit={handleSubmitOrder} className="scroll-mt-24 surface-card space-y-6 p-5 sm:p-8">
+                <form id="checkout-pay-form" ref={setCheckoutStepRef} onSubmit={handleSubmitOrder} className="scroll-mt-4 surface-card space-y-6 p-5 sm:p-8">
                   <div>
                     <span className="font-sans text-[11px] font-bold uppercase tracking-wider text-brand-primary block mb-1">
                       STEP 3 OF 3

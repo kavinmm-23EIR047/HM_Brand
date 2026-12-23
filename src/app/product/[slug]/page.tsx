@@ -227,7 +227,7 @@ export default async function ProductDetailsPage({
         <div className="grid grid-cols-1 items-start gap-4 sm:gap-8 lg:grid-cols-12 lg:gap-12">
 
           {/* ── LEFT: PRODUCT GALLERY & 4 FEATURE TILES (Sticky on desktop) ── */}
-          <div className="w-full lg:col-span-5 lg:sticky lg:top-24 self-start">
+          <div className="w-full lg:col-span-5 lg:sticky lg:top-6 self-start">
             <ProductGallery
               images={product.images}
               fallbackImage={product.image}

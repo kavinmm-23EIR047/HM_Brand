@@ -189,7 +189,7 @@ export default function CartPage() {
 
             {/* Price details (right) */}
             <div className="lg:col-span-4">
-              <div id="cart-price-details" className="scroll-mt-24 space-y-4 lg:sticky lg:top-24">
+              <div id="cart-price-details" className="scroll-mt-4 space-y-4 lg:sticky lg:top-6">
                 {/* Coupon */}
                 <div className="rounded-2xl border border-brand-border bg-white p-4 shadow-2xs">
                   <p className="mb-2 flex items-center gap-2 text-sm font-bold text-brand-heading">

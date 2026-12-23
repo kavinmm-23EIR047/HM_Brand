@@ -248,7 +248,7 @@ export default function AccountPage() {
           
           {/* Sidebar Menu */}
           {/* Account hub: profile card, quick tiles and a settings list (Amazon / Flipkart style) */}
-          <aside className="space-y-3 lg:sticky lg:top-24 lg:col-span-4">
+          <aside className="space-y-3 lg:sticky lg:top-6 lg:col-span-4">
             {/* Profile card */}
             <div className="flex items-center gap-3 rounded-2xl border border-brand-border bg-white p-4 shadow-2xs">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-primary font-display text-2xl font-bold text-white ring-4 ring-brand-primary/10">
