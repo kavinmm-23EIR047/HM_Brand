@@ -19,6 +19,7 @@ import { SacredDiyaSvg } from "@/components/sacred-icons";
 import { OrderSuccessView, ConfirmedOrderData } from "@/components/order-success-view";
 import { MascotDeliveryJourney, type DeliveryJourneyStage } from "@/components/sacred-delivery-animation";
 import { mapBackendOrder } from "@/lib/order-mapper";
+import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL } from "@/lib/contact-info";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 
@@ -1555,7 +1556,7 @@ export default function CheckoutPage() {
 
             {/* Right Order Summary & Reassurance */}
             <div className="lg:col-span-5 space-y-6 lg:flex lg:flex-col">
-              <aside className="surface-card space-y-4 p-6 lg:flex-1">
+              <aside className="surface-card space-y-4 p-6 lg:flex lg:flex-1 lg:flex-col">
                 <h3 className="font-brand text-base text-brand-heading font-bold uppercase tracking-wider border-b border-[#302923]/15 pb-3">
                   Order Summary ({totalItems} items)
                 </h3>
@@ -1684,6 +1685,35 @@ export default function CheckoutPage() {
                     <span className="font-display text-lg text-brand-brown">Total Amount</span>
                     <span className="text-xl text-brand-primary font-bold">₹{finalTotal}</span>
                   </div>
+                </div>
+
+                {/* Fills the stretched card on desktop: delivery promise + reassurance, pinned to the bottom */}
+                <div className="hidden space-y-4 pt-2 lg:mt-auto lg:block">
+                  <div className="overflow-hidden rounded-xl bg-gradient-to-b from-[#FBE3BD] to-[#FFF8EC] px-4 pt-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-brand-primary">HM Sacred Express</p>
+                    <p className="mt-0.5 text-sm font-semibold text-brand-heading">
+                      Packed in Coimbatore, at your door in {SHIPPING_CONFIG.deliveryTimeText.replace(/^Delivery in\s*/i, "")}
+                    </p>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/images/delivery/hm-truck.webp" alt="HM Brand Sacred Express delivery truck" width={760} height={314} loading="lazy" className="mx-auto mt-3 block h-auto w-[88%]" />
+                  </div>
+                  <ul className="grid grid-cols-1 gap-2.5 text-xs text-brand-charcoal/80">
+                    <li className="flex items-start gap-2.5">
+                      <Lock size={15} className="mt-0.5 shrink-0 text-brand-green" />
+                      <span><strong className="text-brand-heading">Secure payment</strong> by Razorpay: UPI, cards, net banking and wallets</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <ShieldCheck size={15} className="mt-0.5 shrink-0 text-brand-green" />
+                      <span><strong className="text-brand-heading">GST tax invoice</strong> emailed and ready to download after payment</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <Phone size={15} className="mt-0.5 shrink-0 text-brand-green" />
+                      <span>
+                        <strong className="text-brand-heading">Need help?</strong> Call{" "}
+                        <a href={`tel:${CONTACT_PHONE_TEL}`} className="font-semibold text-brand-primary hover:underline">{CONTACT_PHONE_DISPLAY}</a>
+                      </span>
+                    </li>
+                  </ul>
                 </div>
               </aside>
 
