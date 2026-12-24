@@ -368,7 +368,7 @@ export function Navigation() {
 
       {/* Main Navbar Header */}
       <header
-        className="relative z-50 font-sans bg-brand-surface/95 backdrop-blur-md border-b border-brand-border shadow-xs"
+        className="relative z-50 font-sans bg-brand-surface border-b border-brand-border shadow-xs"
         onMouseLeave={() => setOpenMega(null)}
       >
         <div className="page-container flex h-[64px] sm:h-[72px] xl:h-[76px] items-center justify-between gap-1 max-[360px]:gap-1 sm:gap-3 xl:gap-5">

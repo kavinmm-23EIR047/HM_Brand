@@ -55,7 +55,7 @@ export function InvoiceModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`Tax invoice ${invoiceNumber}`}

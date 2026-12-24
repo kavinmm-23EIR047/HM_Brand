@@ -847,7 +847,7 @@ export default function CheckoutPage() {
             role="status"
             aria-live="polite"
             aria-busy={journey.stage !== "confirmed"}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1F1A17]/75 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1F1A17]/75 p-4"
           >
             <div className="w-full max-w-lg overflow-hidden border-2 border-[#1F1A17] bg-white shadow-2xl">
               <div className="bg-[#9E1830] px-5 py-3.5 text-center text-white">

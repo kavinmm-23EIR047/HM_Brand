@@ -4,7 +4,7 @@ export function SkeletonBlock({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`skeleton-shimmer animate-pulse rounded-xl bg-[#EAE1D3]/50 ${className}`}
+      className={`skeleton-shimmer rounded-lg bg-[#EDE6DA] ${className}`}
     />
   );
 }

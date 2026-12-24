@@ -539,30 +539,34 @@ h5 {
   }
 
   .skeleton {
-    @apply relative overflow-hidden rounded-lg bg-[#EAE1D3]/50;
+    @apply relative overflow-hidden rounded-lg bg-[#EDE6DA];
   }
 
   .skeleton-shimmer {
     position: relative;
     overflow: hidden;
-    background-color: rgba(245, 239, 227, 0.7);
+    background-color: #EDE6DA;
   }
 
   .skeleton-shimmer::after {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    inset: 0;
     transform: translateX(-100%);
+    will-change: transform;
     background-image: linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0) 0,
-      rgba(255, 255, 255, 0.5) 50%,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.45) 50%,
       rgba(255, 255, 255, 0) 100%
     );
-    animation: shimmer 1.8s infinite;
+    animation: shimmer 1.5s ease-in-out infinite;
     content: '';
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer::after {
+      animation: none;
+    }
   }
 }
 
