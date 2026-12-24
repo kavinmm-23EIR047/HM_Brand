@@ -441,23 +441,6 @@ function ChatbotWidgetContent({ compactLauncher, hideLauncherOnPhone }: { compac
           voice: true,
           mode: voiceMode,
           history: historyRef.current.slice(-8),
-          products: dbProducts.map((p) => ({
-            name: p.name,
-            slug: p.slug,
-            price: p.price,
-            image: p.image,
-            imageUrl: p.image,
-            images: p.images,
-            mrp: p.mrp,
-            category: p.category,
-            subCategory: p.subCategory,
-            inStock: p.inStock,
-            description: p.descriptionParagraphs?.join(' '),
-            note: p.tagline || p.category,
-            fragranceNotes: p.fragranceNotes,
-            rating: p.rating,
-            reviewCount: p.reviewCount,
-          })),
         }),
       });
       const data = await res.json();
@@ -481,7 +464,7 @@ function ChatbotWidgetContent({ compactLauncher, hideLauncherOnPhone }: { compac
 
       return { speech, lang: data.lang === 'ta-IN' ? 'ta-IN' : 'en-IN' };
     },
-    [dbProducts, voiceMode]
+    [voiceMode]
   );
 
   const voice = useVoiceAgent({ lang: recLang, muted: isMuted, ask: askAgent });
@@ -664,23 +647,6 @@ function ChatbotWidgetContent({ compactLauncher, hideLauncherOnPhone }: { compac
           history: messages.slice(-8).map((item) => ({
             role: item.sender === 'bot' ? 'assistant' : 'user',
             content: cleanCustomerText(item.text),
-          })),
-          products: dbProducts.map((p) => ({
-            name: p.name,
-            slug: p.slug,
-            price: p.price,
-            image: p.image,
-            imageUrl: p.image,
-            images: p.images,
-            mrp: p.mrp,
-            category: p.category,
-            subCategory: p.subCategory,
-            inStock: p.inStock,
-            description: p.descriptionParagraphs?.join(' '),
-            note: p.tagline || p.category,
-            fragranceNotes: p.fragranceNotes,
-            rating: p.rating,
-            reviewCount: p.reviewCount,
           })),
         }),
       });

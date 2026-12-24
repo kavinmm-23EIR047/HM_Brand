@@ -9,12 +9,13 @@ import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { useStore } from "@/components/store";
 import { AuthWelcomeMascot, type MascotAuthReaction } from "@/components/auth-welcome-mascot";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
 
 type AuthMode = "login" | "register";
 
 export function AuthForm({ mode }: { mode: AuthMode }) {
   const router = useRouter();
-  const { loginUser, registerUser, user } = useStore();
+  const { loginUser, loginWithGoogle, registerUser, user } = useStore();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -53,6 +54,25 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   };
 
   const authSwitchQuery = redirectTarget ? `?redirect=${encodeURIComponent(redirectTarget)}` : "";
+
+  const handleGoogleCredential = async (credential: string) => {
+    setError("");
+    setSuccess("");
+    setLoading(true);
+    const nextPath = getSafeRedirectTarget();
+    try {
+      const result = await loginWithGoogle(credential);
+      if (!result.success) {
+        setError(result.message || "Google sign-in failed. Please try again.");
+        return;
+      }
+      router.push(nextPath || (result.role === "ADMIN" ? "/admin" : "/account"));
+    } catch {
+      setError("Could not complete Google sign-in. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -357,6 +377,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                     </button>
                   </motion.form>
                 </AnimatePresence>
+
+                <GoogleSignInButton
+                  onCredential={handleGoogleCredential}
+                  onError={(message) => setError(message)}
+                  disabled={loading}
+                />
 
                 <div className="mt-7 border-t border-[#EAE1D3] pt-5 text-center text-xs sm:text-sm text-brand-slate">
                   {registering ? (

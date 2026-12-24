@@ -337,13 +337,15 @@ export async function searchProducts(options: {
     return a.hit.name.localeCompare(b.hit.name);
   });
 
-  // If hits are low (< 4), append similar products from matching categories
-  if (scored.length > 0 && scored.length < limit) {
+  // Autocomplete only: if hits are low (< 4), top up with similar products.
+  // Full search must return real matches only, or every query lists the whole catalogue.
+  const minSuggestions = Math.min(4, limit);
+  if (options.type === 'autocomplete' && scored.length > 0 && scored.length < minSuggestions) {
     const existingIds = new Set(scored.map((s) => s.hit.id));
     const matchingCategories = new Set(scored.flatMap((s) => s.hit.categories.map((c) => c.toLowerCase())));
 
     for (const p of products) {
-      if (scored.length >= limit) break;
+      if (scored.length >= minSuggestions) break;
       const hit = mapProductToHit(p);
       if (existingIds.has(hit.id)) continue;
 

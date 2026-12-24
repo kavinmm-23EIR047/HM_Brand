@@ -66,6 +66,7 @@ interface StoreContextType {
   user: UserProfile | null;
   token: string | null;
   loginUser: (email: string, password: string) => Promise<{ success: boolean; message?: string; role?: UserProfile["role"] }>;
+  loginWithGoogle: (credential: string) => Promise<{ success: boolean; message?: string; role?: UserProfile["role"] }>;
   registerUser: (fullName: string, email: string, password: string, phone?: string) => Promise<{ success: boolean; message?: string }>;
   updateUserProfile: (data: { fullName: string; email: string; phone?: string; currentPassword?: string; newPassword?: string }) => Promise<{ success: boolean; message?: string }>;
   logoutUser: () => void;
@@ -329,6 +330,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return { success: true, role: data.data.user.role };
     } catch (error: any) {
       return { success: false, message: "Network error. Please check server connection." };
+    }
+  };
+
+  const loginWithGoogle = async (credential: string) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/google`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credential }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        return { success: false, message: data.message || "Google sign-in failed." };
+      }
+
+      setToken(data.data.token);
+      setUser(data.data.user);
+      localStorage.setItem(AUTH_TOKEN_KEY, data.data.token);
+      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(data.data.user));
+      showNotification(`Welcome, ${data.data.user.fullName}!`);
+      return { success: true, role: data.data.user.role };
+    } catch {
+      return { success: false, message: "Network error during Google sign-in." };
     }
   };
 
@@ -747,6 +771,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         user,
         token,
         loginUser,
+        loginWithGoogle,
         registerUser,
         updateUserProfile,
         logoutUser,

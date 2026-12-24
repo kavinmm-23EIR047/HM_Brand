@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mapDbProductToProduct, type Product } from "@/lib/products";
+import { mapDbProductToProduct, parseProductDescription, type Product } from "@/lib/products";
+import { SHIPPING_CONFIG, isOver250KmFromCoimbatore } from "@/lib/shipping";
+import { INDIA_STATE_DISTRICTS } from "@/lib/india-districts";
 import {
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_TEL,
@@ -10,13 +12,24 @@ import {
 } from "@/lib/contact-info";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 interface ChatMessageInput {
   role: "user" | "assistant" | "system";
   content: string;
 }
 
+interface StoreCategory {
+  name: string;
+  tamilName: string;
+  slug: string;
+  icon: string;
+  link: string;
+}
+
 const BACKEND_API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1").replace(/\/$/, "");
+const CATALOG_TTL_MS = 60_000;
+const DEFAULT_AI_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
 
 function getCatalogProductImage(product: any): string | undefined {
   const candidates = [
@@ -28,228 +41,93 @@ function getCatalogProductImage(product: any): string | undefined {
   return candidates.find((url) => typeof url === 'string' && url && !/(?:brand_logo(?:_gold_transparent|_icon_transparent)|hm-brand-logo)/i.test(url));
 }
 
-// Static high-level context of HM Agarbattis website — zero runtime crawling latency
-const STORE_OVERVIEW = `HM Agarbattis & Fragrances, Peelamedu, Coimbatore, Tamil Nadu.
-Specialty: 100% natural flower agarbattis (charcoal-free, soot-free), pure Bhimseni camphor, herbal cup sambrani, dhoop sticks.
-Workshop & Office Address: ${CONTACT_ADDRESS}
-Contact Phone: ${CONTACT_PHONE_DISPLAY}
-WhatsApp Support: ${CONTACT_WHATSAPP_DISPLAY}
-Store Pages:
-- /shop: All Products catalog
-- /cart: Shopping cart (view added items, update quantities)
-- /checkout: Checkout & payment page (Cash on Delivery & Razorpay UPI/Cards/Netbanking)
-- /about: Workshop story & traditional craftsmanship in Coimbatore
-- /contact: Contact details, workshop address, WhatsApp support
-Ordering Process: Customers click "Add" on any product to put it in their cart, then open the cart and click "Proceed to Checkout" (/checkout) to enter their delivery address and place the order.`;
-
-const STORE_CATEGORIES = [
-  {
-    name: "Agarbatti",
-    tamilName: "அகர்பத்தி",
-    slug: "agarbatti",
-    desc: "₹12 முதல் ₹125 வரை 28+ மலர் மற்றும் லோபன் நறுமணங்கள்",
-    icon: "flower",
-    link: "/shop?category=Agarbatti",
-  },
-  {
-    name: "Camphor",
-    tamilName: "தூய கற்பூரம்",
-    slug: "camphor",
-    desc: "100% கறை படியாத சுத்தமான கற்பூரம் (₹12 - ₹185)",
-    icon: "camphor",
-    link: "/shop?category=Camphor",
-  },
-  {
-    name: "Dhoop Stick",
-    tamilName: "தூப் குச்சிகள்",
-    slug: "dhoop-stick",
-    desc: "Italian Mehak & Indian Bakhoor (₹120)",
-    icon: "leaf",
-    link: "/shop?category=Dhoop%20Stick",
-  },
-  {
-    name: "Havan Cups",
-    tamilName: "கப் சாம்பிராணி",
-    slug: "havan-cups",
-    desc: "தூய இயற்கை லோபன் ரெசின் கப்புகள் (₹125)",
-    icon: "camphor",
-    link: "/shop?category=Havan%20Cups",
-  },
-  {
-    name: "Family Pack",
-    tamilName: "10-இன்-1 குடும்பப் பொதி",
-    slug: "family-pack",
-    desc: "10 நறுமணங்கள் கொண்ட பிரத்யேக பேக் (₹100)",
-    icon: "pack",
-    link: "/shop?category=Family%20Pack",
-  },
-  {
-    name: "Pooja Essentials",
-    tamilName: "பூஜைப் பொருட்கள்",
-    slug: "pooja-essentials",
-    desc: "ஹோம கிட் & எலக்ட்ரிக் கற்பூர தனி மெஷின்",
-    icon: "pooja",
-    link: "/shop?category=Pooja%20Essentials",
-  },
-];
-
+// ── Live store data. Everything the assistant says about products comes from here. ──
 let cachedCatalog: Product[] = [];
 let lastCatalogFetch = 0;
+let cachedCategories: StoreCategory[] = [];
+let lastCategoryFetch = 0;
 
-const FALLBACK_CORE_CATALOG: Product[] = [
-  {
-    id: "prod-10-in-1",
-    slug: "10-in-1-family-pack",
-    name: "10-in-1 Aroma Family Pack",
-    category: "Family Pack",
-    price: 100,
-    mrp: "₹120",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-cup-sambrani",
-    slug: "cup-sambarani",
-    name: "Cup Sambrani",
-    category: "Havan Cups",
-    price: 125,
-    mrp: "₹140",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-rose",
-    slug: "rose",
-    name: "Rose",
-    category: "Agarbatti",
-    price: 75,
-    mrp: "₹85",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-jasmine-budget",
-    slug: "jasmine-budget-pack",
-    name: "Jasmine (Budget Pack)",
-    category: "Agarbatti",
-    price: 120,
-    mrp: "₹144",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-4in1-small",
-    slug: "4-in-1-aroma-family-pack-small",
-    name: "4-in-1 Aroma Family Pack (Small - 125gms)",
-    category: "Family Pack",
-    price: 110,
-    mrp: "₹130",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-4in1-big",
-    slug: "4-in-1-loban",
-    name: "4-in-1 Aroma Family Pack (Big - 250gms)",
-    category: "Family Pack",
-    price: 210,
-    mrp: "₹240",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-sandal",
-    slug: "sandal-wood",
-    name: "Sandalwood",
-    category: "Agarbatti",
-    price: 75,
-    mrp: "₹85",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-loban",
-    slug: "loban",
-    name: "Loban",
-    category: "Agarbatti",
-    price: 75,
-    mrp: "₹85",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-loban-budget",
-    slug: "loban-super-budget-pack",
-    name: "Loban (Super Budget Pack)",
-    category: "Agarbatti",
-    price: 120,
-    mrp: "₹144",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-camphor-12",
-    slug: "camphor",
-    name: "Camphor — ₹12 Pack",
-    category: "Camphor",
-    price: 12,
-    mrp: "₹15",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-camphor-55",
-    slug: "camphor-0896",
-    name: "Camphor — ₹55 Pack",
-    category: "Camphor",
-    price: 55,
-    mrp: "₹65",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-  {
-    id: "prod-italian-mehak",
-    slug: "italian-mehak",
-    name: "Italian Mehak",
-    category: "Dhoop Stick",
-    price: 120,
-    mrp: "₹140",
-    image: "/images/hm-brand-logo.png",
-    inStock: true,
-  } as Product,
-];
-
-async function getLiveCatalog(clientCatalog: unknown): Promise<Product[]> {
-  const now = Date.now();
-  if (Array.isArray(clientCatalog) && clientCatalog.length > 0) {
-    cachedCatalog = clientCatalog as Product[];
-    lastCatalogFetch = now;
-    return cachedCatalog;
-  }
-
-  if (cachedCatalog.length > 0 && now - lastCatalogFetch < 120_000) {
-    return cachedCatalog;
-  }
-
+async function fetchBackendList(path: string): Promise<any[] | null> {
   try {
-    const response = await fetch(`${BACKEND_API_URL}/products?limit=500`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(4000),
-    });
-    if (response.ok) {
-      const result = await response.json();
-      if (result?.success && Array.isArray(result.data) && result.data.length > 0) {
-        cachedCatalog = result.data.map((item: any) => mapDbProductToProduct(item));
-        lastCatalogFetch = now;
-        return cachedCatalog;
-      }
-    }
-  } catch {}
+    const response = await fetch(`${BACKEND_API_URL}${path}`, { cache: "no-store", signal: AbortSignal.timeout(6000) });
+    if (!response.ok) return null;
+    const result = await response.json();
+    return result?.success && Array.isArray(result.data) ? result.data : null;
+  } catch {
+    return null;
+  }
+}
 
-  if (cachedCatalog.length > 0) return cachedCatalog;
-  return Array.isArray(clientCatalog) && clientCatalog.length > 0
-    ? (clientCatalog as Product[])
-    : [];
+/** Keep only what the admin typed in the database, without the website's display copy. */
+function toCatalogProduct(row: any): Product {
+  const parsed = parseProductDescription(row.description);
+  return {
+    ...mapDbProductToProduct(row),
+    note: parsed.tagline || parsed.paragraphs[0] || row.shortDescription || "",
+    tagline: parsed.tagline,
+    descriptionParagraphs: parsed.paragraphs,
+    quantity: parsed.countSpec || row.shortDescription || "",
+    burnTime: parsed.burningTime,
+    dimensions: parsed.dimensions,
+    ingredients: parsed.ingredients,
+    whatsInside: parsed.whatsInside,
+    whyChoose: parsed.whyChoose,
+    fragranceNotes: undefined,
+    benefits: [],
+    howToUse: [],
+  };
+}
+
+// Always read from the backend: a product list sent by the browser could carry fake prices.
+async function getLiveCatalog(): Promise<Product[]> {
+  if (cachedCatalog.length > 0 && Date.now() - lastCatalogFetch < CATALOG_TTL_MS) return cachedCatalog;
+  const rows = await fetchBackendList("/products?limit=500");
+  if (rows) {
+    cachedCatalog = rows.map(toCatalogProduct);
+    lastCatalogFetch = Date.now();
+  }
+  return cachedCatalog;
+}
+
+function categoryIcon(name: string): string {
+  if (/camphor|havan|sambrani/i.test(name)) return "camphor";
+  if (/dhoop|cone|bakhoor/i.test(name)) return "leaf";
+  if (/pack|gift/i.test(name)) return "pack";
+  if (/pooja/i.test(name)) return "pooja";
+  return "flower";
+}
+
+/** Top-level categories that have at least one product. */
+async function getLiveCategories(catalog: Product[]): Promise<StoreCategory[]> {
+  if (cachedCategories.length === 0 || Date.now() - lastCategoryFetch >= CATALOG_TTL_MS) {
+    const rows = await fetchBackendList("/categories");
+    if (rows) {
+      cachedCategories = rows
+        .filter((row) => row?.name && !row.parentId)
+        .map((row) => ({
+          name: row.name,
+          tamilName: row.name,
+          slug: row.slug,
+          icon: categoryIcon(row.name),
+          link: `/shop?category=${encodeURIComponent(row.name)}`,
+        }));
+      lastCategoryFetch = Date.now();
+    }
+  }
+  const used = new Set(catalog.flatMap((p) => [p.category, ...(p.categoryLabels || [])]));
+  return cachedCategories.filter((category) => used.has(category.name));
+}
+
+const mrpOf = (p: Product) => Number(String(p.mrp || "").replace(/[^0-9.]/g, "")) || 0;
+const isSellable = (p: Product) => p.inStock !== false && Number(p.price) > 0;
+const savingOf = (p: Product) => (isSellable(p) && mrpOf(p) > Number(p.price) ? mrpOf(p) - Number(p.price) : 0);
+
+/** Products with a real discount or coupon in the database, biggest saving first. */
+function getOfferProducts(catalog: Product[]): Product[] {
+  return catalog
+    .filter((p) => isSellable(p) && (savingOf(p) > 0 || p.couponCode))
+    .sort((a, b) => savingOf(b) / (mrpOf(b) || 1) - savingOf(a) / (mrpOf(a) || 1))
+    .slice(0, 6);
 }
 
 // Spoken Tamil amounts, longest phrases first so "நூற்றைம்பது" wins over "நூறு".
@@ -327,6 +205,308 @@ function carryForwardPriceDirection(query: string, history: ChatMessageInput[]):
 
 const hasTamil = (s: string) => /[\u0B80-\u0BFF]/.test(s);
 
+// Tamil words -> the English spelling used in the database. A dictionary, not product data.
+const TAMIL_WORDS: Array<[RegExp, string]> = [
+  [/ரோஸ்|ரோஜா/, "rose"],
+  [/ஜாஸ்மின்|மல்லிகை|மல்லி/, "jasmine"],
+  [/லாவெண்டர்|லேவண்டர்/, "lavender"],
+  [/குளோரி|க்ளோரி/, "glory"],
+  [/கேவ்டா|கேவுடா|தாழம்பூ/, "kewda"],
+  [/கஸ்தூரி/, "kasturi"],
+  [/சந்தன|சாண்டல்/, "sandalwood"],
+  [/பஞ்ச\s*ருத்ரா/, "pancharudhra"],
+  [/ரியல்\s*ஸ்டோன்/, "real stone"],
+  [/மெஹக்|இட்டாலியன்/, "italian mehak"],
+  [/சாம்பிராணி|சாம்பிரானி/, "sambrani"],
+  [/லோபன்/, "loban"],
+  [/கற்பூர/, "camphor"],
+  [/ஏலக்காய்/, "cardamom"],
+  [/ஹோம/, "homam"],
+  [/தூப்|தூபம்/, "dhoop"],
+  [/அகர்பத்தி|அகர்பதி|ஊதுவத்தி/, "agarbatti"],
+  [/ஃபேமிலி\s*பேக்/, "family pack"],
+  [/பத்து\s*இன்\s*ஒன்/, "10-in-1"],
+  [/கிட்/, "kit"],
+];
+
+/** One spelling for words that customers and the catalog write in many ways. */
+function normalizeText(value: string): string {
+  let text = value.toLowerCase();
+  for (const [re, word] of TAMIL_WORDS) if (re.test(text)) text += ` ${word}`;
+  return text
+    .replace(/sam[bp]h?[ai]?ra+n[iy]/g, "sambrani")
+    .replace(/kar+p+(?:oor|or|ur)(?:am)?/g, "karpoor")
+    .replace(/agar?r?b?p?ath?t?h?i(?:s|es)?\b/g, "agarbatti")
+    .replace(/incense sticks?/g, "agarbatti")
+    .replace(/lavendar/g, "lavender")
+    .replace(/sandal\s*wood|\bsandal\b/g, "sandalwood")
+    .replace(/\b(?:homa|havan)\s+kit/g, "homam kit")
+    .replace(/(\d+)\s*-?\s*in\s*-?\s*(?:1|one)\b/g, "$1in1");
+}
+
+const SEARCH_STOP_WORDS = new Set([
+  "the", "a", "an", "is", "are", "for", "of", "in", "on", "to", "me", "my",
+  "show", "tell", "about", "what", "whats", "how", "why", "many", "much",
+  "price", "cost", "offer", "offers", "discount", "details", "detail", "info",
+  "explain", "use", "uses", "inside", "duration", "time", "unique", "uniqueness",
+  "this", "that", "please", "can", "you", "your", "hm", "brand", "product",
+  "products", "item", "items", "buy", "want", "need", "have", "has", "do",
+  "does", "available", "give", "list", "all", "any", "some", "good", "best", "which",
+  "under", "below", "above", "over", "than", "less", "more", "within", "rupees", "rupee", "rs", "it", "something", "anything", "option",
+  "full", "know", "like", "from", "there", "add", "cart", "stick", "sticks", "per", "stock", "with", "and", "or",
+]);
+
+function extractSearchTokens(query: string): string[] {
+  return normalizeText(query)
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .split(/[\s-]+/)
+    .map((t) => t.trim().replace(/^(\w{3,})s$/, "$1"))
+    .filter((t) => t.length >= 2 && !SEARCH_STOP_WORDS.has(t));
+}
+
+function rankProducts(query: string, catalog: Product[]): Product[] {
+  const tokens = [...new Set(extractSearchTokens(query))];
+  if (tokens.length === 0) return [];
+  return catalog
+    .map((product) => {
+      const name = normalizeText(`${product.name} ${product.slug.replace(/-/g, " ")}`);
+      const category = normalizeText([product.category, product.subCategory, ...(product.categoryLabels || [])].join(" "));
+      const details = normalizeText(product.description || "");
+      let score = 0;
+      let hits = 0;
+      for (const token of tokens) {
+        const points = name.includes(token) ? 25 : category.includes(token) ? 15 : details.includes(token) ? 5 : 0;
+        score += points;
+        if (points) hits += 1;
+      }
+      if (hits === tokens.length && tokens.length > 1) score += 30;
+      return { product, score };
+    })
+    .filter((entry) => entry.score >= 15)
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.product);
+}
+
+/** Misspelt names: use the shop's own typo-tolerant search. */
+async function searchBackend(query: string, catalog: Product[]): Promise<Product[]> {
+  const tokens = extractSearchTokens(query).filter((t) => t.length > 3);
+  if (tokens.length === 0) return [];
+  try {
+    const url = `${BACKEND_API_URL}/products/search?type=full&limit=4&q=${encodeURIComponent(tokens.join(" "))}`;
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    const data = await response.json();
+    const slugs: string[] = Array.isArray(data?.hits) ? data.hits.map((hit: any) => hit.slug) : [];
+    return slugs.map((slug) => catalog.find((p) => p.slug === slug)).filter((p): p is Product => Boolean(p));
+  } catch {
+    return [];
+  }
+}
+
+function findProductByName(query: string, catalog: Product[]): Product | null {
+  const clean = normalizeText(query);
+  const named = catalog.filter((p) => isSellable(p) && p.name.length > 2 && clean.includes(normalizeText(p.name)));
+  const longest = Math.max(0, ...named.map((p) => p.name.length));
+  const variants = named.filter((p) => p.name.length === longest);
+  if (variants.length === 0) {
+    const ranked = rankProducts(query, catalog.filter(isSellable));
+    return ranked.length === 1 ? ranked[0] : null;
+  }
+  // The same fragrance can exist as a standard box and a budget pack
+  return (
+    variants.find((p) => new RegExp(`\\b${Number(p.price)}\\b`).test(clean)) ||
+    variants.find((p) => /budget/.test(clean) && /budget/i.test(p.slug)) ||
+    [...variants].sort((a, b) => Number(a.price) - Number(b.price))[0]
+  );
+}
+
+/** "show camphor", "agarbatti under 100": a plain product list. Everything else is a question for the AI. */
+function findListRequest(query: string, catalog: Product[]) {
+  const { minPrice, maxPrice, minInclusive } = parsePriceFilter(query);
+  const hasPrice = minPrice !== null || maxPrice !== null;
+  if (!hasPrice && !/^\s*(?:show|list|browse)\b|காட்டு/i.test(query)) return null;
+
+  const sellable = catalog.filter(isSellable);
+  const words = query.replace(/₹?\s*\d+(?:\.\d+)?(?!\s*-?\s*in\b)/gi, " ");
+  const ranked = rankProducts(words, sellable);
+  // Named something we do not recognise ("gifts under 200"): the AI handles that better
+  if (ranked.length === 0 && extractSearchTokens(words).length > 0) return null;
+  const relevant = ranked.length > 0 ? ranked : sellable;
+  const matches = relevant.filter((p) => {
+    const price = Number(p.price);
+    if (minPrice !== null && (minInclusive ? price < minPrice : price <= minPrice)) return false;
+    return maxPrice === null || price <= maxPrice;
+  });
+  const byPrice = [...relevant].sort((a, b) => Number(a.price) - Number(b.price));
+  return { minPrice, maxPrice, matches: matches.slice(0, 6), cheapest: byPrice.slice(0, 3) };
+}
+
+function toCard(product: Product) {
+  return {
+    name: product.name,
+    slug: product.slug,
+    price: Number(product.price),
+    image: getCatalogProductImage(product),
+    images: product.images,
+    category: product.category || "",
+    note: savingOf(product) > 0 ? `MRP ₹${mrpOf(product)}, save ₹${savingOf(product)}` : product.note || product.category || "",
+  };
+}
+
+function speakList(items: Product[], tamil: boolean) {
+  const parts = items.map((p) => `${p.name} ₹${Number(p.price)}`);
+  if (parts.length <= 1) return parts.join("");
+  return `${parts.slice(0, -1).join(", ")} ${tamil ? "மற்றும்" : "and"} ${parts[parts.length - 1]}`;
+}
+
+/** Plain answer from the database row, used when the AI service is down. */
+function describeProduct(product: Product, tamil: boolean): string {
+  const price = Number(product.price);
+  const saving = savingOf(product);
+  const priceLine = price > 0
+    ? `${product.name}: ₹${price}${saving > 0 ? ` (MRP ₹${mrpOf(product)}, ${tamil ? "சேமிப்பு" : "you save"} ₹${saving})` : ""}`
+    : product.name;
+  const intro = product.descriptionParagraphs?.[0] || product.tagline || "";
+  const inside = (product.whatsInside || []).map((item) => item.split(/\s+[-–—]\s+/)[0]);
+  return [
+    priceLine + (product.inStock === false ? (tamil ? " (தற்போது இருப்பில் இல்லை)" : " (out of stock)") : ""),
+    intro,
+    inside.length ? `${tamil ? "இதில் உள்ளவை" : "What's inside"}: ${inside.join(", ")}.` : "",
+    product.burnTime ? `${tamil ? "எரியும் நேரம்" : "Burning time"}: ${product.burnTime}` : "",
+  ].filter(Boolean).join("\n\n");
+}
+
+// ── AI ──
+function parseAi(raw: string): { text: string; speech: string; products: string[] } | null {
+  try {
+    const j = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+    if (typeof j?.text !== "string" || !j.text.trim()) return null;
+    const clean = (value: string) => value.replace(/[*#_`]/g, "").trim();
+    const text = clean(j.text);
+    return {
+      text,
+      speech: typeof j.speech === "string" && j.speech.trim() ? clean(j.speech) : text,
+      products: Array.isArray(j.products) ? j.products.filter((v: unknown): v is string => typeof v === "string").slice(0, 4) : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Reject an answer that quotes a rupee amount that is not in the store data or the customer's message. */
+function hasOnlyKnownPrices(answer: string, catalog: Product[], context: string): boolean {
+  const amounts = [...answer.matchAll(/₹\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:rupees|ரூபாய்)/gi)]
+    .map((m) => Number((m[1] || m[2]).replace(/,/g, "")));
+  const known = new Set(catalog.flatMap((p) => [Number(p.price), mrpOf(p), savingOf(p)]));
+  const contextAmounts = new Set((context.match(/\d+(?:\.\d+)?/g) || []).map(Number));
+  return amounts.every((n) => known.has(n) || contextAmounts.has(n));
+}
+
+const modelPausedUntil = new Map<string, number>();
+
+/** Try the configured model, then the default one. A model that fails is skipped for 10 minutes. */
+async function callAi(messages: Array<{ role: string; content: string }>): Promise<string | null> {
+  const key = process.env.NVIDIA_API_KEY || process.env.NVIDIA_NIM_API_KEY;
+  if (!key) return null;
+  const configured = process.env.NVIDIA_MODEL?.trim() || DEFAULT_AI_MODEL;
+  for (const model of new Set([configured, DEFAULT_AI_MODEL])) {
+    if ((modelPausedUntil.get(model) || 0) > Date.now()) continue;
+    const isLast = model === DEFAULT_AI_MODEL;
+    try {
+      const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: 0.2,
+          max_tokens: 900,
+          response_format: { type: "json_object" },
+          ...(model.includes("nemotron") ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+        }),
+        signal: AbortSignal.timeout(isLast ? 14000 : 7000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const content = (await res.json())?.choices?.[0]?.message?.content;
+      if (typeof content === "string" && content.trim()) return content;
+      throw new Error("empty answer");
+    } catch (err) {
+      console.warn(`[Chat API] ${model} failed:`, err instanceof Error ? err.message : err);
+      if (!isLast) modelPausedUntil.set(model, Date.now() + 10 * 60_000);
+    }
+  }
+  return null;
+}
+
+/** Delivery charge questions use the checkout's own rule, never the AI. */
+function answerDeliveryCharge(query: string, tamil: boolean): string | null {
+  if (!SHIPPING_CONFIG.enabled) return null;
+  if (!/deliver|shipping|courier|டெலிவரி|கூரியர்/i.test(query)) return null;
+  if (!/charge|cost|fees?\b|how much|free|price|₹|rupee|எவ்வளவு|கட்டண|சார்ஜ்|இலவச/i.test(query)) return null;
+  const { standardFee, extendedFee } = SHIPPING_CONFIG;
+  const clean = query.toLowerCase();
+  const pincode = clean.match(/\b[1-9]\d{5}\b/)?.[0];
+  let place = pincode || "";
+  let fee = pincode ? (isOver250KmFromCoimbatore({ pincode }) ? extendedFee : standardFee) : 0;
+  for (const [state, districts] of Object.entries(INDIA_STATE_DISTRICTS)) {
+    const district = !place && districts.find((d) => new RegExp(`\\b${d.toLowerCase().replace(/[^a-z ]/g, ".")}\\b`).test(clean));
+    if (district) {
+      place = district;
+      fee = isOver250KmFromCoimbatore({ city: district, state }) ? extendedFee : standardFee;
+    }
+  }
+  if (place) return tamil ? `${place}-க்கு டெலிவரி கட்டணம் ₹${fee}.` : `Delivery to ${place} is ₹${fee}.`;
+  return tamil
+    ? `கோயம்புத்தூரிலிருந்து 250 கி.மீ.க்குள் டெலிவரி கட்டணம் ₹${standardFee}. அதற்கு மேல் ₹${extendedFee}.`
+    : `Delivery is ₹${standardFee} within 250 km of Coimbatore and ₹${extendedFee} beyond that. The exact charge shows at checkout once you choose your district.`;
+}
+
+function buildSystemPrompt(catalog: Product[], relevant: Product[], categories: StoreCategory[], tamil: boolean, voice: boolean): string {
+  const priceText = (p: Product) => (Number(p.price) > 0 ? `₹${Number(p.price)}` : "price not listed");
+  const list = catalog
+    .map((p) => `${p.slug} | ${p.name} | ${[...new Set([...(p.categoryLabels || []), p.subCategory].filter(Boolean))].join(", ")} | ${priceText(p)}${savingOf(p) ? ` (MRP ₹${mrpOf(p)})` : ""}${p.inStock === false ? " | out of stock" : ""}`)
+    .join("\n");
+  const details = relevant
+    .map((p) => `### ${p.name} (${p.slug}), ${priceText(p)}${savingOf(p) ? `, MRP ₹${mrpOf(p)}, saves ₹${savingOf(p)}` : ""}${p.couponCode ? `, coupon ${p.couponCode}` : ""}\n${(p.description || "").slice(0, 2500)}`)
+    .join("\n\n");
+  // Same fragrance sold in two packs: spell out both prices so neither is left out
+  const names = [...new Set(relevant.map((p) => p.name))];
+  const variants = names
+    .map((name) => catalog.filter((p) => p.name === name && isSellable(p)))
+    .filter((group) => group.length > 1)
+    .map((group) => `${group[0].name} comes in ${group.length} packs: ${group.map((p) => `${p.subCategory || p.category} ${priceText(p)}`).join(", ")}. Mention each price.`)
+    .join("\n");
+  const delivery = SHIPPING_CONFIG.enabled
+    ? `Delivery is ₹${SHIPPING_CONFIG.standardFee} within about 250 km of Coimbatore and ₹${SHIPPING_CONFIG.extendedFee} beyond that. Do not say which one applies to a place; the exact charge is shown at checkout.`
+    : "The exact total is shown at checkout.";
+
+  return `You are the shop assistant for HM Brand, an incense and pooja products workshop in Coimbatore, Tamil Nadu.
+
+STORE
+Address: ${CONTACT_ADDRESS}. Phone: ${CONTACT_PHONE_DISPLAY}. WhatsApp: ${CONTACT_WHATSAPP_DISPLAY}.
+${delivery} Payment: Cash on Delivery, or UPI, cards and netbanking online.
+To order: add products to the cart, open the cart, then go to checkout.
+Categories: ${categories.map((c) => c.name).join(", ")}.
+
+ALL PRODUCTS (slug | name | categories | price)
+${list}
+
+${details ? `FULL DETAILS OF THE PRODUCTS THE CUSTOMER MAY MEAN\n${details}\n\n${variants}` : ""}
+
+RULES
+- Use only the facts above. If something is not there, say you are not sure and suggest WhatsApp. Never guess prices, contents, offers, delivery dates, or health effects.
+- Answer exactly what was asked, starting with the answer. Do not repeat the question.
+- If asked to explain a product: say what it is, list what is inside if known, and give the price, in 2 to 4 sentences.
+- Some fragrances come as a standard box and a budget pack with the same name. If the customer does not say which, give both prices.
+- If the customer corrects you, apologise in a few words and answer the real question.
+- You cannot add to the cart yourself. The customer can say "add" and the product name.
+- Write prices as ₹ and digits. No markdown, bullets, or emojis.
+- ${tamil ? "Reply in short, simple spoken Tamil, in Tamil script. Keep product, fragrance and item names in English letters, exactly as written above. Example: இந்த kit-ல் Slokam Card, Coconut Shells இருக்கு. விலை ₹299." : "Reply in simple, friendly English."}
+- ${voice ? "This is a phone call: at most 2 short sentences and 3 products, then one short question." : "This is a text chat: keep it short and easy to read."}
+
+Return ONLY JSON: {"text": "answer", "speech": "same answer for reading aloud", "products": ["slug"]}
+"products" lists the slugs you talked about, most relevant first, at most ${voice ? 3 : 4}. Use [] if none.`;
+}
+
 // Detect Cart and Checkout navigation queries (including Tamil STT variations)
 function checkCartOrCheckoutIntent(query: string) {
   const clean = query.toLowerCase();
@@ -337,7 +517,7 @@ function checkCartOrCheckoutIntent(query: string) {
     /ஆட்டோ\s*கார்ட்|ஆட்டோகார்ட்|ஆட்டோ\s*கார்டு|ஆட்டோக்காரன்|கார்ட்டில்\s*சேர்|கார்ட்ல\s*போடு|கார்ட்டில்\s*சேர்க்க/i.test(clean);
 
   const isCheckout =
-    /\b(checkout|check\s*out|order\s*page|buy\s*now|pay)\b/i.test(clean) ||
+    /\b(checkout|check\s*out|order\s*page|buy\s*now)\b/i.test(clean) ||
     /செக்\s*அவுட்|செக்அவுட்|செக்\s*அவுட்டு|கார்ப்\s*பேச்சு|கார்ட்\s*பேச்சு|ஆர்டர்\s*பேச்சு|ஆர்டர்\s*பேஜ்|எப்படி\s*ஆர்டர்\s*பண்றது|செக்\s*அவுட்\s*பேச்சுக்கு/i.test(clean);
 
   const isCart =
@@ -377,53 +557,6 @@ function checkOffersIntent(query: string): boolean {
   );
 }
 
-// Detect in-stock availability questions (e.g. "இருக்கிற அகர்பத்தி இருக்கா")
-function checkInStockIntent(query: string): boolean {
-  const clean = query.toLowerCase();
-  return (
-    /\b(available|in\s*stock|do\s*you\s*have|is\s*there|ready\s*to\s*ship)\b/i.test(clean) ||
-    /இருக்கா|இருக்கிறதா|இருப்பு\s*இருக்கா|கிடைக்குமா|இருக்கிற\s*அகர்பத்தி|ஸ்டாக்\s*இருக்கா|பொருட்கள்\s*இருக்கா/i.test(clean)
-  );
-}
-
-// "Which is best / what do you recommend / why / difference" — needs a real answer, not a list dump
-function checkAdviceIntent(query: string): boolean {
-  const clean = query.toLowerCase();
-  return (
-    /\b(best|which|recommend|suggest|favou?rite|popular|top|good\s+for|difference|compare|vs|explain|why|how\s+(?:long|to\s+use|many|much))\b/i.test(clean) ||
-    /பெஸ்ட்|சிறந்த|எது|எந்த|நல்ல(?:து)?|பிடித்த|பிரபல|ரெக்கமெண்ட்|பரிந்துரை|வித்தியாசம்|ஏன்|எப்படி|வச்சிருக்கீங்க|வைத்திருக்கிறீர்கள்|என்னன்னு/i.test(clean)
-  );
-}
-
-// "That's not what I asked" — the customer is correcting the previous answer
-function checkCorrectionIntent(query: string): boolean {
-  const clean = query.toLowerCase();
-  return (
-    /\b(i\s+asked|i\s+said|i\s+meant|not\s+what\s+i|i\s+didn'?t\s+ask|wrong\s+(?:answer|product)|that'?s\s+not)\b/i.test(clean) ||
-    /நான்\s*கேட்டது|கேட்கல|கேக்கல|கேட்கவில்லை|தப்பு|அது\s*இல்ல|என்ன\s*பேசுற|புரியல/i.test(clean)
-  );
-}
-
-const FLORAL_QUERY = /flower|floral|பிளவர்|ஃப்ளவர்|ப்ளவர்|மலர்|பூ\s*வாசனை|(?:^|\s)பூ(?:\s|$)/i;
-const FLORAL_PRODUCT = /rose|jasmine|mallig|lavender|kewda|mogra|champa|lotus|lily|flower|floral|ரோஜா|மல்லிகை/i;
-
-// Spoken / Tamil names for products, used for "add Rose" / "ரோஜா சேர்"
-const PRODUCT_ALIASES: Array<[RegExp, RegExp]> = [
-  [/rose/i, /rose|ரோஸ்|ரோஜா/i],
-  [/jasmine/i, /jasmine|ஜாஸ்மின்|மல்லிகை|மல்லி/i],
-  [/lavender/i, /lavender|லாவெண்டர்|லேவண்டர்/i],
-  [/glory/i, /glory|குளோரி|க்ளோரி/i],
-  [/kewda/i, /kewda|கேவ்டா|கேவுடா|தாழம்பூ/i],
-  [/kasturi/i, /kasturi|கஸ்தூரி/i],
-  [/sandal/i, /sandal|chandan|சந்தன|சாண்டல்/i],
-  [/pancharudhra/i, /pancharudhra|பஞ்ச\s*ருத்ரா/i],
-  [/real\s*stone/i, /real\s*stone|ரியல்\s*ஸ்டோன்/i],
-  [/italian\s*mehak/i, /mehak|மெஹக்|இட்டாலியன்/i],
-  [/cup\s*sambrani/i, /cup\s*sambrani|கப்\s*சாம்பிராணி/i],
-  [/homam/i, /homam|ஹோமம்/i],
-  [/10-in-1/i, /10\s*in\s*1|ten\s*in\s*one|பத்து\s*இன்\s*ஒன்|ஃபேமிலி\s*பேக்|family\s*pack/i],
-];
-
 function checkAddByNameIntent(query: string): boolean {
   return /\badd\b|\bput\b.*\bcart\b|சேர்|போடு|கார்ட்/i.test(query);
 }
@@ -431,64 +564,6 @@ function checkAddByNameIntent(query: string): boolean {
 // "yes" / "ஆமா" / "சரி" after the agent offered to add a product
 function checkYesIntent(query: string): boolean {
   return /^\s*(?:yes|yeah|yep|ok(?:ay)?|sure|please|add\s+it|go\s+ahead)\b|^\s*(?:ஆமா|ஆமாம்|ஆம்|சரி|ஓகே|சேர்|போடு)/i.test(query);
-}
-
-function findProductByName(query: string, catalog: Product[]): Product | null {
-  const clean = query.toLowerCase();
-  const inStock = catalog.filter((p) => p.inStock !== false);
-  const direct = inStock
-    .filter((p) => p.name && p.name.length > 2 && clean.includes(p.name.toLowerCase()))
-    .sort((a, b) => b.name.length - a.name.length)[0];
-  if (direct) return direct;
-  for (const [nameRe, spokenRe] of PRODUCT_ALIASES) {
-    if (!spokenRe.test(clean)) continue;
-    const hit = inStock.find((p) => nameRe.test(`${p.name} ${p.slug}`));
-    if (hit) return hit;
-  }
-  return null;
-}
-
-function byBest(a: Product, b: Product) {
-  return (Number(b.rating) || 0) - (Number(a.rating) || 0) || (Number(b.reviewCount) || 0) - (Number(a.reviewCount) || 0);
-}
-
-function toCard(product: Product) {
-  return {
-    name: product.name,
-    slug: product.slug,
-    price: Number(product.price),
-    image: getCatalogProductImage(product),
-    images: product.images,
-    category: product.category || "Agarbatti",
-    note: product.note || product.category || "",
-  };
-}
-
-// "Rose ₹75, Jasmine ₹120 and Glory ₹75" — what the agent actually says on the call
-function speakList(items: Product[], tamil: boolean) {
-  const parts = items.map((p) => `${p.name} ₹${Number(p.price)}`);
-  if (parts.length <= 1) return parts.join("");
-  return `${parts.slice(0, -1).join(", ")} ${tamil ? "மற்றும்" : "and"} ${parts[parts.length - 1]}`;
-}
-
-// Filter and order top offer / budget pack items
-function getOfferProducts(catalog: Product[]): Product[] {
-  const flagship = catalog.filter((p) => /10-in-1/i.test(p.slug || p.name));
-  const familyCombos = catalog.filter((p) => /4-in-1/i.test(p.slug || p.name));
-  const budgetPacks = catalog.filter((p) => /budget/i.test(p.slug || p.name));
-  const standardValue = catalog.filter((p) => Number(p.price) === 75);
-
-  const combined = [...flagship, ...familyCombos, ...budgetPacks, ...standardValue];
-  const seen = new Set<string>();
-  const unique: Product[] = [];
-  for (const item of combined) {
-    if (!seen.has(item.slug)) {
-      seen.add(item.slug);
-      unique.push(item);
-    }
-  }
-
-  return unique.slice(0, 6);
 }
 
 // Detect request for company / brand details
@@ -504,275 +579,61 @@ function checkBrandDetailsIntent(query: string): boolean {
   );
 }
 
-function findCatalogMatches(query: string, catalog: Product[]) {
-  const { minPrice, maxPrice, minInclusive } = parsePriceFilter(query);
-  const clean = query.toLowerCase();
-
-  // If user is explicitly asking about company details, contact, or says "not products", never return catalog matches
-  const isAboutOrCompany = checkBrandDetailsIntent(clean) || checkContactIntent(clean);
-  const isNegativeProduct =
-    /\b(not\s+(?:the\s+)?products?|no\s+products?|don'?t\s+show\s+products?|without\s+products?)\b/i.test(clean) ||
-    /தயாரிப்புகள்\s*வேண்டாம்|பொருட்கள்\s*வேண்டாம்|ப்ராடக்ட்\s*இல்ல/i.test(clean);
-  if (isAboutOrCompany || isNegativeProduct) return null;
-
-  const isSingleRequested =
-    /ஒரே\s*ஒரு|ஒன்று\s*மட்டும்|ஒத்த|ஒரு\s*அகர்பத்தி|ஒரு\s*பொருள்|ஒரு\s*ப்ராடக்ட்|ஒரே\s*ப்ராடக்ட்|ஒரே\s*ஒரு\s*அகர்பத்தி|ஒரே\s*ஒரு\s*பொருள்|only\s*one|just\s*one|single\s*one|single\s*product|top\s*1\b/i.test(clean);
-  const limit = isSingleRequested ? 1 : 6;
-
-  const category =
-    /agarbatt|agarpath|agrabatt|agarbathi|incense|bathi|bathis|ஊதுவத்தி|அகர்பத்தி|அகர்பதி/i.test(clean)
-      ? "agarbatti"
-      : /camphor|campor|karpoor|karpur|bhimseni|கற்பூரம்|பச்சை\s*கற்பூரம்/i.test(clean)
-      ? "camphor"
-      : /sambrani|samprani|sambhrani|sambirani|sambrany|samprany|loban|சாம்பிராணி|லோபன்|ஹவன்\s*கப்|havan\s*cup|cup\s*sambrani|cup\s*samprani/i.test(clean)
-      ? "sambrani"
-      : /dhoop|dhup|தூப்|தூபம்/i.test(clean)
-      ? "dhoop"
-      : "";
-
-  // Check specific popular fragrances in Tamil / English
-  const specificFragrance =
-    /rose|ரோஸ்|ரோஜா/i.test(clean) ? "rose"
-    : /sandal|சந்தனம்|chandan/i.test(clean) ? "sandal"
-    : /sambrani|samprani|sambhrani|sambirani|sambrany|samprany|loban|சாம்பிராணி|லோபன்/i.test(clean) ? "sambrani"
-    : /camphor|கற்பூரம்|பச்சை\s*கற்பூரம்|bhimseni/i.test(clean) ? "camphor"
-    : /lavender|லாவெண்டர்/i.test(clean) ? "lavender"
-    : /jasmine|மல்லிகை|மல்லி/i.test(clean) ? "jasmine"
-    : /glory|குளோரி/i.test(clean) ? "glory"
-    : /kewda|கேவ்டா/i.test(clean) ? "kewda"
-    : /kasturi|கஸ்தூரி/i.test(clean) ? "kasturi"
-    : "";
-
-  // Only explicit "show me / list" words count — "சொல்லு" (tell me) and "பார்" are questions, not list requests
-  const isShowcase =
-    /\b(show|showcase|list|products?|items?|catalog(?:ue)?|range)\b/i.test(clean) ||
-    /ஷோகேஸ்|காட்டு|ப்ராடக்ட்ஸ்|அகர்பத்திசும்|வரிசை/i.test(clean);
-  const wantsFloral = FLORAL_QUERY.test(clean);
-  const wantsBest = /\b(best|top|popular|favou?rite)\b|பெஸ்ட்|சிறந்த|பிரபல/i.test(clean);
-
-  if (minPrice === null && maxPrice === null && !category && !specificFragrance && !wantsFloral && !isShowcase && !isSingleRequested) return null;
-
-  const fits = (product: Product) => {
-    if (product.inStock === false || !Number.isFinite(Number(product.price))) return false;
-
-    const searchable = `${product.name || ""} ${product.category || ""} ${(product.categoryLabels || []).join(" ")} ${product.subCategory || ""} ${(product.fragranceNotes || []).join(" ")} ${product.note || ""}`.toLowerCase();
-
-    if (specificFragrance) {
-      if (searchable.includes(specificFragrance)) return true;
-      if (specificFragrance === "rose" && /rose|ரோஜா/.test(searchable)) return true;
-      if (specificFragrance === "sandal" && /sandal|chandan|சந்தனம்/.test(searchable)) return true;
-      if (specificFragrance === "sambrani" && /sambrani|samprani|loban|சாம்பிராணி|havan/i.test(searchable)) return true;
-      if (specificFragrance === "camphor" && /camphor|bhimseni|கற்பூரம்/.test(searchable)) return true;
-      return false;
-    }
-
-    if (category) {
-      if (category === "agarbatti") return /agarbatti|incense|bathi/i.test(searchable);
-      if (category === "camphor") return /camphor/i.test(searchable);
-      if (category === "sambrani") return /sambrani|samprani|sambhrani|loban|havan/i.test(searchable);
-      if (category === "dhoop") return /dhoop/i.test(searchable);
-    }
-
-    if (wantsFloral) return FLORAL_PRODUCT.test(searchable);
-
-    return true;
-  };
-  const inBudget = (product: Product) =>
-    !(minPrice !== null && (minInclusive ? Number(product.price) < minPrice : Number(product.price) <= minPrice)) &&
-    !(maxPrice !== null && Number(product.price) > maxPrice);
-
-  const relevant = catalog.filter(fits);
-  const matches = relevant.filter(inBudget);
-  if (wantsBest) matches.sort(byBest);
-  // Nothing in the budget: offer the cheapest real options instead of something random
-  const cheapest = maxPrice !== null && matches.length === 0
-    ? [...relevant].sort((a, b) => Number(a.price) - Number(b.price)).slice(0, 3)
-    : [];
-
-  return { minPrice, maxPrice, category, specificFragrance, wantsFloral, wantsBest, isSingleRequested, matches: matches.slice(0, limit), cheapest };
-}
-
-function parseAi(raw: string): { text: string; speech: string; products: string[] } | null {
-  const slugsFrom = (value: unknown) =>
-    Array.isArray(value) ? value.filter((v): v is string => typeof v === "string").slice(0, 4) : [];
-  try {
-    const cleaned = raw.replace(/```json|```/g, "").trim();
-    const j = JSON.parse(cleaned.slice(cleaned.indexOf("{"), cleaned.lastIndexOf("}") + 1));
-    if (j && typeof j.text === "string" && j.text.trim()) {
-      const text = j.text.trim();
-      const speech = typeof j.speech === "string" && j.speech.trim() ? j.speech.trim() : text;
-      return { text, speech, products: slugsFrom(j.products) };
-    }
-  } catch {
-    const textMatch = raw.match(/"text"\s*:\s*"([^"]+)"/);
-    const speechMatch = raw.match(/"speech"\s*:\s*"([^"]+)"/);
-    if (textMatch) {
-      return {
-        text: textMatch[1].trim(),
-        speech: speechMatch ? speechMatch[1].trim() : textMatch[1].trim(),
-        products: [],
-      };
-    }
-  }
-  return null;
-}
-
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { message, query, hint = "", history = [], voice = false } = body;
-    const isTamilRequest = body.mode === "ta" || hasTamil(message || "") || hasTamil(query || "");
+    const { message, query, hint, voice = false } = body;
+    const trimmed = (typeof message === "string" ? message : typeof query === "string" ? query : "").trim().slice(0, 600);
+    const history: ChatMessageInput[] = (Array.isArray(body.history) ? body.history : [])
+      .filter((m: any) => (m?.role === "user" || m?.role === "assistant") && typeof m.content === "string" && m.content.trim())
+      .slice(-8)
+      .map((m: any) => ({ role: m.role, content: m.content.slice(0, 1200) }));
+    // The widget may already have put the current message in the history
+    if (history.at(-1)?.role === "user" && history.at(-1)?.content.trim() === trimmed) history.pop();
 
-    const trimmed = (typeof message === "string" ? message : typeof query === "string" ? query : "").trim();
-    const localQuery = `${trimmed} ${hint}`.trim();
-    const products = await getLiveCatalog(body.products);
-    const catalogQueryText = carryForwardPriceDirection(localQuery, Array.isArray(history) ? history : []);
-
+    const isTamilRequest = body.mode === "ta" || hasTamil(trimmed);
     const lang = isTamilRequest ? "ta-IN" : "en-IN";
-    const nvidiaKey = process.env.NVIDIA_API_KEY || process.env.NVIDIA_NIM_API_KEY;
+    // The hint is the widget's English guess for Tamil speech; for English text it only adds noise
+    const localQuery = isTamilRequest && typeof hint === "string" ? `${trimmed} ${hint.slice(0, 100)}` : trimmed;
 
-    // ─────────────────────────────────────────────────────────────
-    // AI answer: the model reads the whole catalog, answers the actual
-    // question, and returns the slugs of the products it talked about
-    // so the cards always match what was said.
-    // ─────────────────────────────────────────────────────────────
-    const askAi = async (): Promise<NextResponse | null> => {
-      if (!nvidiaKey || !trimmed) return null;
-      try {
-        const inStock = products.filter((p) => p.inStock !== false && Number.isFinite(Number(p.price)));
-        const compactCatalog = inStock.slice(0, 80).map((p) => ({
-          slug: p.slug,
-          name: p.name,
-          price: Number(p.price),
-          category: p.category,
-          notes: (p.fragranceNotes || []).join(", ") || p.note || undefined,
-          rating: p.rating || undefined,
-        }));
-        const hinted = findCatalogMatches(catalogQueryText, products);
-        const hintList = hinted?.matches.length ? hinted.matches : hinted?.cheapest || [];
-        const cheapestOverall = [...inStock].sort((x, y) => Number(x.price) - Number(y.price))[0];
+    const products = await getLiveCatalog();
+    const categories = await getLiveCategories(products);
+    const cartOptions = [
+      { label: isTamilRequest ? "கார்ட்டை திற" : "Open cart", value: "cart" },
+      { label: isTamilRequest ? "செக் அவுட்" : "Checkout", value: "go_to_checkout" },
+    ];
+    const categoryOptions = categories.slice(0, 4).map((c) => ({ label: c.name, value: `show ${c.name}` }));
+    const respond = (reply: string, source: string, cards: Product[] = [], extra: Record<string, unknown> = {}) =>
+      NextResponse.json({
+        success: true,
+        reply,
+        speech: reply,
+        lang,
+        matchedProducts: cards.filter(isSellable).map(toCard),
+        suggestedOptions: cards.length ? cartOptions : [],
+        source,
+        ...extra,
+      });
 
-        const style = isTamilRequest
-          ? "Reply in simple, spoken Tamil (Tamil script), the way a friendly shop assistant talks. Product names may stay in English."
-          : "Reply in simple, friendly spoken English.";
-        const callStyle = voice
-          ? "You are on a live PHONE CALL. Talk like a person: answer the exact question first in 1-2 short sentences, say product names with prices out loud (at most 3), then ask ONE short follow-up question such as which one to add to the cart."
-          : "This is a text chat. Answer the exact question in 1-2 short sentences, then offer one helpful next step.";
+    if (!trimmed) {
+      return respond(isTamilRequest ? "எந்த பொருள் பற்றி தெரிய வேண்டும்?" : "Which product would you like to know about?", "empty", [], { suggestedOptions: categoryOptions });
+    }
 
-        const system = `You are HM Brand's customer assistant for handmade agarbatti, pure camphor, cup sambrani and dhoop from Coimbatore, Tamil Nadu.
-Store context: ${STORE_OVERVIEW}
-Full in-stock catalog (only these exist): ${JSON.stringify(compactCatalog)}
-${hintList.length ? `Products that match the customer's words: ${hintList.map((p) => `${p.name} (₹${Number(p.price)})`).join(", ")}` : ""}
-${cheapestOverall ? `Cheapest product: ${cheapestOverall.name} at ₹${Number(cheapestOverall.price)}.` : ""}
-
-${style}
-${callStyle}
-Rules:
-- Answer what was asked. If they ask "which is best", give your pick and one reason. If they correct you ("I asked..."), apologise briefly and answer their real question.
-- If they ask for a price below what we sell, say so honestly and name the cheapest real options.
-- "Flower" fragrances are products like Rose, Jasmine, Lavender, Kewda. Never invent products, prices, offers, policies or delivery fees.
-- You cannot add items to the cart or place orders yourself. Never say you added something; ask which product they want, by name.
-- Never repeat or quote the customer's question back to them. Start directly with the answer.
-- Write every price as ₹ followed by digits (₹75), in both "text" and "speech". Never spell prices out in words.
-- No emojis, bullets, markdown or symbols other than ₹.
-Return ONLY valid JSON: {"text": "...", "speech": "...", "products": ["slug", ...]}
-"products" = slugs (from the catalog) of the products you mentioned, most relevant first, at most ${voice ? 3 : 4}; use [] when no product is relevant.`;
-
-        const messages = [
-          { role: "system", content: system },
-          ...history.slice(-6).map((m: ChatMessageInput) => ({
-            role: m.role === "assistant" ? "assistant" : "user",
-            content: m.content,
-          })),
-          { role: "user", content: trimmed },
-        ];
-
-        const nvidiaModel = process.env.NVIDIA_MODEL || "minimaxai/minimax-m3.1-flash";
-        const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${nvidiaKey}`,
-          },
-          body: JSON.stringify({
-            model: nvidiaModel,
-            messages,
-            temperature: 0.4,
-            max_tokens: 800,
-            response_format: { type: "json_object" },
-          }),
-          signal: AbortSignal.timeout(10000),
-        });
-        if (!res.ok) return null;
-
-        const data = await res.json();
-        const raw = data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning_content || "";
-        const parsed = parseAi(raw);
-        if (!parsed) return null;
-
-        const chosen = parsed.products
-          .map((slug) => inStock.find((p) => p.slug === slug))
-          .filter((p): p is Product => Boolean(p));
-
-        return NextResponse.json({
-          success: true,
-          reply: parsed.text,
-          speech: parsed.speech,
-          lang,
-          matchedProducts: chosen.map(toCard),
-          suggestedOptions: chosen.length
-            ? [
-                { label: isTamilRequest ? "🛒 கார்ட்டை திற" : "🛒 Open Cart", value: "cart" },
-                { label: isTamilRequest ? "💳 செக் அவுட் செல்லவும்" : "💳 Checkout", value: "go_to_checkout" },
-              ]
-            : [],
-          source: "nvidia-ai",
-        });
-      } catch (err) {
-        console.warn("[Chat API] NVIDIA call failed:", err);
-        return null;
-      }
-    };
-
-    // ─────────────────────────────────────────────────────────────
-    // 0. "Add Rose" / "ரோஜா சேர்" — add a named product straight to the cart
-    // ─────────────────────────────────────────────────────────────
-    const lastAssistant = [...(Array.isArray(history) ? history : [])]
-      .reverse()
-      .find((m: ChatMessageInput) => m.role === "assistant" && typeof m.content === "string");
-    const offeredToAdd = Boolean(lastAssistant && /add|சேர்/i.test(lastAssistant.content));
-    if (checkAddByNameIntent(localQuery) || (offeredToAdd && checkYesIntent(trimmed))) {
-      // A named product wins; otherwise "yes" means the single product the agent just offered
-      const named = findProductByName(localQuery, products);
-      const offered = !named && lastAssistant
-        ? products.filter((p) => p.inStock !== false && p.name && lastAssistant.content.toLowerCase().includes(p.name.toLowerCase()))
-        : [];
-      const product = named || (offered.length === 1 ? offered[0] : null);
+    // 1. "Add Rose", or "yes" after the assistant offered one product
+    const lastAssistant = [...history].reverse().find((m) => m.role === "assistant");
+    const offeredToAdd = Boolean(lastAssistant && /\badd\b|சேர்/i.test(lastAssistant.content));
+    if (checkAddByNameIntent(trimmed) || (offeredToAdd && checkYesIntent(trimmed))) {
+      const product = findProductByName(localQuery, products) || (lastAssistant ? findProductByName(lastAssistant.content, products) : null);
       if (product) {
         const reply = isTamilRequest
           ? `${product.name} (₹${Number(product.price)}) கார்ட்டில் சேர்த்துவிட்டேன். வேறு ஏதாவது வேண்டுமா?`
           : `Done, I've added ${product.name} (₹${Number(product.price)}) to your cart. Anything else?`;
-        return NextResponse.json({
-          success: true,
-          reply,
-          speech: reply,
-          lang,
-          action: "add_to_cart",
-          addProduct: toCard(product),
-          matchedProducts: [toCard(product)],
-          suggestedOptions: [
-            { label: isTamilRequest ? "🛒 கார்ட்டை திற" : "🛒 Open Cart", value: "cart" },
-            { label: isTamilRequest ? "💳 செக் அவுட் செல்லவும்" : "💳 Checkout", value: "go_to_checkout" },
-          ],
-          source: "intent-add-by-name",
-        });
+        return respond(reply, "add-by-name", [product], { action: "add_to_cart", addProduct: toCard(product) });
       }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // 1. Instant Intent Check: Cart & Checkout Navigation
-    // ─────────────────────────────────────────────────────────────
-    const cartOrCheckout = checkCartOrCheckoutIntent(localQuery);
+    // 2. Cart, checkout and contact buttons
+    const cartOrCheckout = checkCartOrCheckoutIntent(trimmed);
     if (cartOrCheckout) {
       if (isTamilRequest) {
         const reply = cartOrCheckout.isCheckout
@@ -824,7 +685,7 @@ Return ONLY valid JSON: {"text": "...", "speech": "...", "products": ["slug", ..
     // ─────────────────────────────────────────────────────────────
     // 1.5. Instant Intent Check: Office Location & Direct Contact
     // ─────────────────────────────────────────────────────────────
-    if (checkContactIntent(localQuery)) {
+    if (checkContactIntent(trimmed)) {
       const contactActions = [
         {
           type: "whatsapp",
@@ -896,43 +757,14 @@ Return ONLY valid JSON: {"text": "...", "speech": "...", "products": ["slug", ..
       }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // 2. Instant Intent Check: Categories Request
-    // ─────────────────────────────────────────────────────────────
-    if (checkCategoryIntent(localQuery)) {
-      if (isTamilRequest) {
-        const reply = "விரும்பிய தயாரிப்பு வகையைத் தேர்ந்தெடுக்கவும்.";
-        const speech = reply;
-
-        return NextResponse.json({
-          success: true,
-          reply,
-          speech,
-          lang: "ta-IN",
-          matchedCategories: STORE_CATEGORIES,
-          matchedProducts: [],
-          source: "intent-categories-tamil",
-        });
-      } else {
-        const reply = "Choose a category to browse.";
-        const speech = reply;
-
-        return NextResponse.json({
-          success: true,
-          reply,
-          speech,
-          lang: "en-IN",
-          matchedCategories: STORE_CATEGORIES,
-          matchedProducts: [],
-          source: "intent-categories-english",
-        });
-      }
+    // 3. Categories
+    if (checkCategoryIntent(trimmed) && categories.length > 0) {
+      const reply = isTamilRequest ? "விரும்பிய தயாரிப்பு வகையைத் தேர்ந்தெடுக்கவும்." : "Choose a category to browse.";
+      return respond(reply, "live-categories", [], { matchedCategories: categories });
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // 3. Instant Intent Check: Brand Details & Workshop Story
-    // ─────────────────────────────────────────────────────────────
-    if (checkBrandDetailsIntent(localQuery)) {
+    // 4. About the company
+    if (checkBrandDetailsIntent(trimmed)) {
       const brandActionsTa = [
         {
           type: "workshop",
@@ -1014,190 +846,91 @@ Return ONLY valid JSON: {"text": "...", "speech": "...", "products": ["slug", ..
       }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // 3.2. Questions & corrections get a real answer from the AI
-    // ("which flower agarbatti is best?", "I asked for ₹10, not ₹100")
-    // ─────────────────────────────────────────────────────────────
-    if (checkAdviceIntent(localQuery) || checkCorrectionIntent(localQuery)) {
-      const answer = await askAi();
-      if (answer) return answer;
+    if (products.length === 0) {
+      return respond(
+        isTamilRequest
+          ? "தயாரிப்பு பட்டியலை இப்போது ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்."
+          : "I can’t load the product list right now. Please try again in a moment.",
+        "catalog-unavailable",
+      );
     }
 
+    const deliveryAnswer = answerDeliveryCharge(trimmed, isTamilRequest);
+    if (deliveryAnswer) return respond(deliveryAnswer, "delivery-charge");
 
-    // ─────────────────────────────────────────────────────────────
-    // 3.5. Instant Intent Check: Special Offers, Discounts & Budget Packs
-    // ─────────────────────────────────────────────────────────────
-    if (checkOffersIntent(localQuery)) {
-      const offerProducts = getOfferProducts(products);
-      const formattedOffers = offerProducts.map((product) => {
-        return {
-          name: product.name,
-          slug: product.slug,
-          price: Number(product.price),
-          image: getCatalogProductImage(product),
-          images: product.images,
-          category: product.category || "Agarbatti",
-          note: /10-in-1/i.test(product.slug)
-            ? "Special Launch Offer (MRP ₹120 → ₹100)"
-            : /4-in-1/i.test(product.slug)
-            ? "Combo Savings Pack"
-            : /budget/i.test(product.slug)
-            ? "Extra Sticks Super Value Pack"
-            : "Value Everyday Pack",
-        };
-      });
-
-      if (isTamilRequest) {
-        const reply = "எங்கள் தற்போதைய சலுகைகள் இங்கே.";
-        const speech = reply;
-
-        return NextResponse.json({
-          success: true,
-          reply,
-          speech,
-          lang: "ta-IN",
-          matchedProducts: formattedOffers,
-          source: "intent-offers-tamil",
-        });
-      } else {
-        const reply = "Here are our current offers.";
-        const speech = reply;
-
-        return NextResponse.json({
-          success: true,
-          reply,
-          speech,
-          lang: "en-IN",
-          matchedProducts: formattedOffers,
-          source: "intent-offers-english",
-        });
-      }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // 4. Instant Intent Check: Product Showcase & Search
-    // ─────────────────────────────────────────────────────────────
-    const catalogQuery = findCatalogMatches(catalogQueryText, products);
+    // 5. Plain lists: offers, "show camphor", "under ₹100"
     const followUp = isTamilRequest ? "எதை கார்ட்டில் சேர்க்கட்டும்?" : "Which one should I add to your cart?";
-
-    if (catalogQuery && catalogQuery.matches.length === 0) {
-      const budget = catalogQuery.maxPrice !== null ? catalogQuery.maxPrice : null;
-      const cheapest = catalogQuery.cheapest;
-      let reply: string;
-      let speech: string;
-      if (products.length === 0) {
-        reply = isTamilRequest ? "தயாரிப்பு பட்டியலை இப்போது ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்." : "I can’t load the product list right now. Please try again in a moment.";
-        speech = reply;
-      } else if (budget !== null && cheapest.length > 0) {
-        reply = isTamilRequest
-          ? `₹${budget}-க்குள் எங்களிடம் தயாரிப்பு இல்லை. குறைந்த விலை தேர்வுகள்: ${speakList(cheapest, true)}.`
-          : `We don’t have anything under ₹${budget}. Our lowest-priced options are ${speakList(cheapest, false)}.`;
-        speech = `${reply} ${followUp}`;
-      } else {
-        const priceDescription = catalogQuery.minPrice !== null
-          ? (isTamilRequest ? `₹${catalogQuery.minPrice}-க்கு மேல்` : `above ₹${catalogQuery.minPrice}`)
-          : '';
-        reply = priceDescription
-          ? (isTamilRequest ? `${priceDescription} தயாரிப்புகள் கிடைக்கவில்லை.` : `We couldn’t find products ${priceDescription}.`)
-          : (isTamilRequest ? 'பொருத்தமான தயாரிப்புகள் கிடைக்கவில்லை.' : 'No matching products were found.');
-        speech = reply;
-      }
-      return NextResponse.json({
-        success: true,
-        reply,
-        speech,
-        lang,
-        matchedProducts: cheapest.map(toCard),
-        source: 'catalog-no-matches',
+    const respondList = (intro: string, items: Product[], source: string) =>
+      respond(intro, source, voice ? items.slice(0, 3) : items, {
+        speech: voice ? `${intro.replace(/\.$/, ":")} ${speakList(items.slice(0, 3), isTamilRequest)}. ${followUp}` : intro,
       });
+
+    const priced = carryForwardPriceDirection(localQuery, history);
+    const list = findListRequest(priced, products);
+    if (list && list.matches.length > 0) {
+      const intro = list.maxPrice !== null
+        ? (isTamilRequest ? `₹${list.maxPrice}-க்குள் உள்ள தயாரிப்புகள் இவை.` : `Here are products up to ₹${list.maxPrice}.`)
+        : list.minPrice !== null
+          ? (isTamilRequest ? `₹${list.minPrice}-க்கு மேல் உள்ள தயாரிப்புகள் இவை.` : `Here are products above ₹${list.minPrice}.`)
+          : (isTamilRequest ? "இதோ தயாரிப்புகள்." : "Here you go.");
+      return respondList(intro, list.matches, "live-list");
+    }
+    if (list && list.maxPrice !== null) {
+      const cheapest = speakList(list.cheapest, isTamilRequest);
+      return respond(
+        isTamilRequest
+          ? `₹${list.maxPrice}-க்குள் எங்களிடம் தயாரிப்பு இல்லை. குறைந்த விலை தேர்வுகள்: ${cheapest}.`
+          : `We don’t have anything under ₹${list.maxPrice}. Our lowest-priced options are ${cheapest}.`,
+        "live-list-empty",
+        list.cheapest,
+      );
     }
 
-    if (catalogQuery && catalogQuery.matches.length > 0) {
-      // On a call, three spoken options is plenty
-      const shown = voice ? catalogQuery.matches.slice(0, 3) : catalogQuery.matches;
-      const ta = isTamilRequest;
-      const best = catalogQuery.wantsBest;
-      let reply: string;
-
-      if (catalogQuery.isSingleRequested) {
-        reply = ta ? "எங்கள் பிரபலமான தயாரிப்பு இதோ." : "Here is our popular product.";
-      } else if (checkInStockIntent(localQuery)) {
-        reply = ta ? "ஆம், இவை இப்போது கிடைக்கின்றன." : "Yes, these are available right now.";
-      } else if (catalogQuery.wantsFloral) {
-        reply = ta
-          ? (best ? "எங்கள் சிறந்த மலர் அகர்பத்திகள் இவை." : "எங்கள் மலர் அகர்பத்திகள் இவை.")
-          : (best ? "These are our best flower agarbattis." : "Here are our flower agarbattis.");
-      } else if (catalogQuery.maxPrice !== null) {
-        reply = ta ? `₹${catalogQuery.maxPrice}-க்குள் உள்ள தயாரிப்புகள் இவை.` : `Here are products under ₹${catalogQuery.maxPrice}.`;
-      } else if (catalogQuery.minPrice !== null) {
-        reply = ta ? `₹${catalogQuery.minPrice}-க்கு மேல் உள்ள தயாரிப்புகள் இவை.` : `Here are products above ₹${catalogQuery.minPrice}.`;
-      } else if (catalogQuery.specificFragrance === "rose") {
-        reply = ta ? "ரோஜா அகர்பத்திகள் இவை." : "Here are our Rose agarbattis.";
-      } else if (catalogQuery.specificFragrance === "sandal") {
-        reply = ta ? "சந்தன அகர்பத்திகள் இவை." : "Here are our Sandalwood agarbattis.";
-      } else if (catalogQuery.specificFragrance === "sambrani" || catalogQuery.category === "sambrani") {
-        reply = ta ? "கப் சாம்பிராணி தயாரிப்புகள் இவை." : "Here are our Cup Sambrani products.";
-      } else if (catalogQuery.specificFragrance === "camphor" || catalogQuery.category === "camphor") {
-        reply = ta ? "தூய கற்பூர தயாரிப்புகள் இவை." : "Here are our pure camphor products.";
-      } else if (catalogQuery.category === "dhoop") {
-        reply = ta ? "எங்கள் தூப் ஸ்டிக்குகள் இவை." : "Here are our Dhoop Sticks.";
-      } else if (catalogQuery.category === "agarbatti") {
-        reply = ta ? (best ? "எங்கள் சிறந்த அகர்பத்திகள் இவை." : "எங்கள் அகர்பத்திகள் இவை.") : (best ? "These are our best agarbattis." : "Here are our agarbattis.");
-      } else {
-        reply = ta ? "உங்களுக்கான தயாரிப்புகள் இவை." : "Here are the products for you.";
+    const relevant = rankProducts(localQuery, products).slice(0, 4);
+    if (checkOffersIntent(trimmed) && relevant.length === 0) {
+      const offers = getOfferProducts(products);
+      if (offers.length > 0) {
+        return respondList(isTamilRequest ? "எங்கள் தற்போதைய சலுகைகள் இவை." : "Here are our current offers.", offers, "live-offers");
       }
-
-      // Say the names and prices out loud, then ask what to do next
-      const speech = `${reply.replace(/\s*(இவை|இதோ)\.$/, ":").replace(/\.$/, ":")} ${speakList(shown.slice(0, 3), ta)}. ${followUp}`;
-
-      return NextResponse.json({
-        success: true,
-        reply,
-        speech: voice ? speech : reply,
-        lang,
-        matchedProducts: shown.map(toCard),
-        suggestedOptions: ta
-          ? [
-              { label: "🛒 கார்ட்டை திற (View Cart)", value: "cart" },
-              { label: "💳 செக் அவுட் (Checkout)", value: "go_to_checkout" },
-              { label: "🌹 ரோஜா அகர்பத்தி", value: "rose flower agarbatti" },
-              { label: "🪔 கப் சாம்பிராணி", value: "cup sambrani" },
-            ]
-          : [
-              { label: "🛒 View Cart", value: "cart" },
-              { label: "💳 Proceed to Checkout", value: "go_to_checkout" },
-              { label: "🌹 Rose Agarbattis", value: "rose flower agarbatti" },
-              { label: "🪔 Cup Sambrani", value: "cup sambrani" },
-            ],
-        source: ta ? "live-catalog-tamil" : "live-catalog-english",
-      });
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // 5. Everything else: let the AI answer
-    // ─────────────────────────────────────────────────────────────
-    const answer = await askAi();
-    if (answer) return answer;
+    // 6. Everything else is answered by the AI from the database details
+    if (relevant.length === 0) relevant.push(...(await searchBackend(localQuery, products)));
+    const lastUser = [...history].reverse().find((m) => m.role === "user");
+    // "how long does it burn?" refers to what was just discussed
+    const context = relevant.length > 0
+      ? relevant
+      : rankProducts(`${lastUser?.content || ""}`, products).slice(0, 3);
 
-    // AI unavailable: ask a guiding question instead of dumping random products
-    const fallbackReply = isTamilRequest
-      ? "மன்னிக்கவும், சரியாகப் புரியவில்லை. மலர் அகர்பத்தி, கற்பூரம், சாம்பிராணி — எதைப் பற்றி சொல்லட்டும்?"
-      : "Sorry, I didn’t quite get that. Shall I tell you about our flower agarbattis, camphor or sambrani?";
+    const system = buildSystemPrompt(products, context, categories, isTamilRequest, Boolean(voice));
+    const raw = await callAi([
+      { role: "system", content: system },
+      ...history.slice(-6),
+      { role: "user", content: isTamilRequest ? `${trimmed}\n\n(Reply in 2 or 3 short, simple Tamil sentences in Tamil script. Copy every product name, fragrance and item name in English letters exactly as written in the store data; never translate them.)` : trimmed },
+    ]);
+    const answer = raw ? parseAi(raw) : null;
+    if (answer && hasOnlyKnownPrices(`${answer.text} ${answer.speech}`, products, `${trimmed} ${SHIPPING_CONFIG.standardFee} ${SHIPPING_CONFIG.extendedFee}`)) {
+      const chosen = answer.products
+        .map((slug) => products.find((p) => p.slug === slug))
+        .filter((p): p is Product => Boolean(p));
+      // Never show web addresses such as "jasmine-budget-pack" in a sentence
+      const withNames = (text: string) =>
+        chosen.reduce((out, p) => (p.slug.includes("-") ? out.split(p.slug).join(p.name) : out), text);
+      return respond(withNames(answer.text), "ai", chosen, { speech: withNames(answer.speech) });
+    }
+    if (answer) console.warn("[Chat API] AI answer dropped: it quoted a price that is not in the catalog.");
 
-    return NextResponse.json({
-      success: true,
-      reply: fallbackReply,
-      speech: fallbackReply,
-      lang,
-      matchedProducts: [],
-      suggestedOptions: [
-        { label: isTamilRequest ? "🌸 மலர் அகர்பத்தி" : "🌸 Flower Agarbattis", value: "flower agarbatti" },
-        { label: isTamilRequest ? "🔥 கற்பூரம்" : "🔥 Camphor", value: "camphor" },
-        { label: isTamilRequest ? "🪔 சாம்பிராணி" : "🪔 Sambrani", value: "cup sambrani" },
-      ],
-      source: "catalog-fallback",
-    });
+    // 7. AI unavailable: answer from the database row
+    if (context.length > 0) return respond(describeProduct(context[0], isTamilRequest), "live-product", context);
 
+    return respond(
+      isTamilRequest
+        ? "மன்னிக்கவும், சரியாகப் புரியவில்லை. எந்த பொருள் பற்றி தெரிய வேண்டும்?"
+        : "Sorry, I couldn’t find that. Tell me a product name, or pick a category.",
+      "fallback",
+      [],
+      { suggestedOptions: categoryOptions },
+    );
   } catch (error) {
     console.error("[Chat API] Error:", error);
     return NextResponse.json({ success: false, error: "Failed to process chat query." }, { status: 500 });

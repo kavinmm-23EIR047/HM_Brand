@@ -112,6 +112,14 @@ export function ProductGallery({
         {/* Main Image Display */}
         {activeImage?.url ? (
           <div className="relative h-full w-full overflow-hidden flex items-center justify-center">
+            {/* Blurred copy fills the space around photos that are not square */}
+            <ProductImage
+              key={`${activeImage.url}-backdrop`}
+              src={activeImage.url}
+              alt=""
+              sizes="80px"
+              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
+            />
             <ProductImage
               key={activeImage.url}
               src={activeImage.url}
@@ -119,7 +127,7 @@ export function ProductGallery({
               sizes="(max-width: 767px) 100vw, 50vw"
               loading="eager"
               fetchPriority="high"
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              className="relative h-full w-full object-contain"
             />
           </div>
         ) : (

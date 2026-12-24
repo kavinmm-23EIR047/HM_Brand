@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { authRepository, AuthRepository } from './auth.repository';
 import { ConflictError, UnauthorizedError, NotFoundError, BadRequestError } from '../../shared/errors/custom.error';
@@ -50,6 +51,59 @@ export class AuthService {
     const isMatch = await bcrypt.compare(data.password, user.passwordHash);
     if (!isMatch) {
       throw new UnauthorizedError('Invalid email or password.');
+    }
+
+    const token = this.generateToken({
+      userId: user.id,
+      email: user.email,
+      role: user.role as any,
+    });
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        phone: user.phone,
+        role: user.role,
+      },
+      token,
+    };
+  }
+
+  /**
+   * Verifies a Google Identity Services ID token and logs in (or registers) the user.
+   */
+  async loginWithGoogle(credential: string) {
+    const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    const info: any = await res.json().catch(() => null);
+
+    if (!res.ok || !info?.email) {
+      throw new UnauthorizedError('Invalid or expired Google sign-in token. Please try again.');
+    }
+
+    if (clientId && info.aud !== clientId) {
+      throw new UnauthorizedError('Google sign-in token does not match this application.');
+    }
+
+    if (String(info.email_verified) !== 'true') {
+      throw new UnauthorizedError('Please verify your email address with Google before signing in.');
+    }
+
+    const email = String(info.email).toLowerCase().trim();
+    const fullName = String(info.name || info.given_name || email.split('@')[0]).trim();
+
+    let user = await this.repo.findByEmail(email);
+    if (!user) {
+      const randomPassword = crypto.randomBytes(32).toString('hex');
+      const salt = await bcrypt.genSalt(12);
+      const passwordHash = await bcrypt.hash(randomPassword, salt);
+      user = await this.repo.createUser({
+        email,
+        passwordHash,
+        fullName,
+      });
     }
 
     const token = this.generateToken({

@@ -23,6 +23,15 @@ export class AuthController {
     }
   };
 
+  googleLogin = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await this.service.loginWithGoogle(req.body.credential);
+      return sendSuccess(res, result, 'Google sign-in successful', 200);
+    } catch (error) {
+      return next(error);
+    }
+  };
+
   me = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const user = await this.service.getCurrentUser(req.user!.userId);
