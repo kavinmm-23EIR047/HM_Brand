@@ -24,6 +24,15 @@ export class AdminController {
       return next(error);
     }
   };
+
+  getCustomers = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const customers = await this.service.getCustomers();
+      return sendSuccess(res, customers, 'Customers retrieved successfully');
+    } catch (error) {
+      return next(error);
+    }
+  };
 }
 
 export const adminController = new AdminController();

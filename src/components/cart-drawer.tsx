@@ -7,7 +7,6 @@ import { X, Plus, Minus, Trash2, ArrowRight, ShoppingBag, Sparkles, Tag } from "
 import { useStore } from "@/components/store";
 import { MascotBasket } from "@/components/mascot-art";
 import { SHIPPING_CONFIG } from "@/lib/shipping";
-import { isDemo1RsProduct } from "@/lib/products";
 import { SacredDiyaSvg } from "@/components/sacred-icons";
 
 export function CartDrawer() {
@@ -28,8 +27,7 @@ export function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => isDemo1RsProduct(line.product));
-  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount, null, isDemoOnlyOrder);
+  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount);
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -62,9 +60,7 @@ export function CartDrawer() {
             <div className="mt-4 rounded-btn bg-white p-3 border border-brand-border text-xs font-semibold text-brand-slate flex items-center gap-2">
               <Sparkles size={14} className="text-brand-accent shrink-0" />
               <span>
-                {isDemoOnlyOrder
-                  ? "Demo product order · delivery and convenience fee waived"
-                  : `Delivery ₹${SHIPPING_CONFIG.standardFee} (₹${SHIPPING_CONFIG.extendedFee} >250 km from Coimbatore) + ${SHIPPING_CONFIG.convenienceFeePercentLabel} convenience fee`}
+                {`Delivery ₹${SHIPPING_CONFIG.standardFee} (₹${SHIPPING_CONFIG.extendedFee} >250 km from Coimbatore) + ${SHIPPING_CONFIG.convenienceFeePercentLabel} convenience fee`}
               </span>
             </div>
           </div>

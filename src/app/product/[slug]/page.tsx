@@ -23,7 +23,7 @@ import { ProductCard } from "./_components/ProductCard";
 import { ProductGallery } from "./_components/ProductGallery";
 import { RelatedProductsSlider } from "./_components/RelatedProductsSlider";
 import { AddPanel } from "./_components/AddPanel";
-import { getProductSpecConfig, hasProductRating, mapDbProductToProduct, DEMO_1RS_PRODUCT, DEMO_1RS_PRODUCT_ID, type Product } from "@/lib/products";
+import { getProductSpecConfig, hasProductRating, mapDbProductToProduct, type Product } from "@/lib/products";
 import { buildBreadcrumbJsonLd, buildPageMetadata, buildProductJsonLd } from "@/lib/seo";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
@@ -51,8 +51,6 @@ function ProductFeatureRow({ items }: {
 }
 
 async function getProduct(slug: string): Promise<Product | null> {
-  // TEMP: Hardcoded ₹1 demo product for testing — remove after checking
-  if (slug === DEMO_1RS_PRODUCT_ID) return DEMO_1RS_PRODUCT;
   try {
     const res = await fetch(`${API}/products/${slug}`, { cache: "no-store" });
     if (res.ok) {

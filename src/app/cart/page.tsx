@@ -8,7 +8,6 @@ import { InnerPage } from "@/components/inner-page";
 import { MascotBasket } from "@/components/mascot-art";
 import { useStore } from "@/components/store";
 import { SHIPPING_CONFIG } from "@/lib/shipping";
-import { isDemo1RsProduct } from "@/lib/products";
 import { CartPageSkeleton } from "@/components/loading-skeletons";
 import { SacredDiyaSvg } from "@/components/sacred-icons";
 
@@ -35,8 +34,7 @@ export default function CartPage() {
   const [couponError, setCouponError] = useState("");
   const [couponLoading, setCouponLoading] = useState(false);
 
-  const isDemoOnlyOrder = lines.length > 0 && lines.every((line) => isDemo1RsProduct(line.product));
-  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount, null, isDemoOnlyOrder);
+  const chargeBreakdown = SHIPPING_CONFIG.getBreakdown(subtotal, couponDiscount);
   const shippingFee = chargeBreakdown.deliveryFee;
   const convenienceFee = chargeBreakdown.convenienceFee;
   const finalTotal = chargeBreakdown.totalAmount;
@@ -90,14 +88,8 @@ export default function CartPage() {
               <div className="flex items-center gap-2.5 rounded-xl border border-brand-border bg-white px-4 py-3 text-xs text-brand-charcoal/80 shadow-2xs">
                 <Truck size={18} className="shrink-0 text-brand-primary" />
                 <span>
-                  {isDemoOnlyOrder ? (
-                    "Demo product order · delivery and convenience fee waived"
-                  ) : (
-                    <>
-                      Delivery <strong className="text-brand-heading">₹{SHIPPING_CONFIG.standardFee}</strong> within 250 km of Coimbatore,{" "}
-                      <strong className="text-brand-heading">₹{SHIPPING_CONFIG.extendedFee}</strong> beyond · {SHIPPING_CONFIG.convenienceFeePercentLabel} convenience fee
-                    </>
-                  )}
+                  Delivery <strong className="text-brand-heading">₹{SHIPPING_CONFIG.standardFee}</strong> within 250 km of Coimbatore,{" "}
+                  <strong className="text-brand-heading">₹{SHIPPING_CONFIG.extendedFee}</strong> beyond · {SHIPPING_CONFIG.convenienceFeePercentLabel} convenience fee
                 </span>
               </div>
 

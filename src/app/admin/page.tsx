@@ -11,6 +11,7 @@ import {
   Filter, ArrowUpDown, RotateCcw, Upload, Truck, User, Copy, MapPin,
   Phone, Mail, Calendar, FileText, ExternalLink, Clock, ArrowUpRight, Check, Star, Menu, Camera, Cloud, Zap,
   Printer, Send, Bell, Sparkles, MessageSquare, CheckCheck, AlertOctagon, MessageCircle,
+  Users, ChevronDown, ChevronUp,
 } from "lucide-react";
 import { useStore } from "@/components/store";
 import { AdminPageContentSkeleton } from "@/components/loading-skeletons";
@@ -20,7 +21,7 @@ import { useWebPush } from "@/components/web-push-manager";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 const PAGE_SIZE = 10;
-const ADMIN_SECTION_IDS = ["overview", "products", "categories", "banners", "orders", "coupons", "collections", "blog", "benefits", "offers", "leads"] as const;
+const ADMIN_SECTION_IDS = ["overview", "products", "categories", "banners", "orders", "customers", "coupons", "collections", "blog", "benefits", "offers", "leads"] as const;
 const ORDER_STAGE_IDS = ["all", "pending", "confirmed", "ready_to_ship", "dispatched", "delivered", "returned", "failed_refunded"] as const;
 const defaultBenefitsContent = {
   eyebrow: "NATURAL PURITY", title: "Natural Benefits of Pure Botanical Incense",
@@ -804,6 +805,9 @@ function AdminWorkspace() {
   const [categories, setCategories] = useState<any[]>([]);
   const [banners, setBanners] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [searchCustomer, setSearchCustomer] = useState("");
+  const [expandedCustomerId, setExpandedCustomerId] = useState<string | null>(null);
   const [coupons, setCoupons] = useState<any[]>([]);
   const [collections, setCollections] = useState<any[]>([]);
   const [articles, setArticles] = useState<any[]>([]);
@@ -1451,6 +1455,10 @@ function AdminWorkspace() {
         const r = await fetch(`${API}/orders?limit=200`, { headers: h, ...noCache });
         const j = await r.json();
         if (!checkUnauthorized(r, j) && j.success) setOrders(j.data);
+      } else if (activeTab === "customers") {
+        const r = await fetch(`${API}/admin/customers`, { headers: h, ...noCache });
+        const j = await r.json();
+        if (!checkUnauthorized(r, j) && j.success && Array.isArray(j.data)) setCustomers(j.data);
       } else if (activeTab === "coupons") {
         const r = await fetch(`${API}/coupons/admin`, { headers: h, ...noCache });
         const j = await r.json();
@@ -2101,6 +2109,7 @@ function AdminWorkspace() {
       items: [
         { id: "overview", label: "Overview", icon: TrendingUp },
         { id: "orders", label: "Orders", icon: ShoppingBag },
+        { id: "customers", label: "Customers", icon: Users },
         { id: "leads", label: "Leads & Chatbot", icon: MessageSquare, badge: leadCounts.new > 0 ? leadCounts.new : undefined },
       ],
     },
@@ -4011,6 +4020,252 @@ function AdminWorkspace() {
               </div>
             </form>
           )}
+
+          {/* CUSTOMERS SECTION */}
+          {activeTab === "customers" && (() => {
+            const q = searchCustomer.trim().toLowerCase();
+            const filteredCustomers = q
+              ? customers.filter((c) => {
+                  const inBasic =
+                    String(c.fullName || "").toLowerCase().includes(q) ||
+                    String(c.email || "").toLowerCase().includes(q) ||
+                    String(c.phone || "").toLowerCase().includes(q);
+                  const inOrders = Array.isArray(c.orders) && c.orders.some(
+                    (o: any) =>
+                      String(o.orderNumber || "").toLowerCase().includes(q) ||
+                      (Array.isArray(o.items) && o.items.some((it: any) => String(it.productNameSnapshot || "").toLowerCase().includes(q)))
+                  );
+                  return inBasic || inOrders;
+                })
+              : customers;
+            const totalCustomersCount = customers.length;
+            const registeredCount = customers.filter((c) => c.isRegistered).length;
+            const buyersCount = customers.filter((c) => Number(c.ordersCount || 0) > 0).length;
+            const totalCustomerRevenue = customers.reduce((sum, c) => sum + Number(c.totalSpent || 0), 0);
+
+            return (
+              <div className="space-y-5">
+                <SectionHeader
+                  title="Customers & Order History"
+                  subtitle="View each customer's profile, contact details, saved addresses, and itemized product orders."
+                />
+
+                {/* Summary KPIs */}
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                  <div className="rounded-xl border border-[#DCE2EA] bg-white p-4 shadow-2xs">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Total Customers</p>
+                    <p className="mt-1 text-2xl font-extrabold text-[#122629] tabular-nums">{totalCustomersCount}</p>
+                  </div>
+                  <div className="rounded-xl border border-[#DCE2EA] bg-white p-4 shadow-2xs">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Registered</p>
+                    <p className="mt-1 text-2xl font-extrabold text-[#122629] tabular-nums">{registeredCount}</p>
+                  </div>
+                  <div className="rounded-xl border border-[#DCE2EA] bg-white p-4 shadow-2xs">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">With Orders</p>
+                    <p className="mt-1 text-2xl font-extrabold text-[#861731] tabular-nums">{buyersCount}</p>
+                  </div>
+                  <div className="rounded-xl border border-[#DCE2EA] bg-white p-4 shadow-2xs">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Paid Revenue</p>
+                    <p className="mt-1 text-2xl font-extrabold text-[#14532D] tabular-nums">
+                      ₹{Math.round(totalCustomerRevenue).toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Search Toolbar */}
+                <div className="flex flex-col gap-3 rounded-xl border border-[#DCE2EA] bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+                  <div className="relative flex-1">
+                    <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
+                    <input
+                      type="text"
+                      value={searchCustomer}
+                      onChange={(e) => setSearchCustomer(e.target.value)}
+                      placeholder="Search by name, email, phone, order #, or product..."
+                      className="h-10 w-full rounded-lg border border-[#DCE2EA] bg-[#F8FAFC] pl-9 pr-3 text-xs font-medium text-[#111827] outline-none focus:border-[#861731] focus:bg-white sm:text-[13px]"
+                    />
+                  </div>
+                  <span className="text-xs font-bold text-[#475569]">
+                    Showing: {filteredCustomers.length}
+                  </span>
+                </div>
+
+                {/* Customer List */}
+                {filteredCustomers.length === 0 ? (
+                  <div className="rounded-xl border border-[#DCE2EA] bg-white p-10 text-center text-sm font-medium text-[#64748B]">
+                    No customers found.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredCustomers.map((cust) => {
+                      const isExpanded = expandedCustomerId === cust.id;
+                      const initial = String(cust.fullName || cust.email || "C").slice(0, 1).toUpperCase();
+                      const custOrders = Array.isArray(cust.orders) ? cust.orders : [];
+                      return (
+                        <div
+                          key={cust.id}
+                          className="overflow-hidden rounded-xl border border-[#DCE2EA] bg-white shadow-2xs transition hover:border-[#861731]/40"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setExpandedCustomerId(isExpanded ? null : cust.id)}
+                            className="flex w-full cursor-pointer flex-col gap-3 p-4 text-left sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#122629] text-sm font-extrabold text-white">
+                                {initial}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <p className="truncate text-sm font-bold text-[#111827]">{cust.fullName}</p>
+                                  <span
+                                    className={`rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                                      cust.isRegistered
+                                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                        : "border-amber-200 bg-amber-50 text-amber-800"
+                                    }`}
+                                  >
+                                    {cust.role === "ADMIN" ? "Admin" : cust.isRegistered ? "Registered" : "Guest Order"}
+                                  </span>
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#64748B]">
+                                  <span className="inline-flex items-center gap-1 truncate">
+                                    <Mail size={12} /> {cust.email || "—"}
+                                  </span>
+                                  {cust.phone && (
+                                    <span className="inline-flex items-center gap-1">
+                                      <Phone size={12} /> {cust.phone}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] pt-2.5 sm:border-t-0 sm:pt-0">
+                              <div className="flex items-center gap-4 text-xs">
+                                <div>
+                                  <span className="block text-[10px] font-bold uppercase text-[#64748B]">Orders</span>
+                                  <span className="font-extrabold text-[#122629] tabular-nums">{cust.ordersCount}</span>
+                                </div>
+                                <div>
+                                  <span className="block text-[10px] font-bold uppercase text-[#64748B]">Paid Total</span>
+                                  <span className="font-extrabold text-[#14532D] tabular-nums">
+                                    ₹{Math.round(Number(cust.totalSpent || 0)).toLocaleString("en-IN")}
+                                  </span>
+                                </div>
+                              </div>
+                              <span className="inline-flex items-center gap-1 rounded-lg border border-[#DCE2EA] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-bold text-[#122629]">
+                                {isExpanded ? "Hide Details" : "View Orders"}
+                                {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                              </span>
+                            </div>
+                          </button>
+
+                          {isExpanded && (
+                            <div className="space-y-4 border-t border-[#DCE2EA] bg-[#F8FAFC] p-4">
+                              {/* Customer Addresses */}
+                              {Array.isArray(cust.addresses) && cust.addresses.length > 0 && (
+                                <div className="space-y-2">
+                                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B]">
+                                    Saved Addresses
+                                  </p>
+                                  <div className="grid gap-2 sm:grid-cols-2">
+                                    {cust.addresses.map((addr: any) => (
+                                      <div key={addr.id} className="rounded-lg border border-[#DCE2EA] bg-white p-3 text-xs text-[#334155]">
+                                        <p className="font-bold text-[#111827]">
+                                          {addr.recipientName} {addr.isDefault && <span className="ml-1 text-[10px] font-bold text-emerald-700">(Default)</span>}
+                                        </p>
+                                        <p className="mt-0.5 leading-relaxed">
+                                          {addr.street}, {addr.city}, {addr.state} - {addr.postalCode}
+                                        </p>
+                                        <p className="mt-0.5 font-medium text-[#64748B]">Phone: {addr.phone}</p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Orders & Products */}
+                              <div className="space-y-2.5">
+                                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B]">
+                                  Orders &amp; Products ({custOrders.length})
+                                </p>
+                                {custOrders.length === 0 ? (
+                                  <div className="rounded-lg border border-[#DCE2EA] bg-white p-4 text-xs text-[#64748B]">
+                                    No orders placed yet.
+                                  </div>
+                                ) : (
+                                  <div className="space-y-2.5">
+                                    {custOrders.map((ord: any) => (
+                                      <div key={ord.id} className="rounded-lg border border-[#DCE2EA] bg-white p-3.5 text-xs">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-2">
+                                          <div className="flex flex-wrap items-center gap-2">
+                                            <span className="font-mono font-extrabold text-[#122629]">{ord.orderNumber}</span>
+                                            <span className="text-[#64748B]">
+                                              {new Date(ord.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                                            </span>
+                                            <span
+                                              className={`rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                                                String(ord.paymentStatus).toUpperCase() === "COMPLETED"
+                                                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                                  : String(ord.paymentStatus).toUpperCase() === "FAILED"
+                                                  ? "border-red-200 bg-red-50 text-red-700"
+                                                  : "border-amber-200 bg-amber-50 text-amber-800"
+                                              }`}
+                                            >
+                                              {ord.paymentStatus} · {ord.status}
+                                            </span>
+                                          </div>
+                                          <div className="flex items-center gap-2">
+                                            <span className="text-sm font-extrabold text-[#861731] tabular-nums">
+                                              ₹{Math.round(Number(ord.totalAmount || 0)).toLocaleString("en-IN")}
+                                            </span>
+                                            <button
+                                              type="button"
+                                              onClick={() => setAdminInvoiceOrder(ord)}
+                                              className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#DCE2EA] bg-[#F8FAFC] px-2 py-1 text-[11px] font-bold text-[#122629] hover:border-[#861731] hover:text-[#861731]"
+                                            >
+                                              <Printer size={12} /> Invoice
+                                            </button>
+                                          </div>
+                                        </div>
+
+                                        {/* Product items list */}
+                                        <div className="mt-2.5 space-y-1.5">
+                                          {(ord.items || []).map((it: any) => (
+                                            <div key={it.id} className="flex items-center justify-between gap-2 text-xs">
+                                              <div className="min-w-0">
+                                                <span className="font-semibold text-[#111827]">{it.productNameSnapshot}</span>
+                                                <span className="ml-1.5 text-[#64748B]">
+                                                  × {it.quantity} (@ ₹{Math.round(Number(it.unitPriceSnapshot || 0)).toLocaleString("en-IN")})
+                                                </span>
+                                              </div>
+                                              <span className="shrink-0 font-bold text-[#122629] tabular-nums">
+                                                ₹{Math.round(Number(it.totalPrice || 0)).toLocaleString("en-IN")}
+                                              </span>
+                                            </div>
+                                          ))}
+                                        </div>
+
+                                        {ord.addressLine && (
+                                          <p className="mt-2 border-t border-[#F1F5F9] pt-2 text-[11px] text-[#64748B]">
+                                            <span className="font-bold text-[#334155]">Delivered to:</span> {ord.addressLine}
+                                          </p>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* LEADS & CHATBOT SECTION */}
           {activeTab === "leads" && (

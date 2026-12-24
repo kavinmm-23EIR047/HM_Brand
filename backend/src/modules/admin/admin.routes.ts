@@ -8,5 +8,6 @@ router.use(authenticateJWT, requireRole('ADMIN'));
 
 router.get('/dashboard', adminController.getDashboard);
 router.get('/audit-logs', adminController.getAuditLogs);
+router.get('/customers', adminController.getCustomers);
 
 export default router;

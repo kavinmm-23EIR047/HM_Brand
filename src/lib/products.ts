@@ -744,51 +744,6 @@ export function mapDbProductToProduct(p: any): Product {
   };
 }
 
-// TEMP: Hardcoded ₹1 demo product for checkout/payment testing — remove after checking
-export const DEMO_1RS_PRODUCT_ID = "demo-test-1rs";
-
-export const DEMO_1RS_PRODUCT: Product = {
-  id: DEMO_1RS_PRODUCT_ID,
-  slug: DEMO_1RS_PRODUCT_ID,
-  name: "Demo Test Product (₹1)",
-  category: "Agarbatti",
-  categoryLabels: ["Agarbatti"],
-  note: "Temporary ₹1 test product for checkout and payment verification.",
-  tagline: "Temporary ₹1 Test Product",
-  description: "Temporary ₹1 hardcoded demo product for checking the cart, checkout, and payment flow. Remove after testing.",
-  descriptionParagraphs: [
-    "Temporary ₹1 hardcoded demo product for checking the cart, checkout, and payment flow.",
-    "Delivery and convenience fees are waived when your cart contains only this test product.",
-  ],
-  mrp: "₹1",
-  price: 1,
-  unitPrice: 1,
-  bundleQuantity: 1,
-  quantity: "1 Test Unit",
-  benefits: ["Verifies end-to-end checkout flow", "Total payable is exactly ₹1"],
-  howToUse: ["Add to cart, proceed to checkout, and complete payment verification."],
-  image: "/images/products/hm_glory_agarbatti.jpg",
-  images: [
-    {
-      url: "/images/products/hm_glory_agarbatti.jpg",
-      altText: "Demo Test Product (₹1)",
-      isPrimary: true,
-      displayOrder: 0,
-    },
-  ],
-  badge: "TEST · ₹1",
-  rating: 0,
-  reviewCount: 0,
-  inStock: true,
-  featured: true,
-};
-
-export function isDemo1RsProduct(productOrId?: { id?: string | null; slug?: string | null } | string | null): boolean {
-  if (!productOrId) return false;
-  if (typeof productOrId === "string") return productOrId === DEMO_1RS_PRODUCT_ID;
-  return productOrId.id === DEMO_1RS_PRODUCT_ID || productOrId.slug === DEMO_1RS_PRODUCT_ID;
-}
-
 // All data is dynamically fetched from backend DB
 export const products: Product[] = [];
 
