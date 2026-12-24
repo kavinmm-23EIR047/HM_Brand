@@ -2214,34 +2214,35 @@ function AdminWorkspace() {
           </aside>
 
           <main className="flex min-h-dvh min-w-0 flex-col bg-[#F4F6F9]">
-            <header className="sticky top-0 z-30 border-b border-[#DCE2EA] bg-white px-4 py-3.5 shadow-2xs sm:px-6 lg:px-8">
-              <div className="mx-auto flex w-full max-w-[1640px] flex-wrap items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
+            <header className="sticky top-0 z-30 border-b border-[#DCE2EA] bg-white px-3 py-2.5 shadow-2xs sm:px-6 sm:py-3.5 lg:px-8">
+              <div className="mx-auto flex w-full max-w-[1640px] items-center justify-between gap-2 sm:gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => setMobileNavOpen(true)}
                     aria-label="Open admin navigation"
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#DCE2EA] bg-white text-[#122629] transition hover:border-[#861731] hover:text-[#861731] lg:hidden"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#DCE2EA] bg-white text-[#122629] transition hover:border-[#861731] hover:text-[#861731] sm:h-10 sm:w-10 lg:hidden"
                   >
-                    <Menu size={19} />
+                    <Menu size={18} />
                   </button>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#64748B]">
-                      <span className="text-[#861731] font-bold">CRM Workspace</span>
-                      <span>/</span>
-                      <span>{activeTabLabel}</span>
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#64748B] sm:gap-2 sm:text-xs">
+                      <span className="truncate text-[#861731] font-bold">CRM</span>
+                      <span className="hidden sm:inline">/</span>
+                      <span className="hidden sm:inline truncate">{activeTabLabel}</span>
                     </div>
-                    <h1 className="truncate font-brand text-xl font-bold text-[#122629] sm:text-2xl">
+                    <h1 className="truncate font-brand text-base font-bold text-[#122629] sm:text-2xl">
                       {activeTab === "overview" ? `Welcome back, ${user.fullName.split(" ")[0]}` : `${activeTabLabel} Module`}
                     </h1>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
                   <button
                     type="button"
                     onClick={fetchTab}
-                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#D4DCE6] bg-white px-3.5 text-[13px] font-semibold text-[#334155] transition hover:bg-[#F8FAFC]"
+                    aria-label="Sync live records"
+                    className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-[#D4DCE6] bg-white text-[13px] font-semibold text-[#334155] transition hover:bg-[#F8FAFC] sm:h-10 sm:w-auto sm:px-3.5"
                     title="Sync live records"
                   >
                     <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
@@ -2249,13 +2250,15 @@ function AdminWorkspace() {
                   </button>
                   <Link
                     href="/"
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#861731] px-4 text-[13px] font-bold text-white transition hover:bg-[#6E1228]"
+                    aria-label="Storefront"
+                    className="inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg bg-[#861731] text-[13px] font-bold text-white transition hover:bg-[#6E1228] sm:h-10 sm:w-auto sm:px-4"
+                    title="Go to Storefront"
                   >
                     <Home size={15} />
-                    <span>Storefront</span>
+                    <span className="hidden sm:inline">Storefront</span>
                   </Link>
-                  <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5">
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#122629] text-xs font-bold text-white">
+                  <div className="flex min-w-0 items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1 sm:px-3 sm:py-1.5">
+                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#122629] text-xs font-bold text-white sm:h-8 sm:w-8">
                       {user.fullName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="hidden sm:block">
@@ -2969,9 +2972,9 @@ function AdminWorkspace() {
                 </div>
               </div>
 
-              {/* STAGE SUB-TABS (SWIPE-BASED START-TO-END PIPELINE WITH AVAL SPRING INDICATOR) */}
+              {/* STAGE SUB-TABS (CLEAN ORDER, NO CLIPPING, UNIFORM PADDING) */}
               <div className="relative w-full">
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth rounded-2xl border border-[#EAE1D3] bg-[#FFFDF8] p-2 text-[13px] font-bold shadow-xs select-none touch-pan-x">
+                <div className="flex flex-nowrap lg:flex-wrap items-center gap-2 overflow-x-auto lg:overflow-visible no-scrollbar scroll-smooth rounded-xl border border-[#EAE1D3] bg-[#FFFDF8] p-2.5 sm:p-3 text-[13px] font-bold shadow-xs select-none touch-pan-x">
                   {[
                     { key: "all", label: "All Orders", count: orderCounts.all, color: "bg-slate-100 text-slate-800", icon: Layers },
                     { key: "pending", label: "Pending (Verify)", count: orderCounts.pending, color: "bg-amber-100 text-amber-800", icon: Clock },
@@ -2991,7 +2994,7 @@ function AdminWorkspace() {
                         whileTap={{ scale: 0.96 }}
                         aria-pressed={isActive}
                         onClick={() => navigateToOrderStage(tab.key)}
-                        className={`relative flex h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 sm:px-4 text-xs sm:text-[13px] font-bold whitespace-nowrap transition-colors duration-200 cursor-pointer ${
+                        className={`relative flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-3.5 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                           isActive
                             ? "text-white"
                             : "border border-[#EAE1D3] bg-white text-[#4A3F35] hover:border-[#C89B3C]/60 hover:text-[#111827]"
@@ -3001,14 +3004,14 @@ function AdminWorkspace() {
                           <motion.span
                             layoutId="admin-order-stage-pill"
                             transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                            className="absolute inset-0 rounded-xl bg-[#122629] shadow-sm"
+                            className="absolute inset-0 rounded-lg bg-[#122629] shadow-xs"
                           />
                         )}
                         <span className="relative z-10 inline-flex items-center gap-2">
-                          <Icon size={15} className={isActive ? "text-[#C89B3C]" : "text-[#6F625C]"} />
+                          <Icon size={14} className={isActive ? "text-[#C89B3C]" : "text-[#6F625C]"} />
                           <span>{tab.label}</span>
                           <span
-                            className={`rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums transition-colors ${
+                            className={`inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums transition-colors ${
                               isActive ? "bg-white/20 text-white" : tab.color
                             }`}
                           >

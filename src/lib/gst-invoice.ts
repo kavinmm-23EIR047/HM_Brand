@@ -461,15 +461,18 @@ export function buildInvoiceHtml(inv: TaxInvoice, assetBase: string): string {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Tax Invoice ${escapeHtml(inv.invoiceNumber)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   @page { size: A4; margin: 10mm; }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #F4F1EC; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1F1A17; font-size: 11px; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1F1A17; font-size: 11px; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .sheet { width: 190mm; margin: 16px auto; background: #fff; border-top: 5px solid #9E1830; box-shadow: 0 6px 24px rgba(31,26,23,0.08); }
   @media print { html, body { background: #fff; } .sheet { margin: 0; width: auto; box-shadow: none; } }
   @media (max-width: 760px) { .sheet { width: auto; margin: 0; } }
-  .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+  .mono { font-family: "Courier New", Consolas, monospace; letter-spacing: -0.2px; }
   .strong { font-weight: 700; }
   .pad { padding: 0 22px; }
   .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 22px 16px; }
@@ -477,10 +480,10 @@ export function buildInvoiceHtml(inv: TaxInvoice, assetBase: string): string {
   .legal { font-weight: 700; font-size: 11.5px; }
   .brand p { margin: 1px 0; color: #5F564D; }
   .title { text-align: right; }
-  .title h1 { margin: 0; font-size: 22px; letter-spacing: 4px; color: #1F1A17; font-weight: 800; }
+  .title h1 { margin: 0; font-size: 24px; letter-spacing: 3px; color: #1F1A17; font-weight: 700; }
   .copy { margin-top: 3px; font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8A7F74; }
-  .paid { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 1px; color: ${paid ? "#14532D" : "#92400E"}; background: ${paid ? "#DCFCE7" : "#FEF3C7"}; }
-  .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0 22px; background: #EFE7DA; border-radius: 6px; overflow: hidden; }
+  .paid { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 0; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: ${paid ? "#14532D" : "#92400E"}; background: ${paid ? "#DCFCE7" : "#FEF3C7"}; border: 1px solid ${paid ? "#86EFAC" : "#FCD34D"}; }
+  .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0 22px; background: #EFE7DA; border: 1px solid #EFE7DA; border-radius: 0; overflow: hidden; }
   .meta div { padding: 9px 12px; background: #FAF6EE; }
   .lbl { display: block; font-size: 9px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #8A7F74; margin-bottom: 3px; }
   .val { font-weight: 700; font-size: 11.5px; word-break: break-all; }
@@ -507,7 +510,7 @@ export function buildInvoiceHtml(inv: TaxInvoice, assetBase: string): string {
   .sum-row { display: flex; justify-content: space-between; padding: 3px 0; color: #4A3F35; font-variant-numeric: tabular-nums; }
   .sum-row.good { color: #14532D; font-weight: 600; }
   .sum-row.rule { border-top: 1px dashed #D8CFC2; margin-top: 4px; padding-top: 6px; }
-  .grand { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; padding: 11px 14px; background: #9E1830; color: #fff; border-radius: 6px; }
+  .grand { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; padding: 11px 14px; background: #9E1830; color: #fff; border-radius: 0; }
   .grand span:first-child { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #F0C969; }
   .grand span:last-child { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .sign { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; padding: 14px 22px 18px; border-top: 1px solid #EFE7DA; }
@@ -517,7 +520,7 @@ export function buildInvoiceHtml(inv: TaxInvoice, assetBase: string): string {
   .signatory .for { font-weight: 700; }
   .signatory .line { font-size: 10px; color: #8A7F74; border-top: 1px solid #D8CFC2; padding-top: 4px; margin-left: 30%; }
   .thanks { padding: 14px 22px; background: #FAF6EE; border-top: 1px solid #EFE7DA; text-align: center; }
-  .thanks h3 { margin: 0 0 3px; font-family: Georgia, "Times New Roman", serif; font-size: 15px; color: #9E1830; }
+  .thanks h3 { margin: 0 0 3px; font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; color: #9E1830; }
   .thanks p { margin: 0; color: #5F564D; font-size: 10.5px; }
   .foot { text-align: center; padding: 8px 22px; font-size: 10px; color: #8A7F74; background: #FAF6EE; border-top: 1px solid #EFE7DA; }
   .foot strong { color: #9E1830; }

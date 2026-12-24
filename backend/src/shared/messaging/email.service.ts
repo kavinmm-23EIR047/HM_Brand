@@ -100,38 +100,58 @@ export class EmailService {
       return false;
     }
 
-    try {
-      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: {
-          'api-key': this.apiKey,
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          sender: {
-            name: this.senderName,
-            email: this.senderEmail,
+    const body = JSON.stringify({
+      sender: {
+        name: this.senderName,
+        email: this.senderEmail,
+      },
+      to: payload.to,
+      subject: payload.subject,
+      htmlContent: payload.htmlContent,
+    });
+
+    const maxAttempts = 3;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: {
+            'api-key': this.apiKey,
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
           },
-          to: payload.to,
-          subject: payload.subject,
-          htmlContent: payload.htmlContent,
-        }),
-      });
+          body,
+        });
 
-      const data = await response.json().catch(() => ({}));
+        const data = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
+        if (response.ok) {
+          console.log(`[EmailService] Email sent successfully to ${payload.to.map((t) => t.email).join(', ')} (attempt ${attempt})`);
+          return true;
+        }
+
+        const isTransient = response.status >= 500 || response.status === 429;
+        if (isTransient && attempt < maxAttempts) {
+          console.warn(
+            `[EmailService] Brevo transient error ${response.status} on attempt ${attempt}/${maxAttempts}; retrying...`
+          );
+          await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+          continue;
+        }
+
         console.error('[EmailService] Brevo API Error:', data);
         return false;
+      } catch (error) {
+        if (attempt < maxAttempts) {
+          console.warn(`[EmailService] Network error sending via Brevo (attempt ${attempt}/${maxAttempts}); retrying...`);
+          await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+          continue;
+        }
+        console.error('[EmailService] Failed to send email via Brevo:', error);
+        return false;
       }
-
-      console.log(`[EmailService] Email sent successfully to ${payload.to.map((t) => t.email).join(', ')}`);
-      return true;
-    } catch (error) {
-      console.error('[EmailService] Failed to send email via Brevo:', error);
-      return false;
     }
+    return false;
   }
 
   /**
