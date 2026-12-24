@@ -123,7 +123,7 @@ function Modal({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-3 backdrop-blur-[2px] sm:p-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-3 sm:p-5">
       <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#DCE2EA] bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 sm:px-6">
           <h3 className="truncate pr-3 text-lg font-bold text-[#0F172A]">{title}</h3>
@@ -2139,11 +2139,11 @@ function AdminWorkspace() {
   return (
     <div className="-mb-[calc(4.5rem+env(safe-area-inset-bottom))] min-h-dvh w-full overflow-x-clip bg-[#F4F6F9] md:mb-0">
       {loading && (
-        <div className="fixed inset-0 z-[120] overflow-y-auto bg-[#F4F6F9]/85 py-4 backdrop-blur-[2px] lg:left-[252px] xl:left-[264px]" aria-label="Loading admin data">
+        <div className="fixed inset-0 z-[120] overflow-y-auto bg-[#F4F6F9] py-4 lg:left-[252px] xl:left-[264px]" aria-label="Loading admin data">
           <AdminPageContentSkeleton />
         </div>
       )}
-      {mobileNavOpen && <button type="button" aria-label="Close admin navigation" onClick={() => setMobileNavOpen(false)} className="fixed inset-0 z-[60] bg-[#0F1F22]/60 backdrop-blur-[2px] lg:hidden" />}
+      {mobileNavOpen && <button type="button" aria-label="Close admin navigation" onClick={() => setMobileNavOpen(false)} className="fixed inset-0 z-[60] bg-[#0F1F22]/60 lg:hidden" />}
       <div className="min-h-dvh w-full lg:pl-[252px] xl:pl-[264px]">
           <aside className={`fixed inset-y-0 left-0 z-[70] flex h-dvh w-[min(84vw,296px)] flex-col overflow-y-auto border-r border-[#1F3A3E] bg-[#122629] text-white shadow-2xl transition-transform duration-300 ease-out lg:z-40 lg:w-[252px] xl:w-[264px] lg:translate-x-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
